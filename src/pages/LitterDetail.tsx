@@ -27,6 +27,7 @@ import { InlineMatingDates } from '@/components/litters/InlineMatingDates';
 import { ActiveLitterEditor } from '@/components/litters/ActiveLitterEditor';
 import { QuickKittenEditor } from '@/components/litters/QuickKittenEditor';
 import { BirthGuide } from '@/components/litters/BirthGuide';
+import { NewbornWeightGuide } from '@/components/resources/NewbornWeightGuide';
 import { PrintableWeightForm } from '@/components/litters/PrintableWeightForm';
 import { LitterDeadlines } from '@/components/litters/LitterDeadlines';
 import { LitterCosts } from '@/components/LitterCosts';
@@ -235,6 +236,20 @@ export default function LitterDetail() {
             <KittenWeightEditor litterId={litter.id} birthDate={litter.birthDate} />
             <KittenWeightTracker litterId={litter.id} birthDate={litter.birthDate} />
             <PrintableWeightForm litterId={litter.id} birthDate={litter.birthDate} />
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm">
+                  <BookOpen className="h-4 w-4 mr-2" />
+                  Huskeliste nyfødte
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle className="sr-only">Huskeliste – nyfødte</DialogTitle>
+                </DialogHeader>
+                <NewbornWeightGuide />
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
       )}

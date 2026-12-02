@@ -212,6 +212,10 @@
     "deadlines": {
       "title": "Important Deadlines",
       "description": "Registration, vaccines and microchipping"
+    },
+    "newbornWeight": {
+      "title": "Newborn checklist",
+      "description": "Weight, alarm limits, daily checklist and calculator for the first 14 days"
     }
   }
 }

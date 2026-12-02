@@ -13,7 +13,8 @@ import {
   Baby, 
   Phone, 
   Palette, 
-  CalendarCheck 
+  CalendarCheck,
+  Scale
 } from 'lucide-react';
 import { BirthGuide } from '@/components/litters/BirthGuide';
 import { ShowPackingList } from './ShowPackingList';
@@ -22,6 +23,7 @@ import { KittenCalendar } from './KittenCalendar';
 import { EmergencyContacts } from './EmergencyContacts';
 import { ColorGeneticsReference } from './ColorGeneticsReference';
 import { ImportantDeadlines } from './ImportantDeadlines';
+import { NewbornWeightGuide } from './NewbornWeightGuide';
 
 const resources = [
   {
@@ -30,6 +32,13 @@ const resources = [
     descriptionKey: 'resources.birthGuide.description',
     icon: BookOpen,
     component: BirthGuide,
+  },
+  {
+    id: 'newborn-weight',
+    titleKey: 'resources.newbornWeight.title',
+    descriptionKey: 'resources.newbornWeight.description',
+    icon: Scale,
+    component: NewbornWeightGuide,
   },
   {
     id: 'show-packing',

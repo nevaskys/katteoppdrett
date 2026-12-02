@@ -212,6 +212,10 @@
     "deadlines": {
       "title": "Viktige frister",
       "description": "Registrering, vaksiner og chipmerking"
+    },
+    "newbornWeight": {
+      "title": "Huskeliste – nyfødte",
+      "description": "Vekt, alarmgrenser, daglig sjekkliste og kalkulator for de første 14 dagene"
     }
   }
 }

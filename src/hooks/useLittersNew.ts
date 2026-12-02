@@ -243,7 +243,8 @@ export function useUpdateLitterNew() {
       if (error) throw error;
       return dbToLitter(data as DbLitter);
     },
-    onSuccess: (_, litter) => {
+    onSuccess: (savedLitter, litter) => {
+      queryClient.setQueryData(['litters', litter.id], savedLitter);
       queryClient.invalidateQueries({ queryKey: ['litters'] });
       queryClient.invalidateQueries({ queryKey: ['litters', litter.id] });
     },

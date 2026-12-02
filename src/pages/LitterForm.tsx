@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { LitterStatus, LITTER_STATUS_CONFIG, MotherWeightEntry, PregnancyNoteEntry } from '@/types/litter';
+import { Litter, LitterStatus, LITTER_STATUS_CONFIG, MotherWeightEntry, PregnancyNoteEntry } from '@/types/litter';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PregnancyCalendar } from '@/components/litters/PregnancyCalendar';
 import { MotherWeightLog } from '@/components/litters/MotherWeightLog';
@@ -62,80 +62,86 @@ type LitterFormData = z.infer<typeof litterSchema>;
 
 export default function LitterForm() {
   const { id } = useParams<{ id: string }>();
+  const catsQuery = useCats();
+  const litterQuery = useLitterById(id);
+  const kittensQuery = useKittensByLitter(id);
+
+  if (catsQuery.isLoading || (id && (litterQuery.isLoading || kittensQuery.isLoading))) {
+    return <div className="flex items-center justify-center h-64"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>;
+  }
+
+  if (catsQuery.isError || (id && (litterQuery.isError || kittensQuery.isError || !litterQuery.data))) {
+    return (
+      <div className="space-y-4" role="alert">
+        <p>Kunne ikke hente opplysningene til kullet. Prøv igjen før du redigerer.</p>
+        <Button onClick={() => { catsQuery.refetch(); litterQuery.refetch(); kittensQuery.refetch(); }}>Prøv igjen</Button>
+        <Button variant="outline" asChild><Link to="/litters">Tilbake til kull</Link></Button>
+      </div>
+    );
+  }
+
+  return <LoadedLitterForm key={id || 'new'} existingLitter={litterQuery.data ?? undefined} cats={catsQuery.data ?? []} existingKittens={kittensQuery.data ?? []} />;
+}
+
+interface LoadedLitterFormProps {
+  existingLitter?: Litter;
+  cats: NonNullable<ReturnType<typeof useCats>['data']>;
+  existingKittens: NonNullable<ReturnType<typeof useKittensByLitter>['data']>;
+}
+
+function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitterFormProps) {
   const navigate = useNavigate();
-  const { data: cats = [], isLoading: catsLoading } = useCats();
-  const { data: existingLitter, isLoading: litterLoading } = useLitterById(id);
-  const { data: existingKittens = [], isLoading: kittensLoading } = useKittensByLitter(id);
   const createLitterMutation = useCreateLitter();
   const updateLitterMutation = useUpdateLitterNew();
   const saveKittensMutation = useSaveKittens();
   
-  const [motherWeightLog, setMotherWeightLog] = useState<MotherWeightEntry[]>([]);
-  const [pregnancyNotesLog, setPregnancyNotesLog] = useState<PregnancyNoteEntry[]>([]);
-  const [kittensData, setKittensData] = useState<KittenData[]>([]);
-  const [litterImages, setLitterImages] = useState<string[]>([]);
+  const [motherWeightLog, setMotherWeightLog] = useState<MotherWeightEntry[]>(() => existingLitter?.motherWeightLog ?? []);
+  const [pregnancyNotesLog, setPregnancyNotesLog] = useState<PregnancyNoteEntry[]>(() => existingLitter?.pregnancyNotesLog ?? []);
+  const [kittensData, setKittensData] = useState<KittenData[]>(() => existingKittens.map(k => ({
+    id: k.id,
+    name: k.name || '',
+    gender: k.gender as 'male' | 'female' | null,
+    color: k.color || '',
+    emsCode: k.ems_code || '',
+    status: (k.status as KittenData['status']) || 'available',
+    reservedBy: k.reserved_by || '',
+    notes: k.notes || '',
+  })));
+  const [litterImages, setLitterImages] = useState<string[]>(() => existingLitter?.images ?? []);
   
-  const isEditing = !!id && !!existingLitter;
-  const isLoading = catsLoading || (id && litterLoading) || (id && kittensLoading);
+  const isEditing = !!existingLitter;
 
   const femaleCats = cats.filter(c => c.gender === 'female');
   const maleCats = cats.filter(c => c.gender === 'male');
 
-  const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<LitterFormData>({
+  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<LitterFormData>({
     resolver: zodResolver(litterSchema),
-    defaultValues: {
+    defaultValues: existingLitter ? {
+      ...existingLitter,
+      motherId: existingLitter.motherId ?? '',
+      fatherId: existingLitter.fatherId ?? '',
+      externalFatherName: existingLitter.externalFatherName ?? '',
+      externalFatherPedigreeUrl: existingLitter.externalFatherPedigreeUrl ?? '',
+      matingDateFrom: existingLitter.matingDateFrom ?? existingLitter.matingDate ?? '',
+      matingDateTo: existingLitter.matingDateTo ?? '',
+      expectedDate: existingLitter.expectedDate ?? '',
+      birthDate: existingLitter.birthDate ?? '',
+      completionDate: existingLitter.completionDate ?? '',
+      reasoning: existingLitter.reasoning ?? '',
+      inbreedingCoefficient: existingLitter.inbreedingCoefficient ?? undefined,
+      bloodTypeNotes: existingLitter.bloodTypeNotes ?? '',
+      alternativeCombinations: existingLitter.alternativeCombinations ?? '',
+      matingNotes: existingLitter.matingNotes ?? '',
+      pregnancyNotes: existingLitter.pregnancyNotes ?? '',
+      kittenCount: existingLitter.kittenCount ?? undefined,
+      evaluation: existingLitter.evaluation ?? '',
+      buyersInfo: existingLitter.buyersInfo ?? '',
+      notes: existingLitter.notes ?? '',
+    } : {
       status: 'planned',
       nrrRegistered: false,
     },
   });
-
-  useEffect(() => {
-    if (existingLitter) {
-      reset({
-        name: existingLitter.name,
-        status: existingLitter.status,
-        motherId: existingLitter.motherId || undefined,
-        fatherId: existingLitter.fatherId || undefined,
-        externalFatherName: existingLitter.externalFatherName || undefined,
-        externalFatherPedigreeUrl: existingLitter.externalFatherPedigreeUrl || undefined,
-        matingDateFrom: existingLitter.matingDateFrom || existingLitter.matingDate || undefined,
-        matingDateTo: existingLitter.matingDateTo || undefined,
-        expectedDate: existingLitter.expectedDate || undefined,
-        birthDate: existingLitter.birthDate || undefined,
-        completionDate: existingLitter.completionDate || undefined,
-        reasoning: existingLitter.reasoning || undefined,
-        inbreedingCoefficient: existingLitter.inbreedingCoefficient || undefined,
-        bloodTypeNotes: existingLitter.bloodTypeNotes || undefined,
-        alternativeCombinations: existingLitter.alternativeCombinations || undefined,
-        matingNotes: existingLitter.matingNotes || undefined,
-        pregnancyNotes: existingLitter.pregnancyNotes || undefined,
-        kittenCount: existingLitter.kittenCount || undefined,
-        nrrRegistered: existingLitter.nrrRegistered,
-        evaluation: existingLitter.evaluation || undefined,
-        buyersInfo: existingLitter.buyersInfo || undefined,
-        notes: existingLitter.notes || undefined,
-      });
-      setMotherWeightLog(existingLitter.motherWeightLog || []);
-      setPregnancyNotesLog(existingLitter.pregnancyNotesLog || []);
-      setLitterImages(existingLitter.images || []);
-    }
-  }, [existingLitter, reset]);
-
-  // Load existing kittens
-  useEffect(() => {
-    if (existingKittens && existingKittens.length > 0) {
-      setKittensData(existingKittens.map(k => ({
-        id: k.id,
-        name: k.name || '',
-        gender: k.gender as 'male' | 'female' | null,
-        color: k.color || '',
-        emsCode: k.ems_code || '',
-        status: (k.status as KittenData['status']) || 'available',
-        reservedBy: k.reserved_by || '',
-        notes: k.notes || '',
-      })));
-    }
-  }, [existingKittens]);
 
   const currentStatus = watch('status');
   const motherId = watch('motherId');
@@ -163,8 +169,8 @@ export default function LitterForm() {
     const litterData = {
       name: data.name,
       status: data.status as LitterStatus,
-      motherId: data.motherId ?? existingLitter?.motherId ?? null,
-      fatherId: data.fatherId ?? existingLitter?.fatherId ?? null,
+      motherId: data.motherId || null,
+      fatherId: data.fatherId || null,
       externalFatherName: data.externalFatherName || null,
       externalFatherPedigreeUrl: data.externalFatherPedigreeUrl || null,
       matingDateFrom: data.matingDateFrom || null,
@@ -174,14 +180,14 @@ export default function LitterForm() {
       birthDate: data.birthDate || null,
       completionDate: data.completionDate || null,
       reasoning: data.reasoning || null,
-      inbreedingCoefficient: data.inbreedingCoefficient || null,
+      inbreedingCoefficient: data.inbreedingCoefficient ?? null,
       bloodTypeNotes: data.bloodTypeNotes || null,
       alternativeCombinations: data.alternativeCombinations || null,
       matingNotes: data.matingNotes || null,
       pregnancyNotes: data.pregnancyNotes || null,
       pregnancyNotesLog: pregnancyNotesLog,
       motherWeightLog: motherWeightLog,
-      kittenCount: data.kittenCount || null,
+      kittenCount: data.kittenCount ?? null,
       nrrRegistered: data.nrrRegistered || false,
       evaluation: data.evaluation || null,
       buyersInfo: data.buyersInfo || null,
@@ -234,14 +240,6 @@ export default function LitterForm() {
       });
     }
   };
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6 max-w-3xl">

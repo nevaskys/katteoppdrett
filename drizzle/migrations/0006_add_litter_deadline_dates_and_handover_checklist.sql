@@ -1,0 +1,2 @@
+ALTER TABLE public.litters ADD COLUMN IF NOT EXISTS deadline_dates jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE public.litters ADD COLUMN IF NOT EXISTS handover_checklist jsonb NOT NULL DEFAULT '{}'::jsonb;

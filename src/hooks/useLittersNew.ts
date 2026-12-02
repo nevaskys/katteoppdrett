@@ -30,10 +30,16 @@ interface DbLitter {
   nrr_registered: boolean | null;
   evaluation: string | null;
   buyers_info: string | null;
+  deadline_dates?: Json;
+  handover_checklist?: Json;
   notes: string | null;
   images: string[] | null;
   created_at: string;
   updated_at: string;
+}
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return !!v && typeof v === 'object' && !Array.isArray(v);
 }
 
 function dbToLitter(db: DbLitter): Litter {
@@ -72,6 +78,8 @@ function dbToLitter(db: DbLitter): Litter {
     nrrRegistered: db.nrr_registered ?? false,
     evaluation: db.evaluation,
     buyersInfo: db.buyers_info,
+    deadlineDates: isPlainObject(db.deadline_dates) ? (db.deadline_dates as Record<string, string>) : {},
+    handoverChecklist: isPlainObject(db.handover_checklist) ? (db.handover_checklist as Record<string, boolean>) : {},
     notes: db.notes,
     images: db.images || [],
     createdAt: db.created_at,
@@ -140,6 +148,8 @@ function litterToDbPartial(litter: Partial<Litter>): Record<string, unknown> {
   if (litter.nrrRegistered !== undefined) result.nrr_registered = litter.nrrRegistered;
   if (litter.evaluation !== undefined) result.evaluation = litter.evaluation;
   if (litter.buyersInfo !== undefined) result.buyers_info = litter.buyersInfo;
+  if (litter.deadlineDates !== undefined) result.deadline_dates = litter.deadlineDates as unknown as Json;
+  if (litter.handoverChecklist !== undefined) result.handover_checklist = litter.handoverChecklist as unknown as Json;
   if (litter.notes !== undefined) result.notes = litter.notes;
   if (litter.images !== undefined) result.images = litter.images;
   

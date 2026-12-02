@@ -54,6 +54,10 @@ export interface Litter {
   nrrRegistered: boolean;
   evaluation: string | null;
   buyersInfo: string | null;
+  /** Per-litter overrides of milestone dates (milestone id -> yyyy-MM-dd) */
+  deadlineDates: Record<string, string>;
+  /** Handover checklist ticks (item id -> done) */
+  handoverChecklist: Record<string, boolean>;
   
   // General
   notes: string | null;

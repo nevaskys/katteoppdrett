@@ -353,7 +353,12 @@ export default function LitterDetail() {
           {litter.birthDate && (
             <div className="bg-card border rounded-lg p-6">
               <h2 className="text-lg font-semibold mb-4">Frister og milepæler</h2>
-              <LitterDeadlines birthDate={litter.birthDate} />
+              <LitterDeadlines
+                litterId={litter.id}
+                birthDate={litter.birthDate}
+                deadlineDates={litter.deadlineDates}
+                handoverChecklist={litter.handoverChecklist}
+              />
             </div>
           )}
 

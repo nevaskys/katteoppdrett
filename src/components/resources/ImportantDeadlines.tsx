@@ -21,31 +21,32 @@ const deadlines = [
     ],
   },
   {
-    category: 'Vaksinasjon & ID',
+    category: 'Veterinær',
     items: [
-      { week: 'Uke 8-9', task: 'Veterinærsjekk og helseundersøkelse', type: 'required' },
-      { week: 'Uke 10-11', task: 'Første vaksine', type: 'required' },
-      { week: 'Uke 10-12', task: 'ID-merking (mikrochip)', type: 'required' },
-      { week: 'Uke 13-15', task: 'Andre vaksine (3-4 uker etter første)', type: 'required' },
-      { week: 'Ved behov', task: 'Rabiesvaksine (ved utenlandsreise)', type: 'optional' },
+      { week: 'Uke 9-11', task: '1. veterinærbesøk: første vaksine', type: 'required' },
+      { week: '3-4 uker etter', task: '2. veterinærbesøk: andre vaksine, ID-chip og helseattest', type: 'required' },
     ],
   },
   {
     category: 'Registrering (NRR)',
     items: [
-      { week: 'Innen 8 uker', task: 'Registrere kullet hos NRR', type: 'deadline' },
+      { week: 'Innen 12 uker', task: 'Registrere kullet hos NRR', type: 'deadline' },
       { week: 'Før levering', task: 'Stamtavler bestilt/mottatt', type: 'required' },
-      { week: 'Ved overlevering', task: 'Eierskifte registrert', type: 'required' },
     ],
   },
   {
-    category: 'Før levering',
+    category: 'Levering',
     items: [
-      { week: 'Uke 12+', task: 'Fullvaksinert (1-2 uker etter 2. vaksine)', type: 'required' },
       { week: 'Før levering', task: 'Vurder ormebehandling – rådfør deg med veterinær', type: 'optional' },
-      { week: 'Før levering', task: 'Kjøpekontrakt signert', type: 'required' },
-      { week: 'Ved levering', task: 'Helseattest fra veterinær', type: 'optional' },
-      { week: 'Ved levering', task: 'Vaksinasjonskort, stamtavle, fôrprøve', type: 'required' },
+      { week: 'Uke 14', task: 'Levering', type: 'required' },
+    ],
+  },
+  {
+    category: 'Sjekkliste ved overlevering',
+    items: [
+      { week: 'Ved levering', task: 'Kjøpekontrakt signert', type: 'required' },
+      { week: 'Ved levering', task: 'Helseattest, vaksinasjonskort, stamtavle, fôrprøve', type: 'required' },
+      { week: 'Ved levering', task: 'Eierskifte registrert', type: 'required' },
     ],
   },
 ];

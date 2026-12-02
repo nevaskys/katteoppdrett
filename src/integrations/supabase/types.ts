@@ -377,11 +377,13 @@ export type Database = {
           buyers_info: string | null
           completion_date: string | null
           created_at: string
+          deadline_dates: NonNullable<Json>
           evaluation: string | null
           expected_date: string | null
           external_father_name: string | null
           external_father_pedigree_url: string | null
           father_id: string | null
+          handover_checklist: NonNullable<Json>
           id: string
           images: string[] | null
           inbreeding_coefficient: number | null
@@ -411,11 +413,13 @@ export type Database = {
           buyers_info?: string | null
           completion_date?: string | null
           created_at?: string
+          deadline_dates?: NonNullable<Json>
           evaluation?: string | null
           expected_date?: string | null
           external_father_name?: string | null
           external_father_pedigree_url?: string | null
           father_id?: string | null
+          handover_checklist?: NonNullable<Json>
           id?: string
           images?: string[] | null
           inbreeding_coefficient?: number | null
@@ -444,11 +448,13 @@ export type Database = {
           buyers_info?: string | null
           completion_date?: string | null
           created_at?: string
+          deadline_dates?: NonNullable<Json>
           evaluation?: string | null
           expected_date?: string | null
           external_father_name?: string | null
           external_father_pedigree_url?: string | null
           father_id?: string | null
+          handover_checklist?: NonNullable<Json>
           id?: string
           images?: string[] | null
           inbreeding_coefficient?: number | null

@@ -43,6 +43,13 @@
       "when": 1796210434787,
       "tag": "0005_restrict_litter_receipt_uploads_and_deletes_to_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796213459364,
+      "tag": "0006_add_litter_deadline_dates_and_handover_checklist",
+      "breakpoints": true
     }
   ]
 }

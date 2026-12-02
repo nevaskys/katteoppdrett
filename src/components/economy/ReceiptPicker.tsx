@@ -20,11 +20,13 @@ export function ReceiptPicker({ images, onChange }: Props) {
     setBusy(true);
     const added: string[] = [];
     try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not signed in');
       for (const file of Array.from(files)) {
         if (!file.type.startsWith('image/')) continue;
         const dataUrl = await compressImage(file, 1600, 0.8);
         const blob = await (await fetch(dataUrl)).blob();
-        const path = `receipt-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+        const path = `${user.id}/receipt-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
         const { error } = await supabase.storage
           .from('litter-receipts')
           .upload(path, blob, { contentType: 'image/jpeg' });

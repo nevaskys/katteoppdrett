@@ -22,9 +22,11 @@ export function LitterReceiptsEditor({ images, onChange, litterId }: LitterRecei
 
     setIsUploading(true);
     try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not signed in');
       const fileExt = file.name.split('.').pop();
       const fileName = `${litterId || 'new'}-${Date.now()}.${fileExt}`;
-      const filePath = `${fileName}`;
+      const filePath = `${user.id}/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('litter-receipts')

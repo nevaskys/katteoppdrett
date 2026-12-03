@@ -4,7 +4,10 @@ import { ComplicationType } from '@/components/litters/KittenComplicationTag';
 
 export interface WeightEntry {
   date: string;
+  /** The day's weight (last weighing of the day) */
   weight: number;
+  /** Every weighing that day, when more than one was noted */
+  weights?: number[];
 }
 
 export interface DbKitten {

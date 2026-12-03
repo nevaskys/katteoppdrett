@@ -20,6 +20,7 @@ import { PregnancyCalendar } from '@/components/litters/PregnancyCalendar';
 import { BirthNotesEditor } from '@/components/litters/BirthNotesEditor';
 import { KittenWeightEditor } from '@/components/litters/KittenWeightEditor';
 import { KittenWeightTracker } from '@/components/litters/KittenWeightTracker';
+import { KittenNoteImport } from '@/components/litters/KittenNoteImport';
 import { KittenList } from '@/components/litters/KittenList';
 import { ParentImages } from '@/components/litters/ParentImages';
 import { MatingDatesEditor } from '@/components/litters/MatingDatesEditor';
@@ -234,6 +235,7 @@ export default function LitterDetail() {
             <QuickKittenEditor litterId={litter.id} />
             <BirthNotesEditor litter={litter} />
             <KittenWeightEditor litterId={litter.id} birthDate={litter.birthDate} />
+            <KittenNoteImport litterId={litter.id} litterName={litter.name} birthDate={litter.birthDate} />
             <KittenWeightTracker litterId={litter.id} birthDate={litter.birthDate} />
             <PrintableWeightForm litterId={litter.id} birthDate={litter.birthDate} />
             <Dialog>

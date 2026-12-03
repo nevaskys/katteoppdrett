@@ -149,6 +149,8 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
       }
       
       (kitten.weight_log || []).forEach(entry => {
+        // The birth date is already covered by the birth weight
+        if (birthDate && kitten.birth_weight && entry.date === birthDate) return;
         if (entry.weight) {
           entries.push({ date: entry.date, weight: entry.weight });
         }
@@ -308,12 +310,17 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
       const newLog: WeightEntry[] = [];
       
       allDates.forEach(date => {
-        // Skip birth date - that's stored separately
-        if (date === birthDate) return;
+        const previous = (kitten.weight_log || []).find(e => e.date === date);
+        // Birth date is stored separately as birth weight; keep any weighings noted that day
+        if (date === birthDate) {
+          if (previous) newLog.push(previous);
+          return;
+        }
         
         const weight = tableWeights[date]?.[kitten.id];
         if (typeof weight === 'number' && weight > 0) {
-          newLog.push({ date, weight });
+          // Keep all the day's weighings when the day's weight is unchanged
+          newLog.push(previous && previous.weight === weight ? previous : { date, weight });
         }
       });
       

@@ -14,3 +14,6 @@ verify_jwt = false
 
 [functions.google-forms-webhook]
 verify_jwt = false
+
+[functions.parse-kitten-note]
+verify_jwt = false

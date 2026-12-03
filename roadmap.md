@@ -6,3 +6,4 @@
 
 - [x] Fjern den nye Neva-fanen, fargelisten og kodekontrollen fra «Fargegenetikk» etter brukerens ønske.
 - [x] Legg brukerens egen forklaring av Neva Masquerade-farger inn som «Neva»-fane under «Fargegenetikk».
+- [x] Bruk hele navnet «Neva Masquerade» og NEM-eksempler, og fjern spesifikasjoner om hvite flekker.

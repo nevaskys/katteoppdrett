@@ -32,13 +32,6 @@ const patterns = [
   { code: '25', name: 'Ticked tabby', description: 'Agouti, stripet hår uten kroppsmønster' },
 ];
 
-const whiteMarkings = [
-  { code: '01', name: 'Van', description: 'Nesten helt hvit, farge kun på hode og hale' },
-  { code: '02', name: 'Harlequin', description: 'Hovedsakelig hvit med større fargeflekker' },
-  { code: '03', name: 'Bicolour', description: 'Ca. 1/3 til 1/2 hvit' },
-  { code: '09', name: 'Ubestemt hvitt', description: 'Hvite tegninger uten spesifikasjon' },
-];
-
 const eyeColors = [
   { code: '61', name: 'Blå øyne', hex: '#4a90d9' },
   { code: '62', name: 'Oransje øyne', hex: '#d4842f' },
@@ -56,13 +49,13 @@ const geneticsRules = [
 ];
 
 const examples = [
-  { code: 'NFO n', meaning: 'Norsk skogkatt, sort' },
-  { code: 'NFO a 22', meaning: 'Norsk skogkatt, blå classic tabby' },
-  { code: 'NFO ns 22', meaning: 'Norsk skogkatt, sort sølv classic tabby' },
-  { code: 'NFO f 09', meaning: 'Norsk skogkatt, sort skilpadde med hvitt' },
-  { code: 'NFO d 03 22', meaning: 'Norsk skogkatt, rød bicolour classic tabby' },
-  { code: 'NEM n 22 33', meaning: 'Neva Masquerade, sort classic tabby point' },
-  { code: 'NEM a 09 21 33', meaning: 'Neva Masquerade, blå tabby point med hvitt' },
+  { code: 'NEM n', meaning: 'Neva Masquerade, brun (seal), solid maske' },
+  { code: 'NEM a 21', meaning: 'Neva Masquerade, blå, agouti maske' },
+  { code: 'NEM ns 21', meaning: 'Neva Masquerade, brun (seal) sølv, agouti maske' },
+  { code: 'NEM d 21', meaning: 'Neva Masquerade, rød, agouti maske' },
+  { code: 'NEM e', meaning: 'Neva Masquerade, creme, solid maske' },
+  { code: 'NEM f', meaning: 'Neva Masquerade, brunskilpadde, solid maske' },
+  { code: 'NEM g 21', meaning: 'Neva Masquerade, blåskilpadde, agouti maske' },
 ];
 
 export function ColorGeneticsReference() {
@@ -91,8 +84,8 @@ export function ColorGeneticsReference() {
       </div>
 
       <Tabs defaultValue="neva">
-        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 h-auto">
-          <TabsTrigger value="neva">Neva</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-[2fr_repeat(5,minmax(0,1fr))] h-auto">
+          <TabsTrigger value="neva" className="whitespace-normal text-center">Neva Masquerade</TabsTrigger>
           <TabsTrigger value="colors">Farger</TabsTrigger>
           <TabsTrigger value="patterns">Mønster</TabsTrigger>
           <TabsTrigger value="white">Hvitt</TabsTrigger>
@@ -142,18 +135,7 @@ export function ColorGeneticsReference() {
 
         <TabsContent value="white" className="space-y-4 mt-4">
           <div className="space-y-3">
-            <h4 className="font-medium text-sm">Hvite tegninger</h4>
-            <div className="grid gap-2">
-              {filterItems(whiteMarkings).map(marking => (
-                <div key={marking.code} className="flex items-center gap-3 p-3 border rounded-lg">
-                  <Badge variant="outline" className="font-mono">{marking.code}</Badge>
-                  <div className="flex-1">
-                    <p className="font-medium text-sm">{marking.name}</p>
-                    <p className="text-xs text-muted-foreground">{marking.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <p className="text-sm text-muted-foreground">Alle hvite flekker er tillatt på Neva Masquerade.</p>
           </div>
 
           <div className="space-y-3">
@@ -199,10 +181,10 @@ export function ColorGeneticsReference() {
           <div className="bg-muted/50 rounded-lg p-4 space-y-2 mt-4">
             <h4 className="font-medium text-sm">Hvordan lese EMS-kode</h4>
             <p className="text-xs text-muted-foreground">
-              <strong>Rase</strong> + <strong>Farge</strong> (+ <strong>sølv s</strong>) (+ <strong>hvitt 01-09</strong>) (+ <strong>mønster 11-25</strong>) (+ <strong>point 33</strong>) (+ <strong>øyenfarge 61-64</strong>)
+              <strong>Rase</strong> + <strong>Farge</strong> (+ <strong>sølv s</strong>) (+ <strong>mønster 21</strong>)
             </p>
             <p className="text-xs text-muted-foreground mt-2">
-              Eksempel: <code className="bg-background px-1 rounded">NFO ns 09 22</code> = Norsk skogkatt, sort sølv med hvitt, classic tabby
+              Eksempel: <code className="bg-background px-1 rounded">NEM ns 21</code> = Neva Masquerade, brun (seal) sølv, agouti maske
             </p>
           </div>
         </TabsContent>

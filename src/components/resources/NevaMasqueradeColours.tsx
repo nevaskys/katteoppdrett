@@ -46,7 +46,7 @@ const explanations = [
   },
   {
     title: 'Med hvitt',
-    text: 'Alle fargevariantene kan også være med hvitt. Det hvite kan være på potene, som en flekk i ansiktet eller på halen, eller som en hvit trekant i masken.',
+    text: 'Alle hvite flekker er tillatt på Neva Masquerade.',
   },
 ];
 

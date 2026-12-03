@@ -3,6 +3,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
+import { NevaMasqueradeColours } from './NevaMasqueradeColours';
 
 const baseColors = [
   { code: 'n', name: 'Sort (black)', hex: '#1a1a1a', description: 'Dominant grunnfarge' },
@@ -89,14 +90,19 @@ export function ColorGeneticsReference() {
         />
       </div>
 
-      <Tabs defaultValue="colors">
-        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-5 h-auto">
+      <Tabs defaultValue="neva">
+        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 h-auto">
+          <TabsTrigger value="neva">Neva</TabsTrigger>
           <TabsTrigger value="colors">Farger</TabsTrigger>
           <TabsTrigger value="patterns">Mønster</TabsTrigger>
           <TabsTrigger value="white">Hvitt</TabsTrigger>
           <TabsTrigger value="genetics">Arv</TabsTrigger>
           <TabsTrigger value="examples">Eksempler</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="neva" className="mt-4">
+          <NevaMasqueradeColours search={search} />
+        </TabsContent>
 
         <TabsContent value="colors" className="space-y-3 mt-4">
           <p className="text-sm text-muted-foreground">Grunnfarger og deres EMS-koder</p>

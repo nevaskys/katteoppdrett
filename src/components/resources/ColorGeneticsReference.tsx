@@ -56,6 +56,9 @@ const examples = [
   { code: 'NEM e', meaning: 'Neva Masquerade, creme, solid maske' },
   { code: 'NEM f', meaning: 'Neva Masquerade, brunskilpadde, solid maske' },
   { code: 'NEM g 21', meaning: 'Neva Masquerade, blåskilpadde, agouti maske' },
+  { code: 'NEM a 09', meaning: 'Neva Masquerade, blå solid med hvitt' },
+  { code: 'NEM n 09', meaning: 'Neva Masquerade, brun (seal) solid med hvitt' },
+  { code: 'NEM a 09 21', meaning: 'Neva Masquerade, blå agouti med hvitt' },
 ];
 
 export function ColorGeneticsReference() {
@@ -181,7 +184,7 @@ export function ColorGeneticsReference() {
           <div className="bg-muted/50 rounded-lg p-4 space-y-2 mt-4">
             <h4 className="font-medium text-sm">Hvordan lese EMS-kode</h4>
             <p className="text-xs text-muted-foreground">
-              <strong>Rase</strong> + <strong>Farge</strong> (+ <strong>sølv s</strong>) (+ <strong>mønster 21</strong>)
+              <strong>Rase</strong> + <strong>Farge</strong> (+ <strong>sølv s</strong>) (+ <strong>hvitt 09</strong>) (+ <strong>mønster 21</strong>)
             </p>
             <p className="text-xs text-muted-foreground mt-2">
               Eksempel: <code className="bg-background px-1 rounded">NEM ns 21</code> = Neva Masquerade, brun (seal) sølv, agouti maske

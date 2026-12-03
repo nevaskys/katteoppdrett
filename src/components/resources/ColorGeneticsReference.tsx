@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Search } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Search } from 'lucide-react';
+import { getNevaMasqueradeEmsError } from '@/lib/nevaMasquerade';
 
 const baseColors = [
   { code: 'n', name: 'Sort (black)', hex: '#1a1a1a', description: 'Dominant grunnfarge' },
@@ -60,17 +61,72 @@ const examples = [
   { code: 'NFO ns 22', meaning: 'Norsk skogkatt, sort sølv classic tabby' },
   { code: 'NFO f 09', meaning: 'Norsk skogkatt, sort skilpadde med hvitt' },
   { code: 'NFO d 03 22', meaning: 'Norsk skogkatt, rød bicolour classic tabby' },
-  { code: 'SIB n 21 33', meaning: 'Sibir, sort tabby point (Neva Masquerade)' },
-  { code: 'SIB a 09 21 33', meaning: 'Sibir, blå tabby point med hvitt' },
+  { code: 'NEM n 22 33', meaning: 'Neva Masquerade, sort classic tabby point' },
+  { code: 'NEM a 09 21 33', meaning: 'Neva Masquerade, blå tabby point med hvitt' },
+];
+
+const nevaBaseColors = baseColors.filter(color => ['n', 'a', 'd', 'e', 'f', 'g'].includes(color.code));
+
+const nevaColourGroups = [
+  {
+    code: 'n / a',
+    name: 'I. Svart / blå',
+    description: 'Ensfarget (solid).',
+  },
+  {
+    code: 'n / a + 01 / 02 / 03 / 09',
+    name: 'II. Svart / blå med hvitt',
+    description: 'Øyefargekodene 61 / 62 / 63 / 64 kan legges til.',
+  },
+  {
+    code: 'n / a + 22 / 23 / 24 / 25',
+    name: 'III. Svart / blå agouti',
+    description: 'Golden (y) og corin (u): 11 / 12 / 22 / 23 / 24 / 25.',
+  },
+  {
+    code: 'n / a + hvitt + mønster',
+    name: 'IV. Svart / blå agouti med hvitt',
+    description: 'Tabby 21 / 22 / 23 / 24 / 25. Golden (y) og corin (u) også 11 / 12. Øyefarge 61–64 kan legges til.',
+  },
+  {
+    code: 'd / e / f / g',
+    name: 'V. Rød / krem / skilpadde',
+    description: 'Ensfarget eller tabby 22 / 23 / 24 / 25. Golden (y) også 11 / 12. Corin (u) kun f / g.',
+  },
+  {
+    code: 'd / e / f / g + hvitt',
+    name: 'VI. Rød / krem / skilpadde med hvitt',
+    description: 'Tabby 21 / 22 / 23 / 24 / 25. Golden (y) og corin (u) også 11 / 12; corin kun f / g.',
+  },
+  {
+    code: 'n / a / d / e / f / g + s',
+    name: 'VII. Smoke / sølv',
+    description: 'Smoke uten mønsterkode, eller sølv med 11 / 12 / 22 / 23 / 24 / 25. Sølv corin (su) kun n / a / f / g.',
+  },
+  {
+    code: 's + 01 / 02 / 03 / 09',
+    name: 'VIII. Smoke / sølv med hvitt',
+    description: 'Mønster 11 / 12 / 21 / 22 / 23 / 24 / 25. Sølv corin med hvitt gjelder kun SIB, ikke NEM.',
+  },
+];
+
+const nevaModifiers = [
+  { code: 'y', name: 'Golden agouti' },
+  { code: 'u', name: 'Corin agouti' },
+  { code: 's', name: 'Smoke / sølv' },
+  { code: 'su', name: 'Sølv corin agouti' },
+  { code: '33', name: 'Point' },
 ];
 
 export function ColorGeneticsReference() {
   const [search, setSearch] = useState('');
+  const [nevaEmsCode, setNevaEmsCode] = useState('');
+  const nevaEmsError = nevaEmsCode.trim() ? getNevaMasqueradeEmsError(nevaEmsCode) : null;
 
   const filterItems = <T extends { code?: string; name: string; description?: string }>(items: T[]) => {
     if (!search) return items;
     const term = search.toLowerCase();
-    return items.filter(item => 
+    return items.filter(item =>
       item.code?.toLowerCase().includes(term) ||
       item.name.toLowerCase().includes(term) ||
       item.description?.toLowerCase().includes(term)
@@ -89,8 +145,9 @@ export function ColorGeneticsReference() {
         />
       </div>
 
-      <Tabs defaultValue="colors">
-        <TabsList className="grid w-full grid-cols-5">
+      <Tabs defaultValue="neva">
+        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 h-auto">
+          <TabsTrigger value="neva">Neva</TabsTrigger>
           <TabsTrigger value="colors">Farger</TabsTrigger>
           <TabsTrigger value="patterns">Mønster</TabsTrigger>
           <TabsTrigger value="white">Hvitt</TabsTrigger>
@@ -98,13 +155,94 @@ export function ColorGeneticsReference() {
           <TabsTrigger value="examples">Eksempler</TabsTrigger>
         </TabsList>
 
+        <TabsContent value="neva" className="space-y-5 mt-4">
+          <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-2">
+            <h4 className="font-semibold">Neva Masquerade (NEM)</h4>
+            <p className="text-sm text-muted-foreground">
+              Neva Masquerade kan kun få fargene og mønstrene i denne oversikten. Listen bygger på FIFe colour variety groups for SIB/NEM, datert 01.07.2026.
+            </p>
+            <div className="flex flex-wrap items-center gap-1.5 text-sm">
+              <span>EMS-koden begynner med</span>
+              <Badge variant="outline" className="font-mono">NEM</Badge>
+              <span>, og</span>
+              <Badge variant="outline" className="font-mono">33</Badge>
+              <span>markerer point.</span>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <h4 className="font-medium text-sm">Tillatte grunnfarger</h4>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {nevaBaseColors.map(color => (
+                <div key={color.code} className="flex items-center gap-3 p-2 border rounded-lg">
+                  <div
+                    className="w-8 h-8 rounded-full border shadow-sm flex-shrink-0"
+                    style={{ backgroundColor: color.hex }}
+                  />
+                  <Badge variant="outline" className="font-mono">{color.code}</Badge>
+                  <span className="font-medium text-sm">{color.name}</span>
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Sjokolade, lilac, kanel, fawn og dominant hvit står ikke i listen for Neva Masquerade.
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <h4 className="font-medium text-sm">Tillatte farge- og mønstergrupper</h4>
+            <div className="grid gap-2">
+              {filterItems(nevaColourGroups).map(group => (
+                <div key={group.name} className="p-3 border rounded-lg space-y-2">
+                  <p className="font-medium text-sm">{group.name}</p>
+                  <Badge variant="outline" className="font-mono whitespace-normal h-auto text-left">{group.code}</Badge>
+                  <p className="text-xs text-muted-foreground">{group.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <h4 className="font-medium text-sm">Tilleggskoder</h4>
+            <div className="flex flex-wrap gap-2">
+              {nevaModifiers.map(modifier => (
+                <Badge key={modifier.code} variant="secondary" className="gap-1.5">
+                  <span className="font-mono font-bold">{modifier.code}</span>
+                  <span>{modifier.name}</span>
+                </Badge>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-lg border bg-muted/30 p-4 space-y-3">
+            <div>
+              <h4 className="font-medium text-sm">Kontroller en NEM-kode</h4>
+              <p className="text-xs text-muted-foreground">Skriv inn koden for å sjekke farge og mønster mot listen over.</p>
+            </div>
+            <Input
+              value={nevaEmsCode}
+              onChange={(event) => setNevaEmsCode(event.target.value)}
+              placeholder="f.eks. NEM n 22 33"
+              aria-label="Kontroller NEM EMS-kode"
+              className="font-mono bg-background"
+            />
+            {nevaEmsCode.trim() && (
+              <div className={`flex items-start gap-2 text-sm ${nevaEmsError ? 'text-destructive' : 'text-primary'}`} role="status">
+                {nevaEmsError ? <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" /> : <CheckCircle2 className="h-4 w-4 mt-0.5 flex-shrink-0" />}
+                <span>{nevaEmsError || 'Fargen og mønsteret er tillatt for Neva Masquerade.'}</span>
+              </div>
+            )}
+          </div>
+        </TabsContent>
+
         <TabsContent value="colors" className="space-y-3 mt-4">
           <p className="text-sm text-muted-foreground">Grunnfarger og deres EMS-koder</p>
+          <p className="text-xs text-muted-foreground">Dette er en generell oversikt for flere raser. For Neva Masquerade gjelder kun fargene i Neva-fanen.</p>
           <div className="grid gap-2">
             {filterItems(baseColors).map(color => (
               <div key={color.code} className="flex items-center gap-3 p-2 border rounded-lg">
-                <div 
-                  className="w-8 h-8 rounded-full border shadow-sm flex-shrink-0" 
+                <div
+                  className="w-8 h-8 rounded-full border shadow-sm flex-shrink-0"
                   style={{ backgroundColor: color.hex }}
                 />
                 <Badge variant="outline" className="font-mono">{color.code}</Badge>
@@ -155,8 +293,8 @@ export function ColorGeneticsReference() {
             <div className="grid gap-2 sm:grid-cols-2">
               {eyeColors.map(eye => (
                 <div key={eye.code} className="flex items-center gap-3 p-3 border rounded-lg">
-                  <div 
-                    className="w-6 h-6 rounded-full border shadow-sm" 
+                  <div
+                    className="w-6 h-6 rounded-full border shadow-sm"
                     style={{ background: eye.hex }}
                   />
                   <Badge variant="outline" className="font-mono">{eye.code}</Badge>
@@ -189,7 +327,7 @@ export function ColorGeneticsReference() {
               </div>
             ))}
           </div>
-          
+
           <div className="bg-muted/50 rounded-lg p-4 space-y-2 mt-4">
             <h4 className="font-medium text-sm">Hvordan lese EMS-kode</h4>
             <p className="text-xs text-muted-foreground">

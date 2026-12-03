@@ -1,7 +1,8 @@
 import { ReactNode, useState, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Cat, Users, CheckSquare, Home, Menu, X, Heart, LogOut, Award, Lightbulb, Settings, MessageSquarePlus, Wallet } from 'lucide-react';
+import { Cat, CheckSquare, Home, Menu, X, Heart, LogOut, Award, Lightbulb, Settings, MessageSquarePlus, Wallet } from 'lucide-react';
+import { LitterIcon } from '@/components/LitterIcon';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -23,7 +24,7 @@ interface NavItem {
 const allNavItems: NavItem[] = [
   { path: '/', labelKey: 'nav.dashboard', icon: Home },
   { path: '/cats', labelKey: 'nav.cats', icon: Cat },
-  { path: '/litters', labelKey: 'nav.litters', icon: Users },
+  { path: '/litters', labelKey: 'nav.litters', icon: LitterIcon },
   { path: '/judging-results', labelKey: 'nav.results', icon: Award },
   { path: '/economy', labelKey: 'nav.economy', icon: Wallet },
   { path: '/test-mating', labelKey: 'nav.testMating', icon: Heart },

@@ -32,13 +32,6 @@ const patterns = [
   { code: '25', name: 'Ticked tabby', description: 'Agouti, stripet hår uten kroppsmønster' },
 ];
 
-const eyeColors = [
-  { code: '61', name: 'Blå øyne', hex: '#4a90d9' },
-  { code: '62', name: 'Oransje øyne', hex: '#d4842f' },
-  { code: '63', name: 'Odd eyes', hex: 'linear-gradient(90deg, #4a90d9 50%, #d4842f 50%)' },
-  { code: '64', name: 'Grønne øyne', hex: '#4a9d5a' },
-];
-
 const geneticsRules = [
   { rule: 'Rød (O) er kjønnsbundet', explanation: 'Hanner er enten OY (rød) eller oY (ikke-rød). Hunner kan være OO (rød), Oo (skilpadde) eller oo (ikke-rød).' },
   { rule: 'Skilpadde = alltid hunn', explanation: 'Siden rød er kjønnsbundet, må katten ha to X-kromosomer for å være skilpadde.' },
@@ -87,11 +80,10 @@ export function ColorGeneticsReference() {
       </div>
 
       <Tabs defaultValue="neva">
-        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-[2fr_repeat(5,minmax(0,1fr))] h-auto">
+        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-[2fr_repeat(4,minmax(0,1fr))] h-auto">
           <TabsTrigger value="neva" className="whitespace-normal text-center">Neva Masquerade</TabsTrigger>
           <TabsTrigger value="colors">Farger</TabsTrigger>
           <TabsTrigger value="patterns">Mønster</TabsTrigger>
-          <TabsTrigger value="white">Hvitt</TabsTrigger>
           <TabsTrigger value="genetics">Arv</TabsTrigger>
           <TabsTrigger value="examples">Eksempler</TabsTrigger>
         </TabsList>
@@ -133,28 +125,6 @@ export function ColorGeneticsReference() {
                 </div>
               </div>
             ))}
-          </div>
-        </TabsContent>
-
-        <TabsContent value="white" className="space-y-4 mt-4">
-          <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">Alle hvite flekker er tillatt på Neva Masquerade.</p>
-          </div>
-
-          <div className="space-y-3">
-            <h4 className="font-medium text-sm">Øyenfarge</h4>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {eyeColors.map(eye => (
-                <div key={eye.code} className="flex items-center gap-3 p-3 border rounded-lg">
-                  <div
-                    className="w-6 h-6 rounded-full border shadow-sm"
-                    style={{ background: eye.hex }}
-                  />
-                  <Badge variant="outline" className="font-mono">{eye.code}</Badge>
-                  <span className="text-sm">{eye.name}</span>
-                </div>
-              ))}
-            </div>
           </div>
         </TabsContent>
 

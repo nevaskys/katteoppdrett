@@ -73,6 +73,7 @@ export function NevaMasqueradeColours({ search = '' }: { search?: string }) {
           Kroppen har lys bunnfarge, og fargen er bare på ansiktet, ørene, halen og potene.
           Maskefargen kan enten være non-agouti (solid) eller agouti.
         </p>
+        <p className="text-xs text-muted-foreground">Neva Masquerade har alltid blå øyne.</p>
       </div>
 
       <div className="space-y-3">

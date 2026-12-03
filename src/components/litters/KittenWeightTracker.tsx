@@ -26,6 +26,7 @@ import { useUpdateKittenWeights } from '@/hooks/useKittenWeights';
 import { toast } from 'sonner';
 import { format, parseISO, addDays } from 'date-fns';
 import { nb } from 'date-fns/locale';
+import { kittenColors } from '@/lib/kittenColor';
 import {
   LineChart,
   Line,
@@ -42,21 +43,11 @@ interface KittenWeightTrackerProps {
   birthDate?: string | null;
 }
 
-// Colors for each kitten line in the chart
-const KITTEN_COLORS = [
-  '#ef4444', // red
-  '#a855f7', // purple
-  '#000000', // black
-  '#f97316', // orange
-  '#22c55e', // green
-  '#78716c', // brown
-  '#3b82f6', // blue
-  '#ec4899', // pink
-];
 
 export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTrackerProps) {
   const [open, setOpen] = useState(false);
   const { data: kittens = [], isLoading } = useKittensByLitter(litterId);
+  const colors = useMemo(() => kittenColors(kittens), [kittens]);
   const updateWeights = useUpdateKittenWeights();
   const [selectedDate, setSelectedDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
   const [weights, setWeights] = useState<Record<string, number | ''>>({});
@@ -502,7 +493,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                           key={kitten.id}
                           type="monotone"
                           dataKey={getKittenLabel(kitten, index)}
-                          stroke={KITTEN_COLORS[index % KITTEN_COLORS.length]}
+                          stroke={colors[index]}
                           strokeWidth={2}
                           dot={{ r: 4 }}
                           connectNulls
@@ -570,7 +561,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                             key={kitten.id} 
                             className="text-center min-w-[100px]"
                             style={{ 
-                              backgroundColor: `${KITTEN_COLORS[index % KITTEN_COLORS.length]}20`,
+                              backgroundColor: `${colors[index]}20`,
                             }}
                           >
                             {getKittenLabel(kitten, index)}
@@ -606,7 +597,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                                   <TableCell 
                                     key={kitten.id} 
                                     className="text-center p-2"
-                                    style={{ backgroundColor: `${KITTEN_COLORS[index % KITTEN_COLORS.length]}10` }}
+                                    style={{ backgroundColor: `${colors[index]}10` }}
                                   >
                                     <span className="text-muted-foreground">{kitten.birth_weight}g</span>
                                   </TableCell>
@@ -626,7 +617,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                                           : ''
                                   }`}
                                   style={!warning ? { 
-                                    backgroundColor: `${KITTEN_COLORS[index % KITTEN_COLORS.length]}10`,
+                                    backgroundColor: `${colors[index]}10`,
                                   } : undefined}
                                 >
                                   <Input
@@ -693,14 +684,14 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                     key={kitten.id} 
                     className="p-3 border rounded-lg space-y-2"
                     style={{ 
-                      borderColor: KITTEN_COLORS[index % KITTEN_COLORS.length],
+                      borderColor: colors[index],
                       borderWidth: '2px',
                     }}
                   >
                     <div className="flex items-center gap-2">
                       <span 
                         className="flex items-center justify-center h-6 w-6 rounded-full text-xs font-medium text-white"
-                        style={{ backgroundColor: KITTEN_COLORS[index % KITTEN_COLORS.length] }}
+                        style={{ backgroundColor: colors[index] }}
                       >
                         {index + 1}
                       </span>

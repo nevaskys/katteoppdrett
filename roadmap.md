@@ -3,3 +3,5 @@
 - [x] Legg FIFe-listen over tillatte Neva Masquerade-farger og -mønstre inn under «Fargegenetikk».
 - [x] Fjern den midlertidige kontrollen fra katteskjemaet; eksisterende katter skal ikke endres.
 - [x] Test reglene og kontroller visningen under «Fargegenetikk».
+
+- [x] Fjern den nye Neva-fanen, fargelisten og kodekontrollen fra «Fargegenetikk» etter brukerens ønske.

@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { ComplicationType } from '@/components/litters/KittenComplicationTag';
+import { kittenToDb } from '@/lib/kittenPayload';
 
 export interface WeightEntry {
   date: string;
@@ -34,27 +35,12 @@ export interface KittenInput {
   name: string;
   gender: 'male' | 'female' | null;
   color: string;
-  emsCode: string;
-  status: 'available' | 'reserved' | 'sold' | 'keeping';
-  reservedBy: string;
-  notes: string;
+  emsCode?: string;
+  status?: 'available' | 'reserved' | 'sold' | 'keeping';
+  reservedBy?: string;
+  notes?: string;
   birthWeight?: number | null;
   complicationType?: ComplicationType;
-}
-
-function kittenToDb(kitten: KittenInput) {
-  return {
-    litter_id: kitten.litterId,
-    name: kitten.name || null,
-    gender: kitten.gender || null,
-    color: kitten.color || null,
-    ems_code: kitten.emsCode || null,
-    status: kitten.status || 'available',
-    reserved_by: kitten.reservedBy || null,
-    notes: kitten.notes || null,
-    birth_weight: kitten.birthWeight || null,
-    complication_type: kitten.complicationType || null,
-  };
 }
 
 export function useKittensByLitter(litterId: string | undefined) {

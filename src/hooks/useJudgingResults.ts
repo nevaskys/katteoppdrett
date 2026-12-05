@@ -214,7 +214,7 @@ export function useJudgingResults(catId?: string) {
       let query = supabase
         .from('judging_results')
         .select(`
-          *,
+          id, cat_id, judge_id, show_id, date, result, ocr_text, structured_result, my_rating, notes, created_at, updated_at,
           cats:cat_id(id, name),
           judges:judge_id(id, name),
           shows:show_id(id, name, location)
@@ -227,7 +227,7 @@ export function useJudgingResults(catId?: string) {
       
       const { data, error } = await query;
       if (error) throw error;
-      return (data as DbJudgingResult[]).map(dbToJudgingResult);
+      return (data as unknown as DbJudgingResult[]).map(dbToJudgingResult);
     },
   });
 }

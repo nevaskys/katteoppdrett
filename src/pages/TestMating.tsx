@@ -93,7 +93,7 @@ function AncestorRow({
 }
 
 export default function TestMating() {
-  const { data: cats = [] } = useCats();
+  const { data: cats = [] } = useCats({ pedigree: true });
   const [damId, setDamId] = useState<string>('');
   const [sireId, setSireId] = useState<string>('');
   const [externalSirePedigree, setExternalSirePedigree] = useState<string>('');

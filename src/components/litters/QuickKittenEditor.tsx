@@ -36,7 +36,7 @@ interface LocalKitten {
 
 export function QuickKittenEditor({ litterId }: QuickKittenEditorProps) {
   const [open, setOpen] = useState(false);
-  const { data: existingKittens = [], isLoading } = useKittensByLitter(litterId);
+  const { data: existingKittens = [], isLoading, isSuccess } = useKittensByLitter(litterId);
   const saveKittens = useSaveKittens();
   const [kittens, setKittens] = useState<LocalKitten[]>([]);
 
@@ -72,6 +72,7 @@ export function QuickKittenEditor({ litterId }: QuickKittenEditorProps) {
   };
 
   const handleSave = () => {
+    if (!isSuccess) return;
     const existingIds = new Set(existingKittens.map(k => k.id));
     
     const kittensToSave: KittenInput[] = kittens.map(k => ({
@@ -80,10 +81,6 @@ export function QuickKittenEditor({ litterId }: QuickKittenEditorProps) {
       name: k.name,
       gender: k.gender,
       color: k.color,
-      emsCode: '',
-      status: 'available' as const,
-      reservedBy: '',
-      notes: '',
       birthWeight: k.birthWeight,
     }));
 
@@ -108,7 +105,8 @@ export function QuickKittenEditor({ litterId }: QuickKittenEditorProps) {
   return (
     <Dialog open={open} onOpenChange={handleOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
+        {/* Saving removes kittens missing from the list, so the editor only opens once the saved kittens are loaded. */}
+        <Button variant="outline" size="sm" disabled={!isSuccess}>
           <Cat className="h-4 w-4 mr-2" />
           Kattunger
         </Button>
@@ -226,7 +224,7 @@ export function QuickKittenEditor({ litterId }: QuickKittenEditorProps) {
           <Button variant="outline" onClick={() => setOpen(false)}>
             Avbryt
           </Button>
-          <Button onClick={handleSave} disabled={saveKittens.isPending}>
+          <Button onClick={handleSave} disabled={saveKittens.isPending || !isSuccess}>
             {saveKittens.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
             Lagre
           </Button>

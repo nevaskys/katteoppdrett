@@ -1,7 +1,7 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Edit, Trash2, Loader2, CheckCircle, ArrowRight, Baby, BookOpen } from 'lucide-react';
 import { useLitterById, useDeleteLitterNew, useUpdateLitterStatus } from '@/hooks/useLittersNew';
-import { useCats } from '@/hooks/useCats';
+import { useCats, useCat } from '@/hooks/useCats';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -52,6 +52,9 @@ export default function LitterDetail() {
   const navigate = useNavigate();
   const { data: litter, isLoading: litterLoading } = useLitterById(id);
   const { data: cats = [], isLoading: catsLoading } = useCats();
+  // The cat list carries no photos; the two parents are fetched in full for their pictures.
+  const { data: motherFull } = useCat(litter?.motherId || undefined);
+  const { data: fatherFull } = useCat(litter?.fatherId || undefined);
   const deleteLitterMutation = useDeleteLitterNew();
   const updateStatusMutation = useUpdateLitterStatus();
   
@@ -81,8 +84,8 @@ export default function LitterDetail() {
     );
   }
 
-  const mother = cats.find(c => c.id === litter.motherId);
-  const father = cats.find(c => c.id === litter.fatherId);
+  const mother = motherFull ?? cats.find(c => c.id === litter.motherId);
+  const father = fatherFull ?? cats.find(c => c.id === litter.fatherId);
   
   // Calculate days until birth for pending litters
   const matingStart = litter.matingDateFrom || litter.matingDate;

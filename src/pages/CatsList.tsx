@@ -37,7 +37,7 @@ function useLitterLettersByCat() {
 }
 
 export default function CatsList() {
-  const { data: cats = [], isLoading } = useCats();
+  const { data: cats = [], isLoading } = useCats({ images: true });
   const { data: litterLetters } = useLitterLettersByCat();
 
   const [showRetired, setShowRetired] = useState(false);

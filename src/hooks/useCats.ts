@@ -56,17 +56,28 @@ function catToDb(cat: Partial<Cat> & { name: string; breed: string; gender: 'mal
   };
 }
 
-export function useCats() {
+const CAT_LIST_COLUMNS =
+  'id, name, breed, gender, date_of_birth, color, ems_code, registration_number, owner, breeder, notes, retired, loan_status, loan_party, created_at, updated_at';
+
+/**
+ * All cats. Photos and pedigree images are large and stored in the row, so they
+ * are only fetched when asked for; without the option `images` is empty and
+ * `pedigreeImage` undefined. Never save a cat from this list back to the database.
+ */
+export function useCats(options: { images?: boolean; pedigree?: boolean } = {}) {
+  const images = !!options.images;
+  const pedigree = !!options.pedigree;
   return useQuery({
-    queryKey: ['cats'],
+    queryKey: ['cats', 'list', { images, pedigree }],
     queryFn: async () => {
+      const columns = CAT_LIST_COLUMNS + (images ? ', images' : '') + (pedigree ? ', pedigree_url' : '');
       const { data, error } = await supabase
         .from('cats')
-        .select('*')
+        .select(columns)
         .order('created_at', { ascending: false });
       
       if (error) throw error;
-      return (data as DbCat[]).map(dbToCat);
+      return (data as unknown as DbCat[]).map(dbToCat);
     },
   });
 }

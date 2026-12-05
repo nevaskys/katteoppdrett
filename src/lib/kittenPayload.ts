@@ -1,0 +1,44 @@
+/**
+ * Builds the database payload for saving a kitten.
+ * Only fields the caller actually passed are written, so a form that edits
+ * a few fields never clears the others (birth weight, complication, buyer...).
+ */
+export interface KittenPayloadInput {
+  litterId: string;
+  name?: string;
+  gender?: 'male' | 'female' | null;
+  color?: string;
+  emsCode?: string;
+  status?: 'available' | 'reserved' | 'sold' | 'keeping';
+  reservedBy?: string;
+  notes?: string;
+  birthWeight?: number | null;
+  complicationType?: string | null;
+}
+
+export interface KittenRowPayload {
+  litter_id: string;
+  name?: string | null;
+  gender?: string | null;
+  color?: string | null;
+  ems_code?: string | null;
+  status?: string;
+  reserved_by?: string | null;
+  notes?: string | null;
+  birth_weight?: number | null;
+  complication_type?: string | null;
+}
+
+export function kittenToDb(kitten: KittenPayloadInput): KittenRowPayload {
+  const row: KittenRowPayload = { litter_id: kitten.litterId };
+  if (kitten.name !== undefined) row.name = kitten.name || null;
+  if (kitten.gender !== undefined) row.gender = kitten.gender || null;
+  if (kitten.color !== undefined) row.color = kitten.color || null;
+  if (kitten.emsCode !== undefined) row.ems_code = kitten.emsCode || null;
+  if (kitten.status !== undefined) row.status = kitten.status || 'available';
+  if (kitten.reservedBy !== undefined) row.reserved_by = kitten.reservedBy || null;
+  if (kitten.notes !== undefined) row.notes = kitten.notes || null;
+  if (kitten.birthWeight !== undefined) row.birth_weight = kitten.birthWeight || null;
+  if (kitten.complicationType !== undefined) row.complication_type = kitten.complicationType || null;
+  return row;
+}

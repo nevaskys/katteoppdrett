@@ -59,7 +59,7 @@ type CatFormData = z.infer<typeof catSchema>;
 export default function CatForm() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { data: cats = [] } = useCats();
+  const { data: cats = [] } = useCats({ pedigree: true });
   const { data: existingCat, isLoading: catLoading } = useCat(id);
   const addCatMutation = useAddCat();
   const updateCatMutation = useUpdateCat();

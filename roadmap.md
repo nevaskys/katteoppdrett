@@ -8,3 +8,4 @@
 - [x] Legg brukerens egen forklaring av Neva Masquerade-farger inn som «Neva»-fane under «Fargegenetikk».
 - [x] Bruk hele navnet «Neva Masquerade» og NEM-eksempler, og fjern spesifikasjoner om hvite flekker.
 - [x] Fjern «Hvitt»-fanen og opplys under «Neva Masquerade» at øynene alltid er blå.
+- [x] Legg artikkelen «Farger og mønstre hos Neva Masquerade» inn under «Neva Masquerade» i Fargegenetikk.

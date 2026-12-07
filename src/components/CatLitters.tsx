@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { ChevronRight, Baby, AlertTriangle } from 'lucide-react';
+import { summarizeBornLitters } from '@/lib/offspring';
 
 interface Props { catId: string }
 
@@ -28,12 +29,20 @@ export function CatLitters({ catId }: Props) {
   const { data, isLoading } = useQuery({
     queryKey: ['cat-litters', catId],
     queryFn: async () => {
-      const { data: litters, error } = await supabase
-        .from('litters')
-        .select('id, name, status, birth_date, expected_date, mating_date, kitten_count, mother_id, father_id, external_father_name, mother:mother_id(name), father:father_id(name)')
-        .or(`mother_id.eq.${catId},father_id.eq.${catId}`);
-      if (error) throw error;
-      const ids = (litters ?? []).map((l) => l.id);
+      const [ownResult, studResult] = await Promise.all([
+        supabase
+          .from('litters')
+          .select('id, name, status, birth_date, expected_date, mating_date, kitten_count, mother_id, father_id, external_father_name, mother:mother_id(name), father:father_id(name)')
+          .or(`mother_id.eq.${catId},father_id.eq.${catId}`),
+        supabase
+          .from('stud_litters')
+          .select('birth_date, kitten_count, offspring')
+          .eq('sire_id', catId),
+      ]);
+      if (ownResult.error) throw ownResult.error;
+      if (studResult.error) throw studResult.error;
+      const litters = ownResult.data ?? [];
+      const ids = litters.map((l) => l.id);
       let kittens: CompKitten[] = [];
       if (ids.length) {
         const { data: k, error: ke } = await supabase
@@ -41,7 +50,11 @@ export function CatLitters({ catId }: Props) {
         if (ke) throw ke;
         kittens = (k ?? []) as CompKitten[];
       }
-      return { litters: litters ?? [], kittens };
+      const studLitters = (studResult.data ?? []).map((litter) => ({
+        ...litter,
+        offspring: Array.isArray(litter.offspring) ? litter.offspring : [],
+      }));
+      return { litters, kittens, studLitters };
     },
   });
 
@@ -62,11 +75,7 @@ export function CatLitters({ catId }: Props) {
     (b.birth_date || b.expected_date || b.mating_date || '').localeCompare(a.birth_date || a.expected_date || a.mating_date || ''));
   const kittens = data?.kittens ?? [];
   const compl = kittens.filter((k) => k.complication_type && k.complication_type !== 'none');
-  const born = litters.filter((l) => l.birth_date);
-  const totalKittens = born.reduce((s, l) => {
-    const n = kittens.filter((k) => k.litter_id === l.id).length;
-    return s + (n || l.kitten_count || 0);
-  }, 0);
+  const bornSummary = summarizeBornLitters(litters, kittens, data?.studLitters ?? []);
   const complLabel: Record<string, string> = {
     stillborn: 'Dødfødt',
     deceased: 'Død',
@@ -88,8 +97,8 @@ export function CatLitters({ catId }: Props) {
     <div className="stat-card">
       <h2 className="text-lg font-semibold mb-4">Kull</h2>
       <div className="grid grid-cols-3 gap-3 mb-4 text-center">
-        <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{born.length}</div><div className="text-xs text-muted-foreground">Kull født</div></div>
-        <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{totalKittens}</div><div className="text-xs text-muted-foreground">Kattunger</div></div>
+        <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{bornSummary.litters}</div><div className="text-xs text-muted-foreground">Kull født</div></div>
+        <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{bornSummary.kittens}</div><div className="text-xs text-muted-foreground">Kattunger</div></div>
         <button
           type="button"
           onClick={() => compl.length > 0 && setComplOpen(true)}

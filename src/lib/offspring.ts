@@ -15,6 +15,30 @@ export interface OffspringSummary {
   inBreeding: number;
 }
 
+export interface BornLitterSummary {
+  litters: number;
+  kittens: number;
+}
+
+/** Counts every born litter, including litters sired at other catteries. */
+export function summarizeBornLitters(
+  ownLitters: { id: string; birth_date: string | null; kitten_count: number | null }[],
+  ownKittens: { litter_id: string }[],
+  studLitters: { birth_date: string | null; kitten_count: number | null; offspring: unknown[] }[],
+): BornLitterSummary {
+  const bornOwn = ownLitters.filter((l) => l.birth_date);
+  const bornStud = studLitters.filter((l) => l.birth_date);
+  const ownKittenCount = bornOwn.reduce((sum, litter) => {
+    const listed = ownKittens.filter((kitten) => kitten.litter_id === litter.id).length;
+    return sum + (listed || litter.kitten_count || 0);
+  }, 0);
+  const studKittenCount = bornStud.reduce(
+    (sum, litter) => sum + Math.max(litter.offspring.length, litter.kitten_count ?? 0),
+    0,
+  );
+  return { litters: bornOwn.length + bornStud.length, kittens: ownKittenCount + studKittenCount };
+}
+
 /** Counts offspring across a stud's litters at other catteries and the kittens of own litters. */
 export function summarizeOffspring(
   studLitters: { kitten_count?: number | null; offspring: StudOffspring[] }[],

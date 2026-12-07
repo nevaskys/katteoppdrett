@@ -312,6 +312,7 @@ export type Database = {
           gender: string | null
           id: string
           images: string[] | null
+          in_breeding: boolean
           litter_id: string
           name: string | null
           notes: string | null
@@ -331,6 +332,7 @@ export type Database = {
           gender?: string | null
           id?: string
           images?: string[] | null
+          in_breeding?: boolean
           litter_id: string
           name?: string | null
           notes?: string | null
@@ -349,6 +351,7 @@ export type Database = {
           gender?: string | null
           id?: string
           images?: string[] | null
+          in_breeding?: boolean
           litter_id?: string
           name?: string | null
           notes?: string | null
@@ -568,6 +571,57 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      stud_litters: {
+        Row: {
+          birth_date: string | null
+          breeder: string | null
+          created_at: string
+          id: string
+          kitten_count: number | null
+          mother_name: string
+          notes: string | null
+          offspring: NonNullable<Json>
+          sire_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          birth_date?: string | null
+          breeder?: string | null
+          created_at?: string
+          id?: string
+          kitten_count?: number | null
+          mother_name: string
+          notes?: string | null
+          offspring?: NonNullable<Json>
+          sire_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          birth_date?: string | null
+          breeder?: string | null
+          created_at?: string
+          id?: string
+          kitten_count?: number | null
+          mother_name?: string
+          notes?: string | null
+          offspring?: NonNullable<Json>
+          sire_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stud_litters_sire_id_fkey"
+            columns: ["sire_id"]
+            isOneToOne: false
+            referencedRelation: "cats"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       suggestions: {
         Row: {

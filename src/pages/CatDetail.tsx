@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { CatJudgingResults } from '@/components/CatJudgingResults';
 import { CatLitters } from '@/components/CatLitters';
 import { CatMatingLog } from '@/components/CatMatingLog';
+import { CatWeightLog } from '@/components/CatWeightLog';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -158,6 +159,7 @@ export default function CatDetail() {
             </div>
           )}
 
+          <CatWeightLog catId={cat.id} />
           <CatLitters catId={cat.id} isMale={cat.gender === 'male'} />
           <CatMatingLog catId={cat.id} isMale={cat.gender === 'male'} />
           {/* Judging Results Section */}

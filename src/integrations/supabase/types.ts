@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      cat_weight_entries: {
+        Row: {
+          cat_id: string
+          created_at: string
+          entry_date: string
+          id: string
+          notes: string | null
+          user_id: string
+          weight_kg: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          cat_id: string
+          created_at?: string
+          entry_date: string
+          id?: string
+          notes?: string | null
+          user_id: string
+          weight_kg?: number | null
+        }
+        Update: {
+          cat_id?: string
+          created_at?: string
+          entry_date?: string
+          id?: string
+          notes?: string | null
+          user_id?: string
+          weight_kg?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cat_weight_entries_cat_id_fkey"
+            columns: ["cat_id"]
+            isOneToOne: false
+            referencedRelation: "cats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cats: {
         Row: {
           breed: string

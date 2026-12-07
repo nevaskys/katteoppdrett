@@ -67,7 +67,20 @@ export function CatLitters({ catId }: Props) {
     const n = kittens.filter((k) => k.litter_id === l.id).length;
     return s + (n || l.kitten_count || 0);
   }, 0);
-  const complLabel: Record<string, string> = { stillborn: 'Dødfødt', died: 'Død', complication: 'Komplikasjon' };
+  const complLabel: Record<string, string> = {
+    stillborn: 'Dødfødt',
+    deceased: 'Død',
+    complications: 'Komplikasjoner',
+    // Behold støtte for eldre lagrede verdier.
+    died: 'Død',
+    complication: 'Komplikasjon',
+  };
+  const statusLabel: Record<string, string> = {
+    planned: 'Planlagt',
+    pending: 'Ventende',
+    active: 'Aktivt',
+    completed: 'Avsluttet',
+  };
   const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString('nb-NO') : '');
   const litterName = (id: string) => litters.find((l) => l.id === id)?.name ?? '';
 
@@ -110,7 +123,7 @@ export function CatLitters({ catId }: Props) {
                       </div>
                     )}
                   </div>
-                  <Badge variant="outline" className="shrink-0">{l.status}</Badge>
+                  <Badge variant="outline" className="shrink-0">{statusLabel[l.status] || l.status}</Badge>
                   <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
                 </Link>
               </li>

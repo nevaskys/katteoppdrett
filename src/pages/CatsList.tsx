@@ -91,11 +91,6 @@ export default function CatsList() {
             {letters.length > 0 && (
               <p className="text-sm text-foreground/80 mt-2">Kull {letters.join(', ')}</p>
             )}
-            {cat.loanStatus === 'lent_out' && (
-              <p className="text-xs text-muted-foreground mt-2">
-                Lånt ut{cat.loanParty ? ` til ${cat.loanParty}` : ''}
-              </p>
-            )}
           </div>
         </div>
       </Link>
@@ -160,13 +155,13 @@ export default function CatsList() {
 
       {borrowedCats.length > 0 && (
         <div className="space-y-3 pt-4 border-t">
-          <button
+          <Button variant="ghost"
             onClick={() => setShowBorrowed(!showBorrowed)}
             className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
           >
             <ChevronDown className={`h-4 w-4 transition-transform ${showBorrowed ? '' : '-rotate-90'}`} />
-            Lånt inn ({borrowedCats.length})
-          </button>
+            Andre oppdretteres katter ({borrowedCats.length})
+          </Button>
           {showBorrowed && (
             <div className="grid md:grid-cols-2 gap-3 opacity-80">
               {borrowedCats.map(cat => <CatCard key={cat.id} cat={cat} />)}

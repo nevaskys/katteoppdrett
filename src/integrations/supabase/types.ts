@@ -495,6 +495,64 @@ export type Database = {
           },
         ]
       }
+      mating_attempts: {
+        Row: {
+          cat_id: string
+          created_at: string
+          id: string
+          mating_date: string | null
+          mating_date_to: string | null
+          notes: string | null
+          partner_cat_id: string | null
+          partner_name: string
+          result: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cat_id: string
+          created_at?: string
+          id?: string
+          mating_date?: string | null
+          mating_date_to?: string | null
+          notes?: string | null
+          partner_cat_id?: string | null
+          partner_name?: string
+          result?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cat_id?: string
+          created_at?: string
+          id?: string
+          mating_date?: string | null
+          mating_date_to?: string | null
+          notes?: string | null
+          partner_cat_id?: string | null
+          partner_name?: string
+          result?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mating_attempts_cat_id_fkey"
+            columns: ["cat_id"]
+            isOneToOne: false
+            referencedRelation: "cats"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mating_attempts_partner_cat_id_fkey"
+            columns: ["partner_cat_id"]
+            isOneToOne: false
+            referencedRelation: "cats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           address: string | null

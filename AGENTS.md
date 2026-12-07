@@ -10,3 +10,4 @@
 - Litters sired at other catteries live in `stud_litters` (offspring as jsonb, shape `StudOffspring` in `src/lib/offspring.ts`), not in `litters`; own kittens carry `kittens.in_breeding`. Why: other breeders' litters must not clutter the user's own litter list, schedule or economy.
 
 - CatLitters owns the unified cat-page litter/offspring overview and own-kitten breeding controls; CatOffspring renders the unframed external-litter subsection only. Why: each litter and the combined totals appear once, with offspring beneath their litter.
+- Mating attempts live in `mating_attempts` (one row per attempt, owned by `cat_id`, optional `partner_cat_id` when the partner is an own cat) and are shown by `CatMatingLog` on both cats' pages; counting logic is in `src/lib/matingLog.ts`. Why: attempts without pregnancy must be logged without ever counting as born litters.

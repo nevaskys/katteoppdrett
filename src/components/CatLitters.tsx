@@ -12,6 +12,7 @@ import { summarizeBornLitters, summarizeOffspring, type StudOffspring } from '@/
 import { CatOffspring } from '@/components/CatOffspring';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { KeepKittenControl } from '@/components/litters/KeepKittenControl';
 
 interface Props { catId: string; isMale: boolean }
 
@@ -24,6 +25,7 @@ interface CompKitten {
   notes: string | null;
   ems_code: string | null;
   in_breeding: boolean;
+  status: string | null;
 }
 
 export function CatLitters({ catId, isMale }: Props) {
@@ -52,7 +54,7 @@ export function CatLitters({ catId, isMale }: Props) {
       let kittens: CompKitten[] = [];
       if (ids.length) {
         const { data: k, error: ke } = await supabase
-          .from('kittens').select('id, litter_id, name, gender, complication_type, notes, ems_code, in_breeding').in('litter_id', ids);
+          .from('kittens').select('id, litter_id, name, gender, complication_type, notes, ems_code, in_breeding, status').in('litter_id', ids);
         if (ke) throw ke;
         kittens = (k ?? []) as CompKitten[];
       }
@@ -165,14 +167,15 @@ export function CatLitters({ catId, isMale }: Props) {
                   <ul className="ml-4 sm:ml-10 border-l border-border pl-3 mb-3 divide-y divide-border">
                     {lk.length === 0 && <li className="py-2 text-sm text-muted-foreground">Ingen kattunger registrert.</li>}
                     {lk.map((k) => (
-                      <li key={k.id} className="flex items-center gap-3 py-3 min-h-[44px]">
-                        <div className="flex-1 min-w-0">
+                      <li key={k.id} className="flex flex-wrap items-center gap-3 py-3 min-h-[44px]">
+                        <div className="flex-1 min-w-0 basis-full sm:basis-0">
                           <div className="text-sm font-medium break-words">{k.name || 'Navnløs kattunge'}</div>
                           <div className="text-xs text-muted-foreground">{[k.ems_code, k.gender === 'male' ? 'Hann' : k.gender === 'female' ? 'Hunn' : '', complLabel[k.complication_type ?? '']].filter(Boolean).join(' · ')}</div>
                         </div>
                         {(!k.complication_type || k.complication_type === 'none') && <>
                           <Label htmlFor={`avl-${k.id}`} className="text-xs shrink-0">I avl</Label>
                           <Switch id={`avl-${k.id}`} checked={k.in_breeding} disabled={setKittenBreeding.isPending} onCheckedChange={(value) => setKittenBreeding.mutate({ id: k.id, value })} />
+                          <KeepKittenControl id={k.id} name={k.name} gender={k.gender} status={k.status} />
                         </>}
                       </li>
                     ))}

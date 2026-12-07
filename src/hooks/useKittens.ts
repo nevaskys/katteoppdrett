@@ -123,6 +123,9 @@ export function useSaveKittens() {
     onSuccess: (_, { litterId }) => {
       queryClient.invalidateQueries({ queryKey: ['kittens', litterId] });
       queryClient.invalidateQueries({ queryKey: ['litters'] });
+      queryClient.invalidateQueries({ queryKey: ['cats'] });
+      queryClient.invalidateQueries({ queryKey: ['kitten-cat'] });
+      queryClient.invalidateQueries({ queryKey: ['cat-litters'] });
     },
   });
 }

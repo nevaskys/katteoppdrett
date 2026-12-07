@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { kittenToDb } from './kittenPayload';
 
 describe('kittenToDb', () => {
+  it('marks a kitten kept in the own cattery for breeding without clearing its history', () => {
+    const row = kittenToDb({ litterId: 'l1', status: 'keeping' });
+    expect(row).toEqual({ litter_id: 'l1', status: 'keeping', in_breeding: true });
+    expect(row).not.toHaveProperty('weight_log');
+    expect(kittenToDb({ litterId: 'l1', status: 'sold' })).not.toHaveProperty('in_breeding');
+  });
   it('quick edit of name leaves EMS code, notes, buyer, status and complication untouched', () => {
     const row = kittenToDb({ litterId: 'l1', name: 'RØD', gender: 'female', color: '', birthWeight: 98 });
     expect(row).toEqual({ litter_id: 'l1', name: 'RØD', gender: 'female', color: null, birth_weight: 98 });

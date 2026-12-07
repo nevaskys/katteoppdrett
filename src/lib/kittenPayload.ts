@@ -27,6 +27,7 @@ export interface KittenRowPayload {
   notes?: string | null;
   birth_weight?: number | null;
   complication_type?: string | null;
+  in_breeding?: boolean;
 }
 
 export function kittenToDb(kitten: KittenPayloadInput): KittenRowPayload {
@@ -36,6 +37,7 @@ export function kittenToDb(kitten: KittenPayloadInput): KittenRowPayload {
   if (kitten.color !== undefined) row.color = kitten.color || null;
   if (kitten.emsCode !== undefined) row.ems_code = kitten.emsCode || null;
   if (kitten.status !== undefined) row.status = kitten.status || 'available';
+  if (kitten.status === 'keeping') row.in_breeding = true;
   if (kitten.reservedBy !== undefined) row.reserved_by = kitten.reservedBy || null;
   if (kitten.notes !== undefined) row.notes = kitten.notes || null;
   if (kitten.birthWeight !== undefined) row.birth_weight = kitten.birthWeight || null;

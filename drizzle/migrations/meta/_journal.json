@@ -71,6 +71,13 @@
       "when": 1796675913131,
       "tag": "0009_cat_weight_entries",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796676556057,
+      "tag": "0010_retained_kitten_cat_link",
+      "breakpoints": true
     }
   ]
 }

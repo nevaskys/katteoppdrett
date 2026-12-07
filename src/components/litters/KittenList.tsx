@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { KittenComplicationTag, ComplicationType } from './KittenComplicationTag';
 import { toast } from 'sonner';
+import { KeepKittenControl } from './KeepKittenControl';
 
 interface KittenListProps {
   litterId: string;
@@ -105,9 +106,12 @@ export function KittenList({ litterId, editable = true }: KittenListProps) {
             </div>
           </div>
           {!kitten.complication_type && (
-            <Badge variant="secondary" className={STATUS_LABELS[kitten.status || 'available']?.color}>
-              {STATUS_LABELS[kitten.status || 'available']?.label}
-            </Badge>
+            <div className="flex flex-col items-end gap-2">
+              <Badge variant="secondary" className={STATUS_LABELS[kitten.status || 'available']?.color}>
+                {STATUS_LABELS[kitten.status || 'available']?.label}
+              </Badge>
+              {editable && <KeepKittenControl id={kitten.id} name={kitten.name} gender={kitten.gender} status={kitten.status} />}
+            </div>
           )}
         </div>
       ))}

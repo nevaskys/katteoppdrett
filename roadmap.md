@@ -9,5 +9,6 @@
 - [x] Bruk hele navnet «Neva Masquerade» og NEM-eksempler, og fjern spesifikasjoner om hvite flekker.
 - [x] Fjern «Hvitt»-fanen og opplys under «Neva Masquerade» at øynene alltid er blå.
 - [x] Legg artikkelen «Farger og mønstre hos Neva Masquerade» inn under «Neva Masquerade» i Fargegenetikk.
-- [ ] Legg til dato, vekt og notater på kattens side og kontroller lagring.
-- [ ] Fjern lånevalgene og lånemerkene; bruk paringsloggen for datoer, partner, resultat og notater.
+- [x] Legg til dato, vekt og notater på kattens side og kontroller lagring.
+- [x] Fjern lånevalgene og lånemerkene; bruk paringsloggen for datoer, partner, resultat og notater.
+- [x] Vis kattunger merket for avl i eget oppdrett automatisk blant egne katter, uten duplikater.

@@ -72,6 +72,7 @@ export type Database = {
           pedigree_url: string | null
           registration_number: string | null
           retired: boolean
+          source_kitten_id: string | null
           updated_at: string
           user_id: string
         }
@@ -94,6 +95,7 @@ export type Database = {
           pedigree_url?: string | null
           registration_number?: string | null
           retired?: boolean
+          source_kitten_id?: string | null
           updated_at?: string
           user_id: string
         }
@@ -115,6 +117,7 @@ export type Database = {
           pedigree_url?: string | null
           registration_number?: string | null
           retired?: boolean
+          source_kitten_id?: string | null
           updated_at?: string
           user_id?: string
         }

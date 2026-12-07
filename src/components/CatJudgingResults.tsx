@@ -15,9 +15,9 @@ export function CatJudgingResults({ catId, catName = 'Katt' }: CatJudgingResults
 
   return (
     <div className="stat-card">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 className="text-lg font-semibold">Utstillingsresultater</h2>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <BulkResultsImport catId={catId} catName={catName} />
           <Button asChild variant="outline" size="sm">
             <Link to={`/judging-results/new?catId=${catId}`}>

@@ -234,7 +234,7 @@ export function KittenEditor({ kittens, onChange, suggestedCount }: KittenEditor
                         <SelectItem value="available">Tilgjengelig</SelectItem>
                         <SelectItem value="reserved">Reservert</SelectItem>
                         <SelectItem value="sold">Solgt</SelectItem>
-                        <SelectItem value="keeping">Beholder selv</SelectItem>
+                        <SelectItem value="keeping" disabled={!kitten.name.trim() || !kitten.gender}>Beholder til avl i eget oppdrett</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>

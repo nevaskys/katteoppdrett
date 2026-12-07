@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -10,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { ChevronDown, ChevronRight, Plus, Trash2 } from 'lucide-react';
-import { summarizeOffspring, type StudOffspring } from '@/lib/offspring';
+import { type StudOffspring } from '@/lib/offspring';
 
 interface Props { catId: string; isMale: boolean }
 
@@ -22,15 +21,6 @@ interface StudLitter {
   kitten_count: number | null;
   notes: string | null;
   offspring: StudOffspring[];
-}
-
-interface OwnKitten {
-  id: string;
-  litter_id: string;
-  name: string | null;
-  gender: string | null;
-  ems_code: string | null;
-  in_breeding: boolean;
 }
 
 const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString('nb-NO') : '');
@@ -47,45 +37,23 @@ export function CatOffspring({ catId, isMale }: Props) {
   const { data, isLoading } = useQuery({
     queryKey: key,
     queryFn: async () => {
-      const [stud, lit] = await Promise.all([
-        supabase.from('stud_litters').select('id, mother_name, breeder, birth_date, kitten_count, notes, offspring').eq('sire_id', catId).order('birth_date', { ascending: false }),
-        supabase.from('litters').select('id, name').or(`mother_id.eq.${catId},father_id.eq.${catId}`),
-      ]);
+      const stud = await supabase.from('stud_litters').select('id, mother_name, breeder, birth_date, kitten_count, notes, offspring').eq('sire_id', catId).order('birth_date', { ascending: false });
       if (stud.error) throw stud.error;
-      if (lit.error) throw lit.error;
-      const litters = lit.data ?? [];
-      let kittens: OwnKitten[] = [];
-      if (litters.length) {
-        const { data: k, error } = await supabase
-          .from('kittens')
-          .select('id, litter_id, name, gender, ems_code, in_breeding, complication_type')
-          .in('litter_id', litters.map((l) => l.id));
-        if (error) throw error;
-        kittens = (k ?? []).filter((x) => !x.complication_type || x.complication_type === 'none') as OwnKitten[];
-      }
       return {
         stud: (stud.data ?? []).map((s) => ({ ...s, offspring: (Array.isArray(s.offspring) ? s.offspring : []) as unknown as StudOffspring[] })) as StudLitter[],
-        litters,
-        kittens,
       };
     },
   });
 
-  const invalidate = () => qc.invalidateQueries({ queryKey: key });
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: key });
+    qc.invalidateQueries({ queryKey: ['cat-litters', catId] });
+  };
   const fail = () => toast.error('Kunne ikke lagre');
 
   const saveOffspring = useMutation({
     mutationFn: async ({ id, offspring }: { id: string; offspring: StudOffspring[] }) => {
       const { error } = await supabase.from('stud_litters').update({ offspring: offspring as never, kitten_count: offspring.length }).eq('id', id);
-      if (error) throw error;
-    },
-    onSuccess: invalidate,
-    onError: fail,
-  });
-
-  const setKittenBreeding = useMutation({
-    mutationFn: async ({ id, value }: { id: string; value: boolean }) => {
-      const { error } = await supabase.from('kittens').update({ in_breeding: value }).eq('id', id);
       if (error) throw error;
     },
     onSuccess: invalidate,
@@ -118,16 +86,15 @@ export function CatOffspring({ catId, isMale }: Props) {
   });
 
   if (isLoading || !data) return null;
-  const { stud, litters, kittens } = data;
-  if (!isMale && stud.length === 0 && kittens.length === 0) return null;
-  const summary = summarizeOffspring(stud, kittens);
+  const { stud } = data;
+  if (!isMale && stud.length === 0) return null;
   const patch = (l: StudLitter, id: string, p: Partial<StudOffspring>) =>
     saveOffspring.mutate({ id: l.id, offspring: l.offspring.map((o) => (o.id === id ? { ...o, ...p } : o)) });
 
   return (
-    <div className="stat-card">
+    <div className="mt-4 border-t border-border pt-4">
       <div className="flex items-center justify-between gap-2 mb-4">
-        <h2 className="text-lg font-semibold">Avkom og avl</h2>
+        <h3 className="text-sm font-semibold text-muted-foreground">Kull hos andre oppdrettere</h3>
         {isMale && (
           <Button size="sm" variant="outline" onClick={() => setAddOpen(true)}>
             <Plus className="h-4 w-4 mr-1" />Kull hos andre
@@ -135,25 +102,19 @@ export function CatOffspring({ catId, isMale }: Props) {
         )}
       </div>
 
-      <div className="grid grid-cols-3 gap-3 mb-4 text-center">
-        <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{stud.length}</div><div className="text-xs text-muted-foreground">Kull hos andre</div></div>
-        <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{summary.total}</div><div className="text-xs text-muted-foreground">Avkom</div></div>
-        <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{summary.inBreeding}</div><div className="text-xs text-muted-foreground">I avl</div></div>
-      </div>
-
       {stud.length > 0 && (
         <>
-          <h3 className="text-sm font-semibold text-muted-foreground mb-1">Kull hos andre oppdrettere</h3>
           <ul className="divide-y divide-border mb-4">
             {stud.map((l) => {
               const isOpen = !!open[l.id];
               const avl = l.offspring.filter((o) => o.inBreeding).length;
               return (
                 <li key={l.id}>
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
+                    aria-expanded={isOpen}
                     onClick={() => setOpen((s) => ({ ...s, [l.id]: !isOpen }))}
-                    className="w-full flex items-center gap-2 py-3 px-2 min-h-[44px] text-left hover:bg-muted/50 rounded-md"
+                    className="w-full h-auto justify-start gap-2 py-3 px-2 min-h-[44px] text-left whitespace-normal"
                   >
                     {isOpen ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
                     <div className="flex-1 min-w-0">
@@ -163,7 +124,7 @@ export function CatOffspring({ catId, isMale }: Props) {
                       </div>
                     </div>
                     {avl > 0 && <Badge className="shrink-0">{avl} i avl</Badge>}
-                  </button>
+                  </Button>
                   {isOpen && (
                     <div className="pb-3 pl-8 pr-2 space-y-2">
                       {l.offspring.map((o) => (
@@ -198,30 +159,6 @@ export function CatOffspring({ catId, isMale }: Props) {
                       </div>
                     </div>
                   )}
-                </li>
-              );
-            })}
-          </ul>
-        </>
-      )}
-
-      {kittens.length > 0 && (
-        <>
-          <h3 className="text-sm font-semibold text-muted-foreground mb-1">Avkom fra egne kull</h3>
-          <ul className="divide-y divide-border">
-            {kittens.map((k) => {
-              const litter = litters.find((l) => l.id === k.litter_id);
-              return (
-                <li key={k.id} className="flex items-center gap-3 py-2 px-2 min-h-[44px]">
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium break-words">{k.name || 'Navnløs kattunge'}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {[k.ems_code, genderLabel(k.gender)].filter(Boolean).join(' · ')}
-                      {litter && <> · <Link to={`/litters/${litter.id}`} className="text-primary hover:underline">Kull {litter.name}</Link></>}
-                    </div>
-                  </div>
-                  <Label htmlFor={`avl-${k.id}`} className="text-xs shrink-0">I avl</Label>
-                  <Switch id={`avl-${k.id}`} checked={k.in_breeding} onCheckedChange={(v) => setKittenBreeding.mutate({ id: k.id, value: v })} />
                 </li>
               );
             })}

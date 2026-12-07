@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CatJudgingResults } from '@/components/CatJudgingResults';
 import { CatLitters } from '@/components/CatLitters';
-import { CatOffspring } from '@/components/CatOffspring';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -63,12 +62,12 @@ export default function CatDetail() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-4">
+    <div className="space-y-6 min-w-0">
+      <div className="flex flex-wrap items-center gap-4">
         <Button variant="ghost" size="icon" asChild>
           <Link to="/cats"><ArrowLeft className="h-5 w-5" /></Link>
         </Button>
-        <h1 className="page-title flex-1">
+        <h1 className="page-title flex-1 min-w-0 break-words basis-[calc(100%-4rem)] sm:basis-0">
           {cat.name}
           {cat.retired && <Badge variant="secondary" className="ml-2 align-middle">Ikke i avl</Badge>}
         </h1>
@@ -103,8 +102,8 @@ export default function CatDetail() {
         </AlertDialog>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-1">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-1 min-w-0">
           <div className="stat-card aspect-square flex items-center justify-center overflow-hidden">
             {cat.images[0] ? (
               <img src={cat.images[0]} alt={cat.name} className="h-full w-full object-cover" />
@@ -114,7 +113,7 @@ export default function CatDetail() {
           </div>
         </div>
 
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 min-w-0 space-y-6">
           <div className="stat-card">
             <h2 className="text-lg font-semibold mb-4">Details</h2>
             <dl className="grid grid-cols-2 gap-4 text-sm">
@@ -158,8 +157,7 @@ export default function CatDetail() {
             </div>
           )}
 
-          <CatLitters catId={cat.id} />
-          <CatOffspring catId={cat.id} isMale={cat.gender === 'male'} />
+          <CatLitters catId={cat.id} isMale={cat.gender === 'male'} />
           {/* Judging Results Section */}
           <CatJudgingResults catId={cat.id} catName={cat.name} />
         </div>

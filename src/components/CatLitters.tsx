@@ -7,10 +7,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import { ChevronRight, Baby, AlertTriangle } from 'lucide-react';
-import { summarizeBornLitters } from '@/lib/offspring';
+import { ChevronDown, ChevronRight, Baby, AlertTriangle } from 'lucide-react';
+import { summarizeBornLitters, summarizeOffspring, type StudOffspring } from '@/lib/offspring';
+import { CatOffspring } from '@/components/CatOffspring';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 
-interface Props { catId: string }
+interface Props { catId: string; isMale: boolean }
 
 interface CompKitten {
   id: string;
@@ -19,10 +22,13 @@ interface CompKitten {
   gender: string | null;
   complication_type: string | null;
   notes: string | null;
+  ems_code: string | null;
+  in_breeding: boolean;
 }
 
-export function CatLitters({ catId }: Props) {
+export function CatLitters({ catId, isMale }: Props) {
   const queryClient = useQueryClient();
+  const [openLitters, setOpenLitters] = useState<Record<string, boolean>>({});
   const [complOpen, setComplOpen] = useState(false);
   const [draftNotes, setDraftNotes] = useState<Record<string, string>>({});
 
@@ -46,13 +52,13 @@ export function CatLitters({ catId }: Props) {
       let kittens: CompKitten[] = [];
       if (ids.length) {
         const { data: k, error: ke } = await supabase
-          .from('kittens').select('id, litter_id, name, gender, complication_type, notes').in('litter_id', ids);
+          .from('kittens').select('id, litter_id, name, gender, complication_type, notes, ems_code, in_breeding').in('litter_id', ids);
         if (ke) throw ke;
         kittens = (k ?? []) as CompKitten[];
       }
       const studLitters = (studResult.data ?? []).map((litter) => ({
         ...litter,
-        offspring: Array.isArray(litter.offspring) ? litter.offspring : [],
+        offspring: (Array.isArray(litter.offspring) ? litter.offspring : []) as unknown as StudOffspring[],
       }));
       return { litters, kittens, studLitters };
     },
@@ -70,12 +76,25 @@ export function CatLitters({ catId }: Props) {
     onError: () => toast.error('Kunne ikke lagre notatet'),
   });
 
+  const setKittenBreeding = useMutation({
+    mutationFn: async ({ id, value }: { id: string; value: boolean }) => {
+      const { error } = await supabase.from('kittens').update({ in_breeding: value }).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['cat-litters', catId] });
+      queryClient.invalidateQueries({ queryKey: ['cat-offspring', catId] });
+    },
+    onError: () => toast.error('Kunne ikke lagre'),
+  });
+
   if (isLoading) return null;
   const litters = [...(data?.litters ?? [])].sort((a, b) =>
     (b.birth_date || b.expected_date || b.mating_date || '').localeCompare(a.birth_date || a.expected_date || a.mating_date || ''));
   const kittens = data?.kittens ?? [];
   const compl = kittens.filter((k) => k.complication_type && k.complication_type !== 'none');
   const bornSummary = summarizeBornLitters(litters, kittens, data?.studLitters ?? []);
+  const breedingSummary = summarizeOffspring(data?.studLitters ?? [], kittens.filter((k) => !k.complication_type || k.complication_type === 'none'));
   const complLabel: Record<string, string> = {
     stillborn: 'Dødfødt',
     deceased: 'Død',
@@ -94,22 +113,24 @@ export function CatLitters({ catId }: Props) {
   const litterName = (id: string) => litters.find((l) => l.id === id)?.name ?? '';
 
   return (
-    <div className="stat-card">
-      <h2 className="text-lg font-semibold mb-4">Kull</h2>
-      <div className="grid grid-cols-3 gap-3 mb-4 text-center">
+    <section className="border-t border-border pt-6" aria-label="Kull og avkom">
+      <h2 className="text-lg font-semibold mb-4">Kull og avkom</h2>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 text-center">
         <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{bornSummary.litters}</div><div className="text-xs text-muted-foreground">Kull født</div></div>
         <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{bornSummary.kittens}</div><div className="text-xs text-muted-foreground">Kattunger</div></div>
-        <button
-          type="button"
+        <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{breedingSummary.inBreeding}</div><div className="text-xs text-muted-foreground">I avl</div></div>
+        <Button
+          variant="ghost"
           onClick={() => compl.length > 0 && setComplOpen(true)}
-          className={`rounded-lg bg-muted p-3 min-h-[44px] transition-colors ${compl.length > 0 ? 'hover:bg-muted/70 cursor-pointer' : 'cursor-default'}`}
+          className={`h-auto flex-col rounded-lg bg-muted p-3 min-h-[44px] transition-colors ${compl.length > 0 ? 'hover:bg-muted/70 cursor-pointer' : 'cursor-default'}`}
         >
           <div className="text-2xl font-bold">{compl.length}</div>
           <div className="text-xs text-muted-foreground">Komplikasjoner</div>
-        </button>
+        </Button>
       </div>
+      <h3 className="text-sm font-semibold text-muted-foreground mb-1">Egne kull</h3>
       {litters.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Ingen kull registrert.</p>
+        <p className="text-sm text-muted-foreground">Ingen egne kull registrert.</p>
       ) : (
         <ul className="divide-y divide-border">
           {litters.map((l: any) => {
@@ -118,7 +139,11 @@ export function CatLitters({ catId }: Props) {
             const partner = l.mother_id === catId ? (l.father?.name || l.external_father_name) : l.mother?.name;
             return (
               <li key={l.id}>
-                <Link to={`/litters/${l.id}`} className="flex items-center gap-3 py-3 min-h-[44px] hover:bg-muted/50 rounded-md px-2">
+                <div className="flex items-center gap-1">
+                <Button variant="ghost" size="icon" aria-label={`Vis avkom i kull ${l.name}`} aria-expanded={!!openLitters[l.id]} onClick={() => setOpenLitters((current) => ({ ...current, [l.id]: !current[l.id] }))} className="shrink-0">
+                  {openLitters[l.id] ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                </Button>
+                <Link to={`/litters/${l.id}`} className="flex flex-1 min-w-0 items-center gap-3 py-3 min-h-[44px] hover:bg-muted/50 rounded-md px-2">
                   <Baby className="h-4 w-4 text-primary shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="font-medium truncate">{l.name}</div>
@@ -128,18 +153,38 @@ export function CatLitters({ catId }: Props) {
                     {lc.length > 0 && (
                       <div className="text-xs text-destructive flex items-center gap-1 mt-0.5">
                         <AlertTriangle className="h-3 w-3" />
-                        {lc.map((k) => complLabel[k.complication_type!] || k.complication_type).join(', ')}
+                        {lc.map((k) => complLabel[k.complication_type ?? ''] || k.complication_type).join(', ')}
                       </div>
                     )}
                   </div>
                   <Badge variant="outline" className="shrink-0">{statusLabel[l.status] || l.status}</Badge>
                   <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
                 </Link>
+                </div>
+                {openLitters[l.id] && (
+                  <ul className="ml-4 sm:ml-10 border-l border-border pl-3 mb-3 divide-y divide-border">
+                    {lk.length === 0 && <li className="py-2 text-sm text-muted-foreground">Ingen kattunger registrert.</li>}
+                    {lk.map((k) => (
+                      <li key={k.id} className="flex items-center gap-3 py-3 min-h-[44px]">
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-medium break-words">{k.name || 'Navnløs kattunge'}</div>
+                          <div className="text-xs text-muted-foreground">{[k.ems_code, k.gender === 'male' ? 'Hann' : k.gender === 'female' ? 'Hunn' : '', complLabel[k.complication_type ?? '']].filter(Boolean).join(' · ')}</div>
+                        </div>
+                        {(!k.complication_type || k.complication_type === 'none') && <>
+                          <Label htmlFor={`avl-${k.id}`} className="text-xs shrink-0">I avl</Label>
+                          <Switch id={`avl-${k.id}`} checked={k.in_breeding} disabled={setKittenBreeding.isPending} onCheckedChange={(value) => setKittenBreeding.mutate({ id: k.id, value })} />
+                        </>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             );
           })}
         </ul>
       )}
+
+      <CatOffspring catId={catId} isMale={isMale} />
 
       <Dialog open={complOpen} onOpenChange={setComplOpen}>
         <DialogContent className="max-h-[85vh] overflow-y-auto">
@@ -155,7 +200,7 @@ export function CatLitters({ catId }: Props) {
                   <div className="flex items-center gap-2 flex-wrap">
                     <AlertTriangle className="h-4 w-4 text-destructive shrink-0" />
                     <span className="font-medium">{k.name || 'Navnløs kattunge'}</span>
-                    <Badge variant="destructive">{complLabel[k.complication_type!] || k.complication_type}</Badge>
+                    <Badge variant="destructive">{complLabel[k.complication_type ?? ''] || k.complication_type}</Badge>
                     <Link
                       to={`/litters/${k.litter_id}`}
                       className="text-xs text-primary hover:underline ml-auto"
@@ -185,6 +230,6 @@ export function CatLitters({ catId }: Props) {
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+    </section>
   );
 }

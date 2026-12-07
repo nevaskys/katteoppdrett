@@ -8,3 +8,5 @@
 - Kitten save payloads come from `kittenToDb` in `src/lib/kittenPayload.ts`, which writes only the fields the caller passed; saving a kitten list deletes kittens missing from it, so an editor may save only after the saved kittens have loaded. Why: partial editors must never clear or delete what they do not show.
 - `useCats()` returns cats without photos or pedigree images; pass `{ images: true }` or `{ pedigree: true }` only where they are shown, and list queries for judging results leave out `images`. Why: images are stored inside the rows and full-table reads hit the database time limit.
 - Litters sired at other catteries live in `stud_litters` (offspring as jsonb, shape `StudOffspring` in `src/lib/offspring.ts`), not in `litters`; own kittens carry `kittens.in_breeding`. Why: other breeders' litters must not clutter the user's own litter list, schedule or economy.
+
+- CatLitters owns the unified cat-page litter/offspring overview and own-kitten breeding controls; CatOffspring renders the unframed external-litter subsection only. Why: each litter and the combined totals appear once, with offspring beneath their litter.

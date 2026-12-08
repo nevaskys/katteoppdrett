@@ -1,5 +1,5 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Edit, Trash2, Loader2, CheckCircle, ArrowRight, Baby, BookOpen } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Loader2, CheckCircle, ArrowRight, Baby, BookOpen, Cat } from 'lucide-react';
 import { useLitterById, useDeleteLitterNew, useUpdateLitterStatus } from '@/hooks/useLittersNew';
 import { useCats, useCat } from '@/hooks/useCats';
 import { Button } from '@/components/ui/button';
@@ -21,7 +21,6 @@ import { BirthNotesEditor } from '@/components/litters/BirthNotesEditor';
 import { KittenWeightEditor } from '@/components/litters/KittenWeightEditor';
 import { KittenWeightTracker } from '@/components/litters/KittenWeightTracker';
 import { KittenNoteImport } from '@/components/litters/KittenNoteImport';
-import { KittenList } from '@/components/litters/KittenList';
 import { ParentImages } from '@/components/litters/ParentImages';
 import { MatingDatesEditor } from '@/components/litters/MatingDatesEditor';
 import { InlineMatingDates } from '@/components/litters/InlineMatingDates';
@@ -163,6 +162,17 @@ export default function LitterDetail() {
           </AlertDialogContent>
         </AlertDialog>
       </div>
+
+      {/* Kittens: one large entry to photos, weights and details */}
+      {(litter.status === 'active' || litter.status === 'completed') && (
+        <Button asChild size="lg" className="w-full min-h-14 text-base">
+          <Link to={`/litters/${litter.id}/kittens`}>
+            <Cat className="h-5 w-5 mr-2" />
+            Kattunger
+            <ArrowRight className="h-5 w-5 ml-auto" />
+          </Link>
+        </Button>
+      )}
 
       {/* Parent images */}
       <div className="bg-card border rounded-lg">
@@ -375,11 +385,6 @@ export default function LitterDetail() {
             </div>
           )}
 
-          {/* Kittens list */}
-          <div className="bg-card border rounded-lg p-6">
-            <h2 className="text-lg font-semibold mb-4">Kattunger</h2>
-            <KittenList litterId={litter.id} />
-          </div>
         </>
       )}
 

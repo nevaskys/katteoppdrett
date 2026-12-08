@@ -53,7 +53,9 @@ export function useKittensByLitter(litterId: string | undefined) {
         .from('kittens')
         .select('*')
         .eq('litter_id', litterId)
-        .order('created_at', { ascending: true });
+        .order('created_at', { ascending: true })
+        // Kittens saved together share a timestamp; the id keeps their order stable between fetches.
+        .order('id', { ascending: true });
       
       if (error) throw error;
       return (data || []).map(k => ({

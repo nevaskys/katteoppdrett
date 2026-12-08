@@ -78,6 +78,13 @@
       "when": 1796676556057,
       "tag": "0010_retained_kitten_cat_link",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796734841627,
+      "tag": "0011_kitten_photos_storage",
+      "breakpoints": true
     }
   ]
 }

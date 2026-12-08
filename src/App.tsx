@@ -14,6 +14,7 @@ import CatForm from "./pages/CatForm";
 import LittersList from "./pages/LittersList";
 import LitterDetail from "./pages/LitterDetail";
 import LitterForm from "./pages/LitterForm";
+import LitterKittens from "./pages/LitterKittens";
 
 import LitterStats from "./pages/LitterStats";
 import EconomyPage from "./pages/EconomyPage";
@@ -54,6 +55,7 @@ const App = () => (
                     <Route path="/litters/new" element={<LitterForm />} />
                     <Route path="/litters/:id" element={<LitterDetail />} />
                     <Route path="/litters/:id/edit" element={<LitterForm />} />
+                    <Route path="/litters/:id/kittens" element={<LitterKittens />} />
                     <Route path="/economy" element={<EconomyPage />} />
                     <Route path="/tasks" element={<TasksPage />} />
                     <Route path="/tasks/new" element={<TasksPage />} />

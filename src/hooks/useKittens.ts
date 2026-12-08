@@ -1,7 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { ComplicationType } from '@/components/litters/KittenComplicationTag';
-import { kittenToDb } from '@/lib/kittenPayload';
+import { kittenToDb, KittenPayloadInput } from '@/lib/kittenPayload';
+import type { KittenStatus } from '@/lib/kittenStatus';
 
 export interface WeightEntry {
   date: string;
@@ -36,7 +37,7 @@ export interface KittenInput {
   gender: 'male' | 'female' | null;
   color: string;
   emsCode?: string;
-  status?: 'available' | 'reserved' | 'sold' | 'keeping';
+  status?: KittenStatus;
   reservedBy?: string;
   notes?: string;
   birthWeight?: number | null;
@@ -128,6 +129,22 @@ export function useSaveKittens() {
       queryClient.invalidateQueries({ queryKey: ['cats'] });
       queryClient.invalidateQueries({ queryKey: ['kitten-cat'] });
       queryClient.invalidateQueries({ queryKey: ['cat-litters'] });
+    },
+  });
+}
+
+/** Saves the given fields of one kitten; fields left out are not touched. */
+export function useUpdateKitten() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...fields }: KittenPayloadInput & { id: string }) => {
+      const { error } = await supabase.from('kittens').update(kittenToDb(fields)).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      for (const key of ['kittens', 'litters', 'cats', 'kitten-cat', 'cat-litters']) {
+        queryClient.invalidateQueries({ queryKey: [key] });
+      }
     },
   });
 }

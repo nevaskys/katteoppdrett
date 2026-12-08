@@ -3,13 +3,15 @@
  * Only fields the caller actually passed are written, so a form that edits
  * a few fields never clears the others (birth weight, complication, buyer...).
  */
+import type { KittenStatus } from './kittenStatus';
+
 export interface KittenPayloadInput {
   litterId: string;
   name?: string;
   gender?: 'male' | 'female' | null;
   color?: string;
   emsCode?: string;
-  status?: 'available' | 'reserved' | 'sold' | 'keeping';
+  status?: KittenStatus;
   reservedBy?: string;
   notes?: string;
   birthWeight?: number | null;

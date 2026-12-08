@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { kittenStatus } from '@/lib/kittenStatus';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -103,7 +104,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
     gender: k.gender as 'male' | 'female' | null,
     color: k.color || '',
     emsCode: k.ems_code || '',
-    status: (k.status as KittenData['status']) || 'available',
+    status: kittenStatus(k.status),
     reservedBy: k.reserved_by || '',
     notes: k.notes || '',
   })));

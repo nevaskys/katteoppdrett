@@ -85,6 +85,13 @@
       "when": 1796734841627,
       "tag": "0011_kitten_photos_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796735506796,
+      "tag": "0012_kitten_status_observing_delivered",
+      "breakpoints": true
     }
   ]
 }

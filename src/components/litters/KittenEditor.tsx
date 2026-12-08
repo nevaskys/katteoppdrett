@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { KITTEN_STATUSES, KITTEN_STATUS_CLASS, KITTEN_STATUS_LABEL, KittenStatus, canKeepKitten } from '@/lib/kittenStatus';
 
 export interface KittenData {
   id: string;
@@ -20,7 +21,7 @@ export interface KittenData {
   gender: 'male' | 'female' | null;
   color: string;
   emsCode: string;
-  status: 'available' | 'reserved' | 'sold' | 'keeping';
+  status: KittenStatus;
   reservedBy: string;
   notes: string;
 }
@@ -31,12 +32,6 @@ interface KittenEditorProps {
   suggestedCount?: number;
 }
 
-const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  available: { label: 'Tilgjengelig', color: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300' },
-  reserved: { label: 'Reservert', color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300' },
-  sold: { label: 'Solgt', color: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300' },
-  keeping: { label: 'Beholder', color: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300' },
-};
 
 export function KittenEditor({ kittens, onChange, suggestedCount }: KittenEditorProps) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -151,8 +146,8 @@ export function KittenEditor({ kittens, onChange, suggestedCount }: KittenEditor
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant="secondary" className={STATUS_LABELS[kitten.status]?.color}>
-                    {STATUS_LABELS[kitten.status]?.label}
+                  <Badge variant="secondary" className={KITTEN_STATUS_CLASS[kitten.status]}>
+                    {KITTEN_STATUS_LABEL[kitten.status]}
                   </Badge>
                   <Button
                     type="button"
@@ -231,10 +226,11 @@ export function KittenEditor({ kittens, onChange, suggestedCount }: KittenEditor
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="available">Tilgjengelig</SelectItem>
-                        <SelectItem value="reserved">Reservert</SelectItem>
-                        <SelectItem value="sold">Solgt</SelectItem>
-                        <SelectItem value="keeping" disabled={!kitten.name.trim() || !kitten.gender}>Beholder til avl i eget oppdrett</SelectItem>
+                        {KITTEN_STATUSES.map((s) => (
+                          <SelectItem key={s} value={s} disabled={s === 'keeping' && !canKeepKitten(kitten.name, kitten.gender)}>
+                            {KITTEN_STATUS_LABEL[s]}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>

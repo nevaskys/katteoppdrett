@@ -163,7 +163,16 @@ export default function LitterDetail() {
         </AlertDialog>
       </div>
 
-      {/* Kittens: one large entry to photos, weights and details */}
+      {/* Parent images */}
+      <div className="bg-card border rounded-lg">
+        <ParentImages 
+          mother={mother} 
+          father={father} 
+          externalFatherName={litter.externalFatherName}
+        />
+      </div>
+
+      {/* Kittens: one large entry to photos, weights and details, between the parents and the quick actions */}
       {(litter.status === 'active' || litter.status === 'completed') && (
         <Button asChild size="lg" className="w-full min-h-14 text-base">
           <Link to={`/litters/${litter.id}/kittens`}>
@@ -173,15 +182,6 @@ export default function LitterDetail() {
           </Link>
         </Button>
       )}
-
-      {/* Parent images */}
-      <div className="bg-card border rounded-lg">
-        <ParentImages 
-          mother={mother} 
-          father={father} 
-          externalFatherName={litter.externalFatherName}
-        />
-      </div>
 
       {/* Days until birth banner for pending litters */}
       {litter.status === 'pending' && daysUntilBirth !== null && daysUntilBirth > 0 && (

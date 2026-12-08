@@ -9,6 +9,8 @@ import { useKittenPhotos } from '@/hooks/useKittenPhotos';
 import { kittenColors } from '@/lib/kittenColor';
 import { kittenWeightSeries } from '@/lib/kittenWeightSeries';
 import { cn } from '@/lib/utils';
+import { KittenDetailsEditor } from '@/components/kittens/KittenDetailsEditor';
+import { KITTEN_STATUS_CLASS, KITTEN_STATUS_LABEL, kittenStatus } from '@/lib/kittenStatus';
 import { KittenPhotos } from '@/components/kittens/KittenPhotos';
 import { KittenWeightChart } from '@/components/kittens/KittenWeightChart';
 import { KittenComplicationTag } from '@/components/litters/KittenComplicationTag';
@@ -17,13 +19,6 @@ import { QuickKittenEditor } from '@/components/litters/QuickKittenEditor';
 import { KittenWeightEditor } from '@/components/litters/KittenWeightEditor';
 import { KittenWeightTracker } from '@/components/litters/KittenWeightTracker';
 import { KittenNoteImport } from '@/components/litters/KittenNoteImport';
-
-const STATUS_LABELS: Record<string, string> = {
-  available: 'Tilgjengelig',
-  reserved: 'Reservert',
-  sold: 'Solgt',
-  keeping: 'Beholder',
-};
 
 const genderLabel = (gender: string | null) => (gender === 'male' ? '♂ Hann' : gender === 'female' ? '♀ Hunn' : 'Kjønn ukjent');
 
@@ -115,7 +110,11 @@ export default function LitterKittens() {
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-lg font-semibold break-words">{nameOf(selectedIndex)}</h2>
                   <span className="text-sm text-muted-foreground">{genderLabel(selected.gender)}</span>
-                  {!selected.complication_type && <Badge variant="secondary">{STATUS_LABELS[selected.status || 'available']}</Badge>}
+                  {!selected.complication_type && (
+                    <Badge variant="secondary" className={KITTEN_STATUS_CLASS[kittenStatus(selected.status)]}>
+                      {KITTEN_STATUS_LABEL[kittenStatus(selected.status)]}
+                    </Badge>
+                  )}
                   <KittenComplicationTag
                     value={selected.complication_type}
                     onChange={(value) =>
@@ -133,14 +132,15 @@ export default function LitterKittens() {
                   {selected.color && <div><dt className="text-muted-foreground">Farge</dt><dd>{selected.color}</dd></div>}
                   {selected.ems_code && <div><dt className="text-muted-foreground">EMS-kode</dt><dd>{selected.ems_code}</dd></div>}
                   {selected.birth_weight && <div><dt className="text-muted-foreground">Fødselsvekt</dt><dd>{selected.birth_weight} g</dd></div>}
-                  {selected.reserved_by && <div><dt className="text-muted-foreground">Reservert av</dt><dd>{selected.reserved_by}</dd></div>}
+                  {selected.reserved_by && <div><dt className="text-muted-foreground">Interessert / kjøper</dt><dd>{selected.reserved_by}</dd></div>}
                   {selected.notes && <div className="sm:col-span-2"><dt className="text-muted-foreground">Notater</dt><dd className="whitespace-pre-wrap">{selected.notes}</dd></div>}
                 </dl>
-                {!selected.complication_type && (
-                  <div className="mt-3">
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <KittenDetailsEditor key={selected.id} kitten={selected} />
+                  {!selected.complication_type && (
                     <KeepKittenControl id={selected.id} name={selected.name} gender={selected.gender} status={selected.status} />
-                  </div>
-                )}
+                  )}
+                </div>
               </section>
 
               <section className="rounded-lg border bg-card p-4 sm:p-6">

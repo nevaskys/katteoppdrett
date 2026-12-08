@@ -1,0 +1,2 @@
+ALTER TABLE public.kittens DROP CONSTRAINT IF EXISTS kittens_status_check;
+ALTER TABLE public.kittens ADD CONSTRAINT kittens_status_check CHECK (status = ANY (ARRAY['available'::text, 'observing'::text, 'reserved'::text, 'sold'::text, 'delivered'::text, 'keeping'::text]));

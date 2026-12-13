@@ -35,7 +35,7 @@ function MatingEstimateDates({ date, result }: { date: string | null; result: Ma
       <h3 className="text-sm font-medium">Beregnede datoer</h3>
       <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         {[
-          ['Rosa patter – tidligst', fmt(dates.pinkFrom), `Paringsdato + 15 dager (ofte 15–18 dager, til ${fmt(dates.pinkTo)})`],
+          ['Rosa patter – tidligst', fmt(dates.pinkFrom), 'Første paringsdato + 20 dager'],
           ['Estimert fødsel', fmt(dates.birth), 'Paringsdato + 65 dager'],
           ['Estimert 12 uker gamle', fmt(dates.twelveWeeks), 'Estimert fødsel + 84 dager (NRR-frist)'],
           ['Estimert 14 uker gamle', fmt(dates.fourteenWeeks), 'Estimert fødsel + 98 dager (levering)'],

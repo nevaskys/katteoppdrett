@@ -8,8 +8,9 @@ const row = (over: Partial<MatingRow>): MatingRow => ({
 });
 
 describe('mating log', () => {
-  it('estimates the earliest pink nipples 15 days after mating, with a 15–18 day window', () => {
-    expect(matingEstimates('2026-12-13', 'pending')).toMatchObject({ pinkFrom: '2026-12-28', pinkTo: '2026-12-31' });
+  it('estimates the earliest pink nipples 20 days after the first mating', () => {
+    expect(matingEstimates('2026-12-13', 'pending')?.pinkFrom).toBe('2027-01-02');
+    expect(matingEstimates('2026-12-08', 'pregnant')?.pinkFrom).toBe('2026-12-28');
   });
 
   it('estimates birth 65 days after the first mating across a year boundary', () => {

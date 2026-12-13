@@ -10,8 +10,7 @@ export function matingEstimates(date: string | null | undefined, result: MatingR
   if (!isValid(start)) return null;
   const iso = (days: number) => format(addDays(start, days), 'yyyy-MM-dd');
   return {
-    pinkFrom: iso(15),
-    pinkTo: iso(18),
+    pinkFrom: iso(20),
     birth: iso(65),
     twelveWeeks: iso(65 + NRR_DEADLINE_DAYS),
     fourteenWeeks: iso(65 + DELIVERY_DAYS),

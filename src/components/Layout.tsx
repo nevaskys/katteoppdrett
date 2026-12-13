@@ -131,7 +131,7 @@ export function Layout({ children }: LayoutProps) {
       </aside>
 
       {/* Main content - with left margin for fixed sidebar */}
-      <main className="flex-1 lg:ml-64 pt-16 lg:pt-0 min-h-screen">
+      <main className="flex-1 min-w-0 lg:ml-64 pt-16 lg:pt-0 min-h-screen">
         <div className="p-4 lg:p-8">
           {children}
         </div>

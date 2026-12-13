@@ -6,6 +6,7 @@ import { useCats } from '@/hooks/useCats';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { LitterStatusBadge } from '@/components/litters/LitterStatusBadge';
+import { PossibleLitters } from '@/components/litters/PossibleLitters';
 import { Litter, LitterStatus } from '@/types/litter';
 import { Cat } from '@/types';
 
@@ -142,6 +143,8 @@ export default function LittersList() {
           </Button>
         </div>
       </div>
+
+      <PossibleLitters cats={cats} />
 
       {totalLitters === 0 ? (
         <div className="empty-state">

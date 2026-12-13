@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { matingEstimates, summarizeMatings, matingPartnerName, resolvePartnerCatId, type MatingRow } from './matingLog';
+import { matingEstimates, possibleLitterMatings, summarizeMatings, matingPartnerName, resolvePartnerCatId, type MatingRow } from './matingLog';
 import { summarizeBornLitters } from './offspring';
 
 const row = (over: Partial<MatingRow>): MatingRow => ({
@@ -8,6 +8,12 @@ const row = (over: Partial<MatingRow>): MatingRow => ({
 });
 
 describe('mating log', () => {
+  it('shows possible litters once for owned females from either side, excluding unsuccessful attempts', () => {
+    const cats = [{ id: 'una', gender: 'female' }, { id: 'quincy', gender: 'male' }];
+    const attempts = [row({ id: '1', cat_id: 'una' }), row({ id: '2', partner_cat_id: 'una', result: 'pregnant' }), row({ id: '3', cat_id: 'una', result: 'not_pregnant' }), row({ id: '4' })];
+    expect(possibleLitterMatings(attempts, cats).map(({ row, motherId }) => [row.id, motherId])).toEqual([['1', 'una'], ['2', 'una']]);
+    expect(summarizeBornLitters([], [], [])).toEqual({ litters: 0, kittens: 0 });
+  });
   it('estimates the earliest pink nipples 20 days after the first mating', () => {
     expect(matingEstimates('2026-12-13', 'pending')?.pinkFrom).toBe('2027-01-02');
     expect(matingEstimates('2026-12-08', 'pregnant')?.pinkFrom).toBe('2026-12-28');

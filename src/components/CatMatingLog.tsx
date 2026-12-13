@@ -27,7 +27,7 @@ const resultVariant: Record<MatingResult, 'default' | 'secondary' | 'outline'> =
   pending: 'outline', pregnant: 'default', not_pregnant: 'secondary',
 };
 
-function MatingEstimateDates({ date, result }: { date: string | null; result: MatingResult }) {
+export function MatingEstimateDates({ date, result }: { date: string | null; result: MatingResult }) {
   const dates = matingEstimates(date, result);
   if (!dates) return null;
   return (

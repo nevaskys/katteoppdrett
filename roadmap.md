@@ -12,3 +12,6 @@
 - [x] Legg til dato, vekt og notater på kattens side og kontroller lagring.
 - [x] Fjern lånevalgene og lånemerkene; bruk paringsloggen for datoer, partner, resultat og notater.
 - [x] Vis kattunger merket for avl i eget oppdrett automatisk blant egne katter, uten duplikater.
+
+- [x] Vis mulige kommende kull fra paringsloggen via en knapp på Kull, med partner og beregnede datoer.
+- [x] Kontroller knapp, datoer og at paringer ikke telles som fødte kull.

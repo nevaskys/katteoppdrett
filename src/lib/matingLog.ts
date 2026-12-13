@@ -61,6 +61,15 @@ export function matingPartnerName(row: MatingRow, viewedCatId: string): string {
 
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 
+/** Possible litters belong to an owned female; unsuccessful attempts remain in the cat log only. */
+export function possibleLitterMatings(rows: MatingRow[], cats: { id: string; gender: string }[]) {
+  return rows.flatMap((row) => {
+    if (row.result === 'not_pregnant') return [];
+    const mother = cats.find((cat) => cat.gender === 'female' && (cat.id === row.cat_id || cat.id === row.partner_cat_id));
+    return mother ? [{ row, motherId: mother.id }] : [];
+  });
+}
+
 /** Links a typed partner name to one of the user's own cats, when the name matches exactly. */
 export function resolvePartnerCatId(
   name: string,

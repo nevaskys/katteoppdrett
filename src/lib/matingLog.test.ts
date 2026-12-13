@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { summarizeMatings, matingPartnerName, resolvePartnerCatId, type MatingRow } from './matingLog';
+import { matingEstimates, summarizeMatings, matingPartnerName, resolvePartnerCatId, type MatingRow } from './matingLog';
 import { summarizeBornLitters } from './offspring';
 
 const row = (over: Partial<MatingRow>): MatingRow => ({
@@ -8,6 +8,34 @@ const row = (over: Partial<MatingRow>): MatingRow => ({
 });
 
 describe('mating log', () => {
+  it('estimates the earliest pink nipples 15 days after mating, with a 15–18 day window', () => {
+    expect(matingEstimates('2026-12-13', 'pending')).toMatchObject({ pinkFrom: '2026-12-28', pinkTo: '2026-12-31' });
+  });
+
+  it('estimates birth 65 days after the first mating across a year boundary', () => {
+    expect(matingEstimates('2026-12-13', 'pregnant')?.birth).toBe('2027-02-16');
+  });
+
+  it('estimates 12 weeks as 84 days after estimated birth', () => {
+    expect(matingEstimates('2026-12-13', 'pending')?.twelveWeeks).toBe('2027-05-11');
+  });
+
+  it('estimates 14 weeks as 98 days after estimated birth', () => {
+    expect(matingEstimates('2026-12-13', 'pregnant')?.fourteenWeeks).toBe('2027-05-25');
+  });
+
+  it('recalculates when the mating date changes, including leap day', () => {
+    expect(matingEstimates('2028-02-29', 'pending')?.birth).toBe('2028-05-04');
+    expect(matingEstimates('2026-12-14', 'pending')?.birth).toBe('2027-02-17');
+  });
+
+  it('shows no estimates without a valid date or when the cat is not pregnant', () => {
+    expect(matingEstimates(null, 'pending')).toBeNull();
+    expect(matingEstimates('invalid', 'pending')).toBeNull();
+    expect(matingEstimates('2026-02-30', 'pending')).toBeNull();
+    expect(matingEstimates('2026-12-13', 'not_pregnant')).toBeNull();
+  });
+
   it('counts attempts by result', () => {
     expect(summarizeMatings([{ result: 'not_pregnant' }, { result: 'not_pregnant' }, { result: 'pregnant' }, { result: 'pending' }]))
       .toEqual({ attempts: 4, pregnant: 1, notPregnant: 2, pending: 1 });

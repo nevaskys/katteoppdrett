@@ -1,4 +1,22 @@
+import { addDays, format, isValid, parseISO } from 'date-fns';
+import { DELIVERY_DAYS, NRR_DEADLINE_DAYS } from './litterSchedule';
+
 export type MatingResult = 'pending' | 'pregnant' | 'not_pregnant';
+
+/** Estimates from the first mating, not a confirmation of pregnancy or actual birth. */
+export function matingEstimates(date: string | null | undefined, result: MatingResult) {
+  if (!date || result === 'not_pregnant' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const start = parseISO(date);
+  if (!isValid(start)) return null;
+  const iso = (days: number) => format(addDays(start, days), 'yyyy-MM-dd');
+  return {
+    pinkFrom: iso(15),
+    pinkTo: iso(18),
+    birth: iso(65),
+    twelveWeeks: iso(65 + NRR_DEADLINE_DAYS),
+    fourteenWeeks: iso(65 + DELIVERY_DAYS),
+  };
+}
 
 export const MATING_RESULT_LABEL: Record<MatingResult, string> = {
   pending: 'Avventer',

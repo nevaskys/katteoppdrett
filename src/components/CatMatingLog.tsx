@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { parseISO } from 'date-fns';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useCats } from '@/hooks/useCats';
@@ -12,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from 'sonner';
 import { Plus, Trash2, Pencil } from 'lucide-react';
 import {
-  MATING_RESULT_LABEL, matingPartnerName, resolvePartnerCatId, summarizeMatings,
+  MATING_RESULT_LABEL, matingEstimates, matingPartnerName, resolvePartnerCatId, summarizeMatings,
   type MatingResult, type MatingRow,
 } from '@/lib/matingLog';
 
@@ -21,10 +22,36 @@ interface Props { catId: string; isMale: boolean }
 interface FormState { id: string | null; date: string; dateTo: string; partner: string; result: MatingResult; notes: string }
 
 const emptyForm: FormState = { id: null, date: '', dateTo: '', partner: '', result: 'pending', notes: '' };
-const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString('nb-NO') : '');
+const fmt = (d?: string | null) => (d ? parseISO(d).toLocaleDateString('nb-NO') : '');
 const resultVariant: Record<MatingResult, 'default' | 'secondary' | 'outline'> = {
   pending: 'outline', pregnant: 'default', not_pregnant: 'secondary',
 };
+
+function MatingEstimateDates({ date, result }: { date: string | null; result: MatingResult }) {
+  const dates = matingEstimates(date, result);
+  if (!dates) return null;
+  return (
+    <div className="mt-3 rounded-lg bg-muted/50 p-3 space-y-3" role="region" aria-label="Beregnede datoer">
+      <h3 className="text-sm font-medium">Beregnede datoer</h3>
+      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        {[
+          ['Rosa patter – tidligst', fmt(dates.pinkFrom), `Paringsdato + 15 dager (ofte 15–18 dager, til ${fmt(dates.pinkTo)})`],
+          ['Estimert fødsel', fmt(dates.birth), 'Paringsdato + 65 dager'],
+          ['Estimert 12 uker gamle', fmt(dates.twelveWeeks), 'Estimert fødsel + 84 dager (NRR-frist)'],
+          ['Estimert 14 uker gamle', fmt(dates.fourteenWeeks), 'Estimert fødsel + 98 dager (levering)'],
+        ].map(([label, value, calculation]) => (
+          <div key={label} className="min-w-0">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="font-medium">{value}</dd>
+            <dd className="text-xs text-muted-foreground">{calculation}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-xs text-muted-foreground">Regnet fra første paringsdato. Dette er anslag, ikke bekreftelse på drektighet. Rosa patter kan komme senere eller være lite synlige. Etter fødselen brukes faktisk fødselsdato for fristene på kullet.</p>
+      <a className="text-xs text-muted-foreground underline" href="https://www.purina.com/articles/cat/health/pregnancy/spotting-the-signs-of-cat-pregnancy" target="_blank" rel="noopener noreferrer">Kilde: tegn på drektighet (Purina)</a>
+    </div>
+  );
+}
 
 export function CatMatingLog({ catId, isMale }: Props) {
   const qc = useQueryClient();
@@ -133,6 +160,7 @@ export function CatMatingLog({ catId, isMale }: Props) {
                     </div>
                     <div className="text-xs text-muted-foreground">{dates || 'Uten dato'}</div>
                     {r.notes && <p className="text-sm text-muted-foreground whitespace-pre-wrap mt-1 break-words">{r.notes}</p>}
+                    {!isMale && <MatingEstimateDates date={r.mating_date} result={r.result} />}
                   </div>
                   <Button variant="ghost" size="icon" aria-label="Rediger paring" onClick={() => openEdit(r)} className="shrink-0 h-11 w-11">
                     <Pencil className="h-4 w-4" />
@@ -193,6 +221,7 @@ export function CatMatingLog({ catId, isMale }: Props) {
                 <Label htmlFor="mating-notes">Notater</Label>
                 <Textarea id="mating-notes" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
               </div>
+              {!isMale && <MatingEstimateDates date={form.date} result={form.result} />}
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setForm(null)}>Avbryt</Button>
                 <Button type="submit" disabled={save.isPending}>Lagre</Button>

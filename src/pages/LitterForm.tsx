@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { ArrowLeft, Loader2, Calculator } from 'lucide-react';
 import { addDays, format } from 'date-fns';
-import { useCats } from '@/hooks/useCats';
+import { useCats, useCat } from '@/hooks/useCats';
 import { useLitterById, useCreateLitter, useUpdateLitterNew } from '@/hooks/useLittersNew';
 import { useKittensByLitter, useSaveKittens } from '@/hooks/useKittens';
 import { Button } from '@/components/ui/button';
@@ -156,6 +156,8 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
   // Find selected cat names for display
   const selectedMother = femaleCats.find(c => c.id === motherId);
   const selectedFather = maleCats.find(c => c.id === fatherId);
+  const { data: motherFull } = useCat(motherId || undefined);
+  const { data: fatherFull } = useCat(fatherId || undefined);
 
   // Auto-calculate expected date when mating date changes
   const handleCalculateExpectedDate = () => {
@@ -255,8 +257,8 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
         {/* Parent images at the top */}
         {(motherId || fatherId) && (
           <ParentImages
-            mother={selectedMother || null}
-            father={selectedFather || null}
+            mother={motherFull ?? selectedMother ?? null}
+            father={fatherFull ?? selectedFather ?? null}
           />
         )}
 

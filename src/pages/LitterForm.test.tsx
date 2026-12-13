@@ -10,7 +10,10 @@ const state = vi.hoisted(() => ({
   saveKittens: vi.fn().mockResolvedValue(undefined),
 }));
 
-vi.mock('@/hooks/useCats', () => ({ useCats: () => ({ data: [], isLoading: false, isError: false, refetch: vi.fn() }) }));
+vi.mock('@/hooks/useCats', () => ({
+  useCats: () => ({ data: [], isLoading: false, isError: false, refetch: vi.fn() }),
+  useCat: () => ({ data: null }),
+}));
 vi.mock('@/hooks/useLittersNew', () => ({
   useLitterById: () => state.litter,
   useCreateLitter: () => ({ mutate: state.create, isPending: false }),

@@ -26,6 +26,7 @@ import JudgingResultForm from "./pages/JudgingResultForm";
 import IdeasPage from "./pages/IdeasPage";
 import SuggestionsPage from "./pages/SuggestionsPage";
 import SettingsPage from "./pages/SettingsPage";
+import PrivacyPage from "./pages/PrivacyPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -39,6 +40,7 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/auth" element={<Auth />} />
+          <Route path="/personvern" element={<PrivacyPage />} />
           <Route
             path="/*"
             element={

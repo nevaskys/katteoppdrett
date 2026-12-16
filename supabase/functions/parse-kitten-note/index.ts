@@ -3,6 +3,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import { GatewayError, streamResponse } from "npm:@lovable.dev/ai-gateway@0.1.21";
 import type {} from "../_shared/ai-gateway/models.d.ts";
+import { consumeReading, QUOTA_MESSAGE } from "../_shared/quota.ts";
 
 const BodySchema = z.object({
   imageData: z.string().startsWith("data:image/").max(8_000_000),
@@ -67,6 +68,8 @@ Deno.serve(async (req) => {
     const parsed = BodySchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return json({ success: false, error: "Ugyldig forespørsel", fields: parsed.error.flatten().fieldErrors }, 400);
     const { imageData, birthDate, litterName, kittens } = parsed.data;
+
+    if (!(await consumeReading(claims.claims.sub as string, "kitten-note"))) return json({ success: false, error: QUOTA_MESSAGE }, 200);
 
     const today = new Date().toISOString().slice(0, 10);
     const prompt = `Bildet viser et notat fra en katteoppdretter om kattungene i et kull${litterName ? ` (${litterName})` : ""}. Det kan være håndskrevet eller en tabell fra PC.

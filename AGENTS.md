@@ -1,5 +1,6 @@
 
-- Storage uploads to `litter-receipts` go under `<user id>/...`: storage policies only allow inserts into the caller's own folder and deletes of their own files.
+- `litter-receipts` is a private bucket: uploads go under `<user id>/...`, rows store the storage path, and `useReceiptUrls` (with `receiptPath` for older full addresses) resolves signed URLs; policies allow read, insert and delete only in the caller's own folder. Why: receipts must never be readable by link or by other breeders.
+- Sign-up is disabled in auth; accounts are created only by the admin-gated `invite-breeder` edge function, and `/auth` shows the choose-password view for `type=invite` links. Why: only invited breeders may use the app.
 - Compose the litter navigation icon from the existing Lucide Cat in `LitterIcon` so parent and kitten symbols stay consistent with the cat navigation icon.
 - Litter milestone dates are computed in `src/lib/litterSchedule.ts` from birth date plus per-litter overrides in `litters.deadline_dates` (jsonb, id -> yyyy-MM-dd); the handover checklist lives in `litters.handover_checklist`. Why: one tested source for the schedule, editable per litter without new tables.
 - Tests run with Vitest 2.x (`bunx vitest run`); Vitest 3+ needs Vite 6 and fails on this project's Vite 5.
@@ -19,3 +20,4 @@
 - Kitten photos live in the private `kitten-photos` bucket under `<user id>/<kitten id>/...`; `kittens.images` stores the storage paths and `useKittenPhotos` resolves signed URLs. Why: public buckets are blocked in this workspace and images inside rows hit the database time limit.
 - The litter page links to `/litters/:id/kittens` (`LitterKittens`), which owns the per-kitten overview (photos, weight curve, status); the litter page itself shows no kitten list. Why: one simple entry to everything about the kittens.
 - Kitten statuses, their labels and badge colours come from `src/lib/kittenStatus.ts` and must match the `kittens_status_check` constraint; single-kitten edits go through `useUpdateKitten`. Why: one list for every picker and badge, and editing one kitten never resaves the whole litter.
+- Every AI photo-reading edge function calls `consumeReading` from `supabase/functions/_shared/quota.ts` after validating the request and before the AI call; the allowance lives in `ai_quota`/`ai_usage` and is decided by the `consume_ai_reading` database function (admins exempt). A used-up month answers 200 with `success: false` so every caller shows the message. Why: one monthly allowance per breeder that no reading can bypass.

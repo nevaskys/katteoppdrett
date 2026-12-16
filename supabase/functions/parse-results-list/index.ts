@@ -1,5 +1,6 @@
 /// <reference types="https://esm.sh/@supabase/functions-js/src/edge-runtime.d.ts" />
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { consumeReading, QUOTA_MESSAGE } from "../_shared/quota.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -50,6 +51,13 @@ Deno.serve(async (req) => {
       return new Response(
         JSON.stringify({ success: false, error: 'Mangler bilde' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+      );
+    }
+
+    if (!(await consumeReading(claimsData.claims.sub as string, 'results-list'))) {
+      return new Response(
+        JSON.stringify({ success: false, error: QUOTA_MESSAGE }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 

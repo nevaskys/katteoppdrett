@@ -15,3 +15,8 @@
 
 - [x] Vis mulige kommende kull fra paringsloggen via en knapp på Kull, med partner og beregnede datoer.
 - [x] Kontroller knapp, datoer og at paringer ikke telles som fødte kull.
+
+- [x] Gjør kvitteringer private og la bare eieren se sine egne.
+- [x] Steng åpen registrering; nye kontoer opprettes med invitasjon fra Innstillinger.
+- [x] Kvote på bildelesing: 20 per måned per oppdretter, «Be om flere» under Innstillinger, administrator setter antallet.
+- [x] Personvernside (GDPR) som forklarer hva appen lagrer.

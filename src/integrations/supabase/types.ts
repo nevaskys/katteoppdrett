@@ -14,6 +14,50 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_quota: {
+        Row: {
+          monthly_limit: number
+          requested_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          monthly_limit?: number
+          requested_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          monthly_limit?: number
+          requested_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ai_usage: {
+        Row: {
+          id: string
+          kind: string
+          used_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          kind: string
+          used_at?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          kind?: string
+          used_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       cat_weight_entries: {
         Row: {
           cat_id: string
@@ -842,12 +886,53 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_ai_quota_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cattery_name: string
+          email: string
+          monthly_limit: number
+          requested_at: string
+          used: number
+          user_id: string
+        }[]
+      }
+      admin_set_ai_quota: {
+        Args: { _limit: number; _user_id: string }
+        Returns: undefined
+      }
+      ai_quota_status: {
+        Args: { _user_id: string }
+        Returns: {
+          monthly_limit: number
+          requested_at: string
+          unlimited: boolean
+          used: number
+        }[]
+      }
+      consume_ai_reading: {
+        Args: { _kind: string; _user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      my_ai_quota: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          monthly_limit: number
+          requested_at: string
+          unlimited: boolean
+          used: number
+        }[]
+      }
+      request_more_ai_readings: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
     }
     Enums: {

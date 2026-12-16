@@ -1,6 +1,7 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { consumeReading, QUOTA_MESSAGE } from "../_shared/quota.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -61,6 +62,13 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({ success: false, error: 'Bilde er påkrevd' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (!(await consumeReading(claimsData.claims.sub as string, 'diploma'))) {
+      return new Response(
+        JSON.stringify({ success: false, error: QUOTA_MESSAGE }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 

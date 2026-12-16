@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -337,6 +337,11 @@ export default function Auth() {
 
         <p className="text-center text-sm text-muted-foreground">
           Nye kontoer opprettes med invitasjon.
+        </p>
+        <p className="text-center text-sm">
+          <Link to="/personvern" className="text-muted-foreground underline hover:text-foreground">
+            Personvern
+          </Link>
         </p>
       </div>
     </div>

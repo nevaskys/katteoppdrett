@@ -13,7 +13,7 @@ const features = [
   {
     icon: Cat,
     title: 'Kattene dine',
-    text: 'Stamtavler, helseopplysninger og vekt – alt om hver katt på ett sted, klart når du trenger det.',
+    text: 'Legg inn stamtavler, helseopplysninger og vekt – alt om hver katt på ett sted.',
   },
   {
     icon: LitterIcon,

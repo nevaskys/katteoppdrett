@@ -25,5 +25,5 @@
 
 - [x] Forsiden: knappene for kull, kattunger og lignende viser hvordan siden ser ut med pådiktede navn.
 
-- [ ] Forsiden: ekte skjermbilder av appen med oppdiktede katter og kull bak de fire feltene (eksempelvinduene er fjernet).
 - [x] «Kattene dine» på forsiden nevner helseopplysninger; helsetester og helsenotater lagres på katten.
+- [x] Forsiden: ingen forhåndsvisning av appen. I stedet kan en kort video lages senere.

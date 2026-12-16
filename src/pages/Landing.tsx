@@ -6,13 +6,12 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { FeaturePreviewDialog, type FeatureKey } from '@/components/landing/FeaturePreviewDialog';
 
-const features: { key: FeatureKey; icon: typeof Cat; title: string; text: string }[] = [
-  { key: 'cats', icon: Cat, title: 'Kattene dine', text: 'Stamtavler, vekt og paringer samlet per katt.' },
-  { key: 'kittens', icon: Baby, title: 'Kull og kattunger', text: 'Vektkurver, frister og status for hver kattunge.' },
-  { key: 'economy', icon: Wallet, title: 'Økonomi', text: 'Inntekter, utgifter og kvitteringer per kull.' },
-  { key: 'shows', icon: Trophy, title: 'Utstillinger', text: 'Dommerresultater og hva hver dommer har gitt.' },
+const features = [
+  { icon: Cat, title: 'Kattene dine', text: 'Stamtavler, vekt og paringer samlet per katt.' },
+  { icon: Baby, title: 'Kull og kattunger', text: 'Vektkurver, frister og status for hver kattunge.' },
+  { icon: Wallet, title: 'Økonomi', text: 'Inntekter, utgifter og kvitteringer per kull.' },
+  { icon: Trophy, title: 'Utstillinger', text: 'Dommerresultater og hva hver dommer har gitt.' },
 ];
 
 function InterestForm() {
@@ -112,8 +111,6 @@ function InterestForm() {
 
 /** The public front page: what BreedingBoard is, a way to ask for access, and sign-in. */
 export default function Landing() {
-  const [preview, setPreview] = useState<FeatureKey | null>(null);
-
   return (
     <div className="min-h-screen bg-background">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
@@ -142,28 +139,17 @@ export default function Landing() {
           </div>
         </div>
 
-        <div className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            Trykk på ett av feltene under for å se hvordan den delen av appen ser ut.
-          </p>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {features.map(({ key, icon: Icon, title, text }) => (
-              <li key={title}>
-                <button
-                  type="button"
-                  onClick={() => setPreview(key)}
-                  className="w-full space-y-2 rounded-xl border bg-card p-5 text-left transition-colors hover:border-primary/50 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="font-semibold">{title}</h3>
-                  <p className="text-sm text-muted-foreground">{text}</p>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {features.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="space-y-2 rounded-xl border bg-card p-5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                <Icon className="h-5 w-5" />
+              </span>
+              <h3 className="font-semibold">{title}</h3>
+              <p className="text-sm text-muted-foreground">{text}</p>
+            </li>
+          ))}
+        </ul>
       </main>
 
       <footer className="border-t py-6 text-center text-sm text-muted-foreground">
@@ -171,8 +157,6 @@ export default function Landing() {
           Personvern
         </Link>
       </footer>
-
-      <FeaturePreviewDialog feature={preview} onClose={() => setPreview(null)} />
     </div>
   );
 }

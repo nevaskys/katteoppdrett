@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 const features = [
-  { icon: Cat, title: 'Kattene dine', text: 'Stamtavler, vekt og paringer samlet per katt.' },
+  { icon: Cat, title: 'Kattene dine', text: 'Stamtavler, helseopplysninger, vekt og paringer samlet per katt.' },
   { icon: Baby, title: 'Kull og kattunger', text: 'Vektkurver, frister og status for hver kattunge.' },
   { icon: Wallet, title: 'Økonomi', text: 'Inntekter, utgifter og kvitteringer per kull.' },
   { icon: Trophy, title: 'Utstillinger', text: 'Dommerresultater og hva hver dommer har gitt.' },

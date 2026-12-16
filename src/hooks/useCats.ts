@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Cat } from '@/types';
+import type { Json } from '@/integrations/supabase/types';
+import { Cat, HealthTest } from '@/types';
 
 interface DbCat {
   id: string;
@@ -16,6 +17,8 @@ interface DbCat {
   images: string[] | null;
   pedigree_url: string | null;
   notes: string | null;
+  health_tests?: HealthTest[] | null;
+  health_notes?: string | null;
   retired?: boolean | null;
   loan_status?: string | null;
   loan_party?: string | null;
@@ -33,6 +36,8 @@ function dbToCat(db: DbCat): Cat {
     registration: db.registration_number || undefined,
     color: db.color || '',
     emsCode: db.ems_code || undefined,
+    healthTests: db.health_tests || [],
+    healthNotes: db.health_notes || undefined,
     images: db.images || [],
     pedigreeImage: db.pedigree_url || undefined,
     retired: !!db.retired,
@@ -53,6 +58,9 @@ function catToDb(cat: Partial<Cat> & { name: string; breed: string; gender: 'mal
     registration_number: cat.registration || null,
     images: cat.images || [],
     pedigree_url: cat.pedigreeImage || null,
+    // Written only when the caller passed them, so a partial save never clears health data.
+    ...(cat.healthTests !== undefined ? { health_tests: cat.healthTests as unknown as Json } : {}),
+    ...('healthNotes' in cat ? { health_notes: cat.healthNotes || null } : {}),
   };
 }
 
@@ -94,7 +102,7 @@ export function useCat(id: string | undefined) {
         .maybeSingle();
       
       if (error) throw error;
-      return data ? dbToCat(data as DbCat) : null;
+      return data ? dbToCat(data as unknown as DbCat) : null;
     },
     enabled: !!id,
   });
@@ -115,7 +123,7 @@ export function useAddCat() {
         .single();
       
       if (error) throw error;
-      return dbToCat(data as DbCat);
+      return dbToCat(data as unknown as DbCat);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cats'] });
@@ -136,7 +144,7 @@ export function useUpdateCat() {
         .single();
       
       if (error) throw error;
-      return dbToCat(data as DbCat);
+      return dbToCat(data as unknown as DbCat);
     },
     onSuccess: (_, cat) => {
       queryClient.invalidateQueries({ queryKey: ['cats'] });

@@ -31,7 +31,7 @@ import {
 import { toast } from 'sonner';
 import { useRef, useCallback, useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { HealthTest, PreviousLitter } from '@/types';
+import { Cat, HealthTest, PreviousLitter } from '@/types';
 import { compressImage } from '@/lib/imageCompress';
 
 
@@ -56,11 +56,11 @@ const catSchema = z.object({
 
 type CatFormData = z.infer<typeof catSchema>;
 
-export default function CatForm() {
+/** Mounted only after the cat has loaded, so the form starts from the saved values. */
+function CatFormInner({ existingCat }: { existingCat: Cat | null | undefined }) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: cats = [] } = useCats({ pedigree: true });
-  const { data: existingCat, isLoading: catLoading } = useCat(id);
   const addCatMutation = useAddCat();
   const updateCatMutation = useUpdateCat();
   const pedigreeInputRef = useRef<HTMLInputElement>(null);
@@ -346,14 +346,6 @@ export default function CatForm() {
     toast.error('Fyll ut alle påkrevde felt (merket med *)');
   };
 
-
-  if (catLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -813,4 +805,18 @@ export default function CatForm() {
       </form>
     </div>
   );
+}
+export default function CatForm() {
+  const { id } = useParams<{ id: string }>();
+  const { data: existingCat, isLoading } = useCat(id);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  return <CatFormInner key={id ?? 'new'} existingCat={existingCat} />;
 }

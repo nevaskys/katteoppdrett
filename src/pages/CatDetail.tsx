@@ -150,10 +150,22 @@ export default function CatDetail() {
             </dl>
           </div>
 
-          {cat.healthNotes && (
+          {(cat.healthNotes || (cat.healthTests ?? []).some((t) => t.completed || t.date)) && (
             <div className="stat-card">
-              <h2 className="text-lg font-semibold mb-2">Health Notes</h2>
-              <p className="text-sm text-muted-foreground whitespace-pre-wrap">{cat.healthNotes}</p>
+              <h2 className="text-lg font-semibold mb-3">Helse</h2>
+              <ul className="space-y-1 text-sm">
+                {(cat.healthTests ?? []).filter((t) => t.completed || t.date).map((test) => (
+                  <li key={test.id} className="flex flex-wrap justify-between gap-x-4">
+                    <span className="font-medium">{test.name}</span>
+                    <span className="text-muted-foreground">
+                      {test.date ? new Date(test.date).toLocaleDateString('nb-NO') : 'Tatt'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {cat.healthNotes && (
+                <p className="mt-3 text-sm text-muted-foreground whitespace-pre-wrap">{cat.healthNotes}</p>
+              )}
             </div>
           )}
 

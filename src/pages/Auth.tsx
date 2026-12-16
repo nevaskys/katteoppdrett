@@ -28,16 +28,21 @@ const newPasswordSchema = z.object({
   path: ["confirmPassword"],
 });
 
+// Read before the sign-in client clears the link details from the address.
+const initialLinkType = new URLSearchParams(window.location.hash.substring(1)).get('type');
+
 type AuthFormData = z.infer<typeof authSchema>;
 type ResetFormData = z.infer<typeof resetSchema>;
 type NewPasswordFormData = z.infer<typeof newPasswordSchema>;
 
 export default function Auth() {
   const navigate = useNavigate();
-  const { user, loading, signIn, signUp } = useAuth();
-  const [isSignUp, setIsSignUp] = useState(false);
+  const { user, loading, signIn } = useAuth();
   const [isResetPassword, setIsResetPassword] = useState(false);
-  const [isSettingNewPassword, setIsSettingNewPassword] = useState(false);
+  const [isSettingNewPassword, setIsSettingNewPassword] = useState(
+    initialLinkType === 'recovery' || initialLinkType === 'invite',
+  );
+  const isInvite = initialLinkType === 'invite';
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { register, handleSubmit, formState: { errors } } = useForm<AuthFormData>({
@@ -60,13 +65,6 @@ export default function Auth() {
       }
     });
 
-    // Also check URL hash for recovery token
-    const hashParams = new URLSearchParams(window.location.hash.substring(1));
-    const type = hashParams.get('type');
-    if (type === 'recovery') {
-      setIsSettingNewPassword(true);
-    }
-
     return () => subscription.unsubscribe();
   }, []);
 
@@ -81,18 +79,7 @@ export default function Auth() {
     setIsSubmitting(true);
     
     try {
-      if (isSignUp) {
-        const { error } = await signUp(data.email, data.password);
-        if (error) {
-          if (error.message.includes('already registered')) {
-            toast.error('Denne e-postadressen er allerede registrert. Prøv å logge inn.');
-          } else {
-            toast.error(error.message);
-          }
-        } else {
-          toast.success('Konto opprettet! Du er nå logget inn.');
-        }
-      } else {
+      {
         const { error } = await signIn(data.email, data.password);
         if (error) {
           if (error.message.includes('Invalid login credentials')) {
@@ -143,7 +130,7 @@ export default function Auth() {
       if (error) {
         toast.error(error.message);
       } else {
-        toast.success('Passord oppdatert! Du kan nå logge inn med ditt nye passord.');
+        toast.success(isInvite ? 'Velkommen! Kontoen din er klar.' : 'Passord oppdatert! Du kan nå logge inn med ditt nye passord.');
         setIsSettingNewPassword(false);
         // Clear the URL hash
         window.history.replaceState(null, '', window.location.pathname);
@@ -173,15 +160,15 @@ export default function Auth() {
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
               <Cat className="h-8 w-8 text-primary" />
             </div>
-            <h1 className="text-2xl font-bold">Sett nytt passord</h1>
+            <h1 className="text-2xl font-bold">{isInvite ? 'Velkommen!' : 'Sett nytt passord'}</h1>
             <p className="text-muted-foreground">
-              Skriv inn ditt nye passord nedenfor.
+              {isInvite ? 'Velg et passord for kontoen din.' : 'Skriv inn ditt nye passord nedenfor.'}
             </p>
           </div>
 
           <form onSubmit={handleSubmitNewPassword(onSetNewPassword)} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="new-password">Nytt passord</Label>
+              <Label htmlFor="new-password">{isInvite ? 'Passord' : 'Nytt passord'}</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -218,7 +205,7 @@ export default function Auth() {
               {isSubmitting ? (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : null}
-              Oppdater passord
+              {isInvite ? 'Opprett konto' : 'Oppdater passord'}
             </Button>
           </form>
         </div>
@@ -291,7 +278,7 @@ export default function Auth() {
           </div>
           <h1 className="text-2xl font-bold">Katteoppdrett</h1>
           <p className="text-muted-foreground">
-            {isSignUp ? 'Opprett en konto' : 'Logg inn for å fortsette'}
+            Logg inn for å fortsette
           </p>
         </div>
 
@@ -334,31 +321,23 @@ export default function Auth() {
             {isSubmitting ? (
               <Loader2 className="h-4 w-4 animate-spin mr-2" />
             ) : null}
-            {isSignUp ? 'Opprett konto' : 'Logg inn'}
+            Logg inn
           </Button>
         </form>
-
-        {!isSignUp && (
-          <div className="text-center">
-            <button
-              type="button"
-              onClick={() => setIsResetPassword(true)}
-              className="text-sm text-primary hover:text-primary/80 transition-colors"
-            >
-              Glemt passord?
-            </button>
-          </div>
-        )}
 
         <div className="text-center">
           <button
             type="button"
-            onClick={() => setIsSignUp(!isSignUp)}
-            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            onClick={() => setIsResetPassword(true)}
+            className="text-sm text-primary hover:text-primary/80 transition-colors"
           >
-            {isSignUp ? 'Har du allerede en konto? Logg inn' : 'Har du ikke konto? Registrer deg'}
+            Glemt passord?
           </button>
         </div>
+
+        <p className="text-center text-sm text-muted-foreground">
+          Nye kontoer opprettes med invitasjon.
+        </p>
       </div>
     </div>
   );

@@ -18,11 +18,14 @@ import { useProfile } from '@/hooks/useProfile';
 import { toast } from 'sonner';
 import { supportedLanguages, changeLanguage } from '@/i18n';
 import { useTheme } from 'next-themes';
+import { useIsAdmin } from '@/hooks/useIsAdmin';
+import { InviteBreederCard } from '@/components/settings/InviteBreederCard';
 
 export default function SettingsPage() {
   const { t, i18n } = useTranslation();
   const { profile, loading, updateProfile } = useProfile();
   const { theme, setTheme } = useTheme();
+  const { isAdmin } = useIsAdmin();
   const [saving, setSaving] = useState(false);
   const [passwordData, setPasswordData] = useState({ current: '', new1: '', new2: '' });
   const [changingPassword, setChangingPassword] = useState(false);
@@ -362,6 +365,8 @@ export default function SettingsPage() {
           </Button>
         </div>
       </form>
+
+      {isAdmin && <InviteBreederCard />}
     </div>
   );
 }

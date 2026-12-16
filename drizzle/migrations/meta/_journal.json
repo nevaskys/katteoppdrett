@@ -92,6 +92,13 @@
       "when": 1796735506796,
       "tag": "0012_kitten_status_observing_delivered",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797452509862,
+      "tag": "0013_private_litter_receipts",
+      "breakpoints": true
     }
   ]
 }

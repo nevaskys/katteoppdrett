@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.parse-kitten-note]
 verify_jwt = false
+
+[functions.invite-breeder]
+verify_jwt = false

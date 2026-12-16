@@ -3,6 +3,7 @@ import { Camera, Upload, Clipboard, X, Image as ImageIcon, Loader2 } from 'lucid
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useReceiptUrls } from '@/hooks/useReceiptUrls';
 
 interface LitterReceiptsEditorProps {
   images: string[];
@@ -13,6 +14,7 @@ interface LitterReceiptsEditorProps {
 export function LitterReceiptsEditor({ images, onChange, litterId }: LitterReceiptsEditorProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const urls = useReceiptUrls(images);
 
   const uploadImage = useCallback(async (file: File) => {
     if (!file.type.startsWith('image/')) {
@@ -34,11 +36,7 @@ export function LitterReceiptsEditor({ images, onChange, litterId }: LitterRecei
 
       if (uploadError) throw uploadError;
 
-      const { data: { publicUrl } } = supabase.storage
-        .from('litter-receipts')
-        .getPublicUrl(filePath);
-
-      onChange([...images, publicUrl]);
+      onChange([...images, filePath]);
       toast.success('Bilde lastet opp');
     } catch (error) {
       console.error('Upload error:', error);
@@ -172,9 +170,9 @@ export function LitterReceiptsEditor({ images, onChange, litterId }: LitterRecei
             {images.map((url, index) => (
               <div key={index} className="relative group">
                 <img
-                  src={url}
+                  src={urls[url]}
                   alt={`Kvittering ${index + 1}`}
-                  className="w-full h-24 object-cover rounded-md border"
+                  className="w-full h-24 object-cover rounded-md border bg-muted"
                 />
                 <button
                   type="button"

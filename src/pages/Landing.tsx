@@ -9,9 +9,9 @@ import { Label } from '@/components/ui/label';
 
 const features = [
   { icon: Cat, title: 'Kattene dine', text: 'Stamtavler, helseopplysninger, vekt og paringer samlet per katt.' },
-  { icon: Baby, title: 'Kull og kattunger', text: 'Vektkurver, frister og status for hver kattunge.' },
+  { icon: Baby, title: 'Kull og kattunger', text: 'Status for paring, vektkurver, frister og status for hver kattunge.' },
   { icon: Wallet, title: 'Økonomi', text: 'Inntekter, utgifter og kvitteringer per kull.' },
-  { icon: Trophy, title: 'Utstillinger', text: 'Dommerresultater og hva hver dommer har gitt.' },
+  { icon: Trophy, title: 'Utstillinger', text: 'Ta bilde av dommerseddelen og få den som maskinskrevet tekst. Sammenlign hva hver dommer har gitt kattene dine.' },
 ];
 
 function InterestForm() {

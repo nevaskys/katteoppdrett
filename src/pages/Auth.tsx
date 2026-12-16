@@ -336,7 +336,10 @@ export default function Auth() {
         </div>
 
         <p className="text-center text-sm text-muted-foreground">
-          Nye kontoer opprettes med invitasjon.
+          Nye kontoer opprettes med invitasjon.{' '}
+          <Link to="/" className="text-primary underline hover:text-primary/80">
+            Meld interesse
+          </Link>
         </p>
         <p className="text-center text-sm">
           <Link to="/personvern" className="text-muted-foreground underline hover:text-foreground">

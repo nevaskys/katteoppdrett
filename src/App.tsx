@@ -7,7 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Layout } from "@/components/Layout";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import Auth from "./pages/Auth";
-import Dashboard from "./pages/Dashboard";
+import Home from "./pages/Home";
 import CatsList from "./pages/CatsList";
 import CatDetail from "./pages/CatDetail";
 import CatForm from "./pages/CatForm";
@@ -39,6 +39,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
+          <Route path="/" element={<Home />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/personvern" element={<PrivacyPage />} />
           <Route
@@ -47,7 +48,6 @@ const App = () => (
               <ProtectedRoute>
                 <Layout>
                   <Routes>
-                    <Route path="/" element={<Dashboard />} />
                     <Route path="/cats" element={<CatsList />} />
                     <Route path="/cats/new" element={<CatForm />} />
                     <Route path="/cats/:id" element={<CatDetail />} />

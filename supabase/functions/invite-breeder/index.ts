@@ -48,6 +48,12 @@ Deno.serve(async (req) => {
         already ? 409 : error.status ?? 500,
       );
     }
+    // Someone who asked for access from the front page is now invited.
+    const { error: markError } = await admin
+      .from("access_requests")
+      .update({ status: "invited" })
+      .eq("email", parsed.data.email);
+    if (markError) console.error("could not mark access request", markError.message);
     return json({ success: true });
   } catch (e) {
     console.error("invite-breeder error", e);

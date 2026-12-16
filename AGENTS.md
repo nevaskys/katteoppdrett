@@ -1,6 +1,7 @@
 
 - `litter-receipts` is a private bucket: uploads go under `<user id>/...`, rows store the storage path, and `useReceiptUrls` (with `receiptPath` for older full addresses) resolves signed URLs; policies allow read, insert and delete only in the caller's own folder. Why: receipts must never be readable by link or by other breeders.
 - Sign-up is disabled in auth; accounts are created only by the admin-gated `invite-breeder` edge function, and `/auth` shows the choose-password view for `type=invite` links. Why: only invited breeders may use the app.
+- `/` renders `Home`: the public `Landing` page for visitors and the dashboard for signed-in breeders. Interest requests are written only by the public `request-access` edge function into admin-only `access_requests`, and `invite-breeder` marks them invited. Why: visitors can ask for access but never read the list or gain an account by themselves.
 - Compose the litter navigation icon from the existing Lucide Cat in `LitterIcon` so parent and kitten symbols stay consistent with the cat navigation icon.
 - Litter milestone dates are computed in `src/lib/litterSchedule.ts` from birth date plus per-litter overrides in `litters.deadline_dates` (jsonb, id -> yyyy-MM-dd); the handover checklist lives in `litters.handover_checklist`. Why: one tested source for the schedule, editable per litter without new tables.
 - Tests run with Vitest 2.x (`bunx vitest run`); Vitest 3+ needs Vite 6 and fails on this project's Vite 5.

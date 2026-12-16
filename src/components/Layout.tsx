@@ -52,7 +52,7 @@ export function Layout({ children }: LayoutProps) {
   const handleSignOut = async () => {
     await signOut();
     toast.success(t('auth.logout'));
-    navigate('/auth');
+    navigate('/');
   };
 
   return (

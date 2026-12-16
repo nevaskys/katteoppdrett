@@ -14,6 +14,34 @@ export type Database = {
   }
   public: {
     Tables: {
+      access_requests: {
+        Row: {
+          cattery_name: string | null
+          created_at: string
+          email: string
+          id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cattery_name?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          cattery_name?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       ai_quota: {
         Row: {
           monthly_limit: number

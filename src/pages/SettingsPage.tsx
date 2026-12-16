@@ -21,6 +21,7 @@ import { supportedLanguages, changeLanguage } from '@/i18n';
 import { useTheme } from 'next-themes';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { InviteBreederCard } from '@/components/settings/InviteBreederCard';
+import { AccessRequestsCard } from '@/components/settings/AccessRequestsCard';
 import { AiQuotaCard } from '@/components/settings/AiQuotaCard';
 
 export default function SettingsPage() {
@@ -116,6 +117,7 @@ export default function SettingsPage() {
       </div>
 
       {isAdmin && <InviteBreederCard />}
+      {isAdmin && <AccessRequestsCard />}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Password Change */}

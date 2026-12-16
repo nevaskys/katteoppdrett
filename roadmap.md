@@ -26,4 +26,5 @@
 - [x] Forsiden: knappene for kull, kattunger og lignende viser hvordan siden ser ut med pådiktede navn.
 
 - [x] «Kattene dine» på forsiden nevner helseopplysninger; helsetester og helsenotater lagres på katten.
+- [x] Forslag og tilbakemeldinger lagres i appen og sender e-post til prosjekteieren.
 - [x] Forsiden: ingen forhåndsvisning av appen. I stedet kan en kort video lages senere.

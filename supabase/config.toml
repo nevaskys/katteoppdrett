@@ -23,3 +23,6 @@ verify_jwt = false
 
 [functions.request-access]
 verify_jwt = false
+
+[functions.submit-suggestion]
+verify_jwt = false

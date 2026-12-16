@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { toast } from 'sonner';
@@ -39,20 +40,23 @@ export function useAddSuggestion() {
   return useMutation({
     mutationFn: async (suggestion: { title: string; description?: string; category?: string }) => {
       if (!user?.id) throw new Error('Not authenticated');
-      
-      const { data, error } = await supabase
-        .from('suggestions')
-        .insert({
-          user_id: user.id,
-          title: suggestion.title,
-          description: suggestion.description || null,
+
+      const { error } = await supabase.functions.invoke('submit-suggestion', {
+        body: {
+          title: suggestion.title.trim(),
+          description: suggestion.description?.trim() || undefined,
           category: suggestion.category || 'general',
-        })
-        .select()
-        .single();
-      
-      if (error) throw error;
-      return data;
+        },
+      });
+
+      if (error) {
+        let message = error.message;
+        if (error instanceof FunctionsHttpError) {
+          const body = await error.context.json().catch(() => null);
+          if (body?.error) message = body.error;
+        }
+        throw new Error(message);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['suggestions'] });

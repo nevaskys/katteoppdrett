@@ -1,17 +1,36 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Baby, Cat, CheckCircle2, Loader2, Trophy, Wallet } from 'lucide-react';
+import { Cat, CheckCircle2, Loader2, Trophy, Wallet } from 'lucide-react';
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { LitterIcon } from '@/components/LitterIcon';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 const features = [
-  { icon: Cat, title: 'Kattene dine', text: 'Stamtavler, helseopplysninger, vekt og paringer samlet per katt.' },
-  { icon: Baby, title: 'Kull og kattunger', text: 'Status for paring, vektkurver, frister og status for hver kattunge.' },
-  { icon: Wallet, title: 'Økonomi', text: 'Inntekter, utgifter og kvitteringer per kull.' },
-  { icon: Trophy, title: 'Utstillinger', text: 'Ta bilde av dommerseddelen og få den som maskinskrevet tekst. Sammenlign hva hver dommer har gitt kattene dine.' },
+  {
+    icon: Cat,
+    title: 'Kattene dine',
+    text: 'Stamtavler, helseopplysninger og vekt – alt om hver katt på ett sted, klart når du trenger det.',
+  },
+  {
+    icon: LitterIcon,
+    iconClass: '-translate-y-1',
+    title: 'Kull og kattunger',
+    text: 'Legg inn paringer og følg vekten til hver kattunge dag for dag. Du får din egen statistikk, bygget på dine egne kull.',
+  },
+  {
+    icon: Wallet,
+    title: 'Økonomi',
+    text: 'Ta bilde av kvitteringen og legg inn inntekter og utgifter på sekunder. Se hva oppdrettet ditt faktisk koster.',
+  },
+  {
+    icon: Trophy,
+    title: 'Utstillinger',
+    text: 'Ta bilde av dommerseddelen og få den som maskinskrevet tekst. Se hva hver dommer tidligere har ment om nettopp din katt.',
+  },
 ];
 
 function InterestForm() {
@@ -140,10 +159,10 @@ export default function Landing() {
         </div>
 
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map(({ icon: Icon, title, text }) => (
+          {features.map(({ icon: Icon, iconClass, title, text }) => (
             <li key={title} className="space-y-2 rounded-xl border bg-card p-5">
               <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                <Icon className="h-5 w-5" />
+                <Icon className={cn('h-5 w-5', iconClass)} />
               </span>
               <h3 className="font-semibold">{title}</h3>
               <p className="text-sm text-muted-foreground">{text}</p>

@@ -115,6 +115,8 @@ export default function SettingsPage() {
         </div>
       </div>
 
+      {isAdmin && <InviteBreederCard />}
+
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Password Change */}
         <Card>
@@ -369,8 +371,6 @@ export default function SettingsPage() {
       </form>
 
       <AiQuotaCard isAdmin={isAdmin} />
-
-      {isAdmin && <InviteBreederCard />}
 
       <p className="text-center text-sm">
         <Link to="/personvern" className="text-muted-foreground underline hover:text-foreground">

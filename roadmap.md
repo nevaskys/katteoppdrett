@@ -22,3 +22,5 @@
 - [x] Personvernside (GDPR) som forklarer hva appen lagrer.
 
 - [x] Offentlig forside med «Meld interesse» og «Logg inn»; interessemeldinger vises for administrator under Innstillinger.
+
+- [x] Forsiden: knappene for kull, kattunger og lignende viser hvordan siden ser ut med pådiktede navn.

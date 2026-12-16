@@ -24,3 +24,6 @@
 - [x] Offentlig forside med «Meld interesse» og «Logg inn»; interessemeldinger vises for administrator under Innstillinger.
 
 - [x] Forsiden: knappene for kull, kattunger og lignende viser hvordan siden ser ut med pådiktede navn.
+
+- [ ] Forsiden: ekte skjermbilder av appen med oppdiktede katter og kull bak de fire feltene (eksempelvinduene er fjernet).
+- [ ] «Kattene dine» på forsiden: legg til helseopplysninger.

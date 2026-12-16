@@ -134,6 +134,8 @@ export type Database = {
           date_of_birth: string | null
           ems_code: string | null
           gender: string
+          health_notes: string | null
+          health_tests: NonNullable<Json>
           id: string
           images: string[] | null
           loan_party: string | null
@@ -157,6 +159,8 @@ export type Database = {
           date_of_birth?: string | null
           ems_code?: string | null
           gender: string
+          health_notes?: string | null
+          health_tests?: NonNullable<Json>
           id?: string
           images?: string[] | null
           loan_party?: string | null
@@ -179,6 +183,8 @@ export type Database = {
           date_of_birth?: string | null
           ems_code?: string | null
           gender?: string
+          health_notes?: string | null
+          health_tests?: NonNullable<Json>
           id?: string
           images?: string[] | null
           loan_party?: string | null

@@ -9,14 +9,14 @@ import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { toast } from 'sonner';
-import catSilhouette from '@/assets/breedingboard-cat-fluffy-standing.png.asset.json';
+import catSilhouette from '@/assets/breedingboard-cat-sitting-proud.png.asset.json';
 
 function BrandCat() {
   return (
     <span
       aria-hidden="true"
       data-testid="app-brand-cat"
-      className="inline-block h-8 w-10 shrink-0 bg-primary"
+      className="inline-block h-9 w-7 shrink-0 bg-primary"
       style={{
         maskImage: `url(${catSilhouette.url})`,
         WebkitMaskImage: `url(${catSilhouette.url})`,

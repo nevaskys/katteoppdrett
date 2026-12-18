@@ -2,6 +2,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Edit, Trash2, Loader2, CheckCircle, ArrowRight, Baby, BookOpen, Cat } from 'lucide-react';
 import { useLitterById, useDeleteLitterNew, useUpdateLitterStatus } from '@/hooks/useLittersNew';
 import { useCats, useCat } from '@/hooks/useCats';
+import { useReceiptUrls } from '@/hooks/useReceiptUrls';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -50,6 +51,7 @@ export default function LitterDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: litter, isLoading: litterLoading } = useLitterById(id);
+  const receiptUrls = useReceiptUrls(litter?.images ?? []);
   const { data: cats = [], isLoading: catsLoading } = useCats();
   // The cat list carries no photos; the two parents are fetched in full for their pictures.
   const { data: motherFull } = useCat(litter?.motherId || undefined);
@@ -439,13 +441,13 @@ export default function LitterDetail() {
             {litter.images.map((url, index) => (
               <a 
                 key={index} 
-                href={url} 
+                href={receiptUrls[url]} 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="block"
               >
                 <img
-                  src={url}
+                  src={receiptUrls[url]}
                   alt={`Kvittering ${index + 1}`}
                   className="w-full h-24 object-cover rounded-md border hover:opacity-80 transition-opacity"
                 />

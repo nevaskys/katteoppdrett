@@ -39,3 +39,8 @@
 - [x] Interesseliste på Kull: navn, kontaktinfo, ønsker, dato og hvilket kull personen venter på.
 
 - [x] Minne om ikke å skrive sensitive opplysninger på forsiden, i interesselisten, i kattungenotater og i Innstillinger.
+
+- [x] Bruk kullets fødselsdato og antall automatisk på Kattunger, uten dobbeltregistrering.
+- [x] Vis og rediger komplikasjoner, dødfødsel og død direkte i kattungelisten.
+- [x] Test at eksisterende kattunger og historikk bevares.
+- [x] Vis endringene i forhåndsvisningen før brukeren publiserer; ikke publiser automatisk.

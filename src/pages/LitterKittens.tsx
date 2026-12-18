@@ -1,4 +1,5 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { format, parseISO } from 'date-fns';
 import { ArrowLeft, Cat, ChevronRight, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -27,17 +28,18 @@ export default function LitterKittens() {
   const { id } = useParams<{ id: string }>();
   const [params] = useSearchParams();
   const { data: litter, isLoading: litterLoading } = useLitterById(id);
-  const { data: kittens = [], isLoading: kittensLoading, isError } = useKittensByLitter(id);
+  const { data: kittens = [], isLoading: kittensLoading, isFetching, isError, refetch } = useKittensByLitter(id, { prepareFromLitter: true });
   const { data: photos, isLoading: photosLoading } = useKittenPhotos(kittens);
   const updateComplication = useUpdateKittenComplication();
 
-  if (litterLoading || kittensLoading) {
+  if (litterLoading || kittensLoading || (isFetching && kittens.length === 0 && !isError)) {
     return <div className="flex h-64 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>;
   }
   if (!litter || isError) {
     return (
       <div className="empty-state">
         <p>{isError ? 'Kunne ikke hente kattungene. Prøv igjen.' : 'Kull ikke funnet'}</p>
+        {isError && <Button onClick={() => refetch()} className="mt-4 mr-2">Prøv igjen</Button>}
         <Button asChild className="mt-4"><Link to="/litters">Tilbake til Kull</Link></Button>
       </div>
     );
@@ -58,6 +60,10 @@ export default function LitterKittens() {
         <div className="min-w-0">
           <h1 className="page-title">{selected ? nameOf(selectedIndex) : 'Kattunger'}</h1>
           <p className="text-sm text-muted-foreground">Kull {litter.name}</p>
+          <p className="text-sm text-muted-foreground">
+            {litter.birthDate ? `Født ${format(parseISO(litter.birthDate), 'dd.MM.yyyy')} · ` : ''}
+            {kittens.length || litter.kittenCount || 0} kattunger
+          </p>
         </div>
       </div>
 
@@ -102,6 +108,18 @@ export default function LitterKittens() {
                         )}
                         <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
                       </Link>
+                      <div className="px-3 pb-3" aria-label={`Merking for ${nameOf(i)}`}>
+                        <KittenComplicationTag
+                          value={kitten.complication_type}
+                          onChange={(value) => updateComplication.mutate(
+                            { kittenId: kitten.id, complicationType: value },
+                            {
+                              onSuccess: () => toast.success(value ? 'Komplikasjon lagt til' : 'Komplikasjon fjernet'),
+                              onError: () => toast.error('Kunne ikke oppdatere'),
+                            },
+                          )}
+                        />
+                      </div>
                     </li>
                   );
                 })}

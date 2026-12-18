@@ -51,9 +51,9 @@ export function KittenComplicationTag({ value, onChange, readOnly }: KittenCompl
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" className="h-6 text-xs text-muted-foreground">
+          <Button variant="outline" size="sm" className="min-h-10 text-xs text-muted-foreground">
             <AlertTriangle className="h-3 w-3 mr-1" />
-            Legg til tag
+            Merk komplikasjon / død
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
@@ -93,7 +93,8 @@ export function KittenComplicationTag({ value, onChange, readOnly }: KittenCompl
       <Button
         variant="ghost"
         size="icon"
-        className="h-5 w-5"
+        className="h-10 w-10"
+        aria-label={`Fjern merking: ${config.label}`}
         onClick={() => onChange?.(null)}
       >
         <X className="h-3 w-3" />

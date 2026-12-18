@@ -85,7 +85,7 @@ export function QuickKittenEditor({ litterId }: QuickKittenEditorProps) {
     }));
 
     saveKittens.mutate(
-      { litterId, kittens: kittensToSave },
+      { litterId, kittens: kittensToSave, syncCount: true },
       {
         onSuccess: () => {
           toast.success('Kattunger oppdatert');

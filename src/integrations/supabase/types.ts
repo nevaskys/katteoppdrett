@@ -1051,6 +1051,10 @@ export type Database = {
           used: number
         }[]
       }
+      prepare_litter_kittens: {
+        Args: { _litter_id: string }
+        Returns: undefined
+      }
       request_more_ai_readings: {
         Args: Record<PropertyKey, never>
         Returns: undefined

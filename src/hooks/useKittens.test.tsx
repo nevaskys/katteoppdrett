@@ -1,0 +1,60 @@
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useKittensByLitter, useSaveKittens, useUpdateKittenComplication } from './useKittens';
+
+const api = vi.hoisted(() => ({ rpc: vi.fn(), from: vi.fn(), getUser: vi.fn(), rows: [] as any[] }));
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: { rpc: api.rpc, from: api.from, auth: { getUser: api.getUser } },
+}));
+
+let client: QueryClient;
+let chain: any;
+const wrapper = ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+beforeEach(() => {
+  vi.clearAllMocks();
+  client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  api.rows = [];
+  chain = {
+    select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), order: vi.fn().mockReturnThis(),
+    update: vi.fn().mockReturnThis(), insert: vi.fn().mockReturnThis(), delete: vi.fn().mockReturnThis(), in: vi.fn().mockReturnThis(),
+    then: (resolve: any) => Promise.resolve({ data: api.rows, error: null }).then(resolve),
+  };
+  api.from.mockReturnValue(chain);
+  api.rpc.mockResolvedValue({ error: null });
+  api.getUser.mockResolvedValue({ data: { user: { id: 'owner' } } });
+});
+afterEach(() => client.clear());
+
+it('prepares kittens from the saved litter before reading them, preserving existing details', async () => {
+  api.rows = [{ id: 'existing', name: 'Rosa', weight_log: [{ date: '2026-12-18', weight: 110 }], complication_type: 'complications' }];
+  const { result } = renderHook(() => useKittensByLitter('litter', { prepareFromLitter: true }), { wrapper });
+  await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  expect(api.rpc).toHaveBeenCalledWith('prepare_litter_kittens', { _litter_id: 'litter' });
+  expect(result.current.data?.[0]).toMatchObject(api.rows[0]);
+  expect(chain.update).not.toHaveBeenCalled();
+  expect(chain.delete).not.toHaveBeenCalled();
+});
+
+it('reports preparation errors rather than showing an empty registration form', async () => {
+  api.rpc.mockResolvedValue({ error: new Error('Not allowed') });
+  const { result } = renderHook(() => useKittensByLitter('litter', { prepareFromLitter: true }), { wrapper });
+  await waitFor(() => expect(result.current.isError).toBe(true));
+  expect(api.from).not.toHaveBeenCalled();
+});
+
+it('syncs the saved count when the full-list editor removes the last kitten', async () => {
+  api.rows = [{ id: 'last-kitten' }];
+  const { result } = renderHook(() => useSaveKittens(), { wrapper });
+  await act(() => result.current.mutateAsync({ litterId: 'litter', kittens: [], syncCount: true }));
+  expect(chain.in).toHaveBeenCalledWith('id', ['last-kitten']);
+  expect(api.from).toHaveBeenCalledWith('litters');
+  expect(chain.update).toHaveBeenCalledWith({ kitten_count: 0 });
+});
+
+it.each(['complications', 'stillborn', 'deceased'] as const)('saves %s on only the chosen kitten', async (tag) => {
+  const { result } = renderHook(() => useUpdateKittenComplication(), { wrapper });
+  await act(() => result.current.mutateAsync({ kittenId: 'chosen-kitten', complicationType: tag }));
+  expect(chain.update).toHaveBeenCalledWith({ complication_type: tag });
+  expect(chain.eq).toHaveBeenCalledWith('id', 'chosen-kitten');
+  expect(chain.delete).not.toHaveBeenCalled();
+});

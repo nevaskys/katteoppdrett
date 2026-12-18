@@ -44,11 +44,16 @@ export interface KittenInput {
   complicationType?: ComplicationType;
 }
 
-export function useKittensByLitter(litterId: string | undefined) {
+export function useKittensByLitter(litterId: string | undefined, options?: { prepareFromLitter?: boolean }) {
   return useQuery({
     queryKey: ['kittens', litterId],
     queryFn: async () => {
       if (!litterId) return [];
+
+      if (options?.prepareFromLitter) {
+        const { error } = await supabase.rpc('prepare_litter_kittens', { _litter_id: litterId });
+        if (error) throw error;
+      }
       
       const { data, error } = await supabase
         .from('kittens')
@@ -73,7 +78,7 @@ export function useSaveKittens() {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: async ({ litterId, kittens }: { litterId: string; kittens: KittenInput[] }) => {
+    mutationFn: async ({ litterId, kittens, syncCount }: { litterId: string; kittens: KittenInput[]; syncCount?: boolean }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
       
@@ -121,6 +126,10 @@ export function useSaveKittens() {
         }
       }
       
+      if (syncCount) {
+        const { error } = await supabase.from('litters').update({ kitten_count: kittens.length }).eq('id', litterId);
+        if (error) throw error;
+      }
       return true;
     },
     onSuccess: (_, { litterId }) => {

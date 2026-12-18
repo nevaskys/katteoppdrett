@@ -124,8 +124,8 @@
     }
   },
   "results": {
-    "title": "Dømmeresultater",
-    "description": "Registrer og følg med på dømmeresultater",
+    "title": "Utstillingsresultater",
+    "description": "Registrer og følg med på utstillingsresultater",
     "addResult": "Legg til resultat",
     "noResults": "Ingen resultater registrert ennå",
     "noResultsDescription": "Kom i gang ved å legge til ditt første resultat",

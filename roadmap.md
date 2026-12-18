@@ -29,3 +29,5 @@
 - [x] Forslag og tilbakemeldinger lagres i appen og sender e-post til prosjekteieren.
 - [x] Forsiden: ingen forhåndsvisning av appen. I stedet kan en kort video lages senere.
 - [x] Interesseskjemaet spør om fullt navn og rase(r); ingen fritekst om hva man vil bruke appen til.
+
+- [x] Forsiden: bytt til den slanke stående katten fra brukerens bilde, og sett en sittende katt i mørkere lilla ved siden av; samme stående katt i appen og nettleserikonet.

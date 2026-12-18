@@ -8,7 +8,28 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import catSilhouette from '@/assets/breedingboard-cat-slim.png.asset.json';
+import catSilhouette from '@/assets/breedingboard-cat-standing.png.asset.json';
+import sittingCat from '@/assets/breedingboard-cat-sitting.png.asset.json';
+
+/** One cat silhouette, coloured by its background class. */
+function CatShape({ url, className, testId }: { url: string; className: string; testId: string }) {
+  return (
+    <div
+      data-testid={testId}
+      className={className}
+      style={{
+        maskImage: `url(${url})`,
+        WebkitMaskImage: `url(${url})`,
+        maskSize: 'contain',
+        WebkitMaskSize: 'contain',
+        maskRepeat: 'no-repeat',
+        WebkitMaskRepeat: 'no-repeat',
+        maskPosition: 'bottom',
+        WebkitMaskPosition: 'bottom',
+      }}
+    />
+  );
+}
 
 const features = [
   {
@@ -186,19 +207,19 @@ export default function Landing() {
             </p>
             <div
               aria-hidden="true"
-              data-testid="landing-cat-silhouette"
-              className="pointer-events-none absolute bottom-0 left-0 h-48 w-full bg-primary/20 sm:h-60"
-              style={{
-                maskImage: `url(${catSilhouette.url})`,
-                WebkitMaskImage: `url(${catSilhouette.url})`,
-                maskSize: 'contain',
-                WebkitMaskSize: 'contain',
-                maskRepeat: 'no-repeat',
-                WebkitMaskRepeat: 'no-repeat',
-                maskPosition: 'center',
-                WebkitMaskPosition: 'center',
-              }}
-            />
+              className="pointer-events-none absolute bottom-0 left-0 flex h-44 w-full items-end justify-center sm:h-56"
+            >
+              <CatShape
+                url={catSilhouette.url}
+                testId="landing-cat-silhouette"
+                className="aspect-[1195/1018] h-full bg-primary/20"
+              />
+              <CatShape
+                url={sittingCat.url}
+                testId="landing-cat-sitting"
+                className="-ml-4 aspect-[950/1039] h-[86%] bg-primary/45"
+              />
+            </div>
           </div>
           <div className="rounded-2xl border bg-card/95 p-6 shadow-lg shadow-primary/5">
             <InterestForm />

@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import catSilhouette from '@/assets/fluffy-cat-silhouette.png.asset.json';
 
 const features = [
   {
@@ -161,7 +162,8 @@ function InterestForm() {
 /** The public front page: what BreedingBoard is, a way to ask for access, and sign-in. */
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="relative isolate min-h-screen overflow-hidden bg-background">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-48 top-32 -z-10 h-[650px] w-[650px] rounded-full bg-accent/50 blur-3xl" />
       <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
         <span className="flex items-center gap-2 text-lg font-semibold">
           <img src="/favicon.png" alt="" className="h-8 w-8 rounded-lg" />
@@ -174,7 +176,7 @@ export default function Landing() {
 
       <main className="mx-auto max-w-5xl space-y-12 px-4 pb-16 pt-6 md:pt-12">
         <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12">
-          <div className="space-y-4">
+          <div className="relative space-y-4 pb-52 sm:pb-64">
             <h1 className="text-4xl font-bold leading-tight tracking-tight md:text-5xl">
               Hele oppdrettet ditt, samlet på ett sted
             </h1>
@@ -182,8 +184,23 @@ export default function Landing() {
               BreedingBoard er et verktøy for katteoppdrettere. Hold orden på katter, kull, kattunger, økonomi og
               utstillinger – fra mobilen eller datamaskinen.
             </p>
+            <div
+              aria-hidden="true"
+              data-testid="landing-cat-silhouette"
+              className="pointer-events-none absolute bottom-0 left-0 h-48 w-full bg-primary/20 sm:h-60"
+              style={{
+                maskImage: `url(${catSilhouette.url})`,
+                WebkitMaskImage: `url(${catSilhouette.url})`,
+                maskSize: 'contain',
+                WebkitMaskSize: 'contain',
+                maskRepeat: 'no-repeat',
+                WebkitMaskRepeat: 'no-repeat',
+                maskPosition: 'center',
+                WebkitMaskPosition: 'center',
+              }}
+            />
           </div>
-          <div className="rounded-2xl border bg-card p-6 shadow-sm">
+          <div className="rounded-2xl border bg-card/95 p-6 shadow-lg shadow-primary/5">
             <InterestForm />
           </div>
         </div>

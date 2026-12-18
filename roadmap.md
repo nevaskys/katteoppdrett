@@ -34,3 +34,6 @@
 
 - [x] Bruk brukerens katteikoner for Resultater, Økonomi, Kull, Oversikt og Innstillinger, og krona i nettleserfanen.
 - [x] Endre Dashboard til Oversikt og kontrollere meny og sider på mobil og datamaskin.
+
+- [x] Kattungesiden lister alle kattungene i kullet; hver kattunge har egen side med daterte notater.
+- [x] Interesseliste på Kull: navn, kontaktinfo, ønsker, dato og hvilket kull personen venter på.

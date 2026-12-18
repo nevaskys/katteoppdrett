@@ -134,6 +134,13 @@
       "when": 1797621980699,
       "tag": "0018_access_request_contact_details",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797630156690,
+      "tag": "0019_kitten_notes_and_waitlist",
+      "breakpoints": true
     }
   ]
 }

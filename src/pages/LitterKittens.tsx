@@ -1,5 +1,5 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Cat, Loader2 } from 'lucide-react';
+import { ArrowLeft, Cat, ChevronRight, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +11,7 @@ import { kittenWeightSeries } from '@/lib/kittenWeightSeries';
 import { cn } from '@/lib/utils';
 import { KittenDetailsEditor } from '@/components/kittens/KittenDetailsEditor';
 import { KITTEN_STATUS_CLASS, KITTEN_STATUS_LABEL, kittenStatus } from '@/lib/kittenStatus';
+import { KittenNotesLog } from '@/components/kittens/KittenNotesLog';
 import { KittenPhotos } from '@/components/kittens/KittenPhotos';
 import { KittenWeightChart } from '@/components/kittens/KittenWeightChart';
 import { KittenComplicationTag } from '@/components/litters/KittenComplicationTag';
@@ -24,7 +25,7 @@ const genderLabel = (gender: string | null) => (gender === 'male' ? '♂ Hann' :
 
 export default function LitterKittens() {
   const { id } = useParams<{ id: string }>();
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const { data: litter, isLoading: litterLoading } = useLitterById(id);
   const { data: kittens = [], isLoading: kittensLoading, isError } = useKittensByLitter(id);
   const { data: photos, isLoading: photosLoading } = useKittenPhotos(kittens);
@@ -43,20 +44,19 @@ export default function LitterKittens() {
   }
 
   const colors = kittenColors(kittens);
-  const selectedIndex = Math.max(0, kittens.findIndex((k) => k.id === params.get('kitten')));
-  const selected = kittens[selectedIndex];
+  const selectedIndex = kittens.findIndex((k) => k.id === params.get('kitten'));
+  const selected = selectedIndex >= 0 ? kittens[selectedIndex] : undefined;
   const nameOf = (i: number) => kittens[i].name || `Kattunge ${i + 1}`;
-  const select = (kittenId: string) =>
-    setParams((prev) => { const next = new URLSearchParams(prev); next.set('kitten', kittenId); return next; }, { replace: true });
+  const listPath = `/litters/${litter.id}/kittens`;
 
   return (
     <div className="min-w-0 space-y-6">
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" asChild aria-label="Tilbake til kullet">
-          <Link to={`/litters/${litter.id}`}><ArrowLeft className="h-5 w-5" /></Link>
+        <Button variant="ghost" size="icon" asChild aria-label={selected ? 'Tilbake til alle kattungene' : 'Tilbake til kullet'}>
+          <Link to={selected ? listPath : `/litters/${litter.id}`}><ArrowLeft className="h-5 w-5" /></Link>
         </Button>
         <div className="min-w-0">
-          <h1 className="page-title">Kattunger</h1>
+          <h1 className="page-title">{selected ? nameOf(selectedIndex) : 'Kattunger'}</h1>
           <p className="text-sm text-muted-foreground">Kull {litter.name}</p>
         </div>
       </div>
@@ -69,46 +69,50 @@ export default function LitterKittens() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6" role="tablist" aria-label="Velg kattunge">
-            {kittens.map((kitten, i) => {
-              const cover = photos?.[kitten.id]?.[0];
-              const series = kittenWeightSeries(kitten, litter.birthDate);
-              const latest = series[series.length - 1];
-              return (
-                <button
-                  key={kitten.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={i === selectedIndex}
-                  onClick={() => select(kitten.id)}
-                  className={cn(
-                    'min-w-0 rounded-lg border bg-card p-2 text-center transition-colors',
-                    i === selectedIndex ? 'border-primary ring-2 ring-primary/40' : 'hover:bg-accent/50',
-                  )}
-                >
-                  <div className="mx-auto aspect-square w-full max-w-24 overflow-hidden rounded-md border-2" style={{ borderColor: colors[i] }}>
-                    {cover ? (
-                      <img src={cover.url} alt="" className="h-full w-full object-cover" />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-muted/40">
-                        <Cat className="h-8 w-8" style={{ color: colors[i] }} />
-                      </div>
-                    )}
-                  </div>
-                  <p className="mt-1 truncate text-sm font-medium">{nameOf(i)}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {kitten.gender === 'male' ? '♂' : kitten.gender === 'female' ? '♀' : ''} {latest ? `${latest.weight} g` : ''}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
+          {!selected && (
+            <>
+              <p className="text-sm text-muted-foreground">Trykk på en kattunge for å se bilder og vekt, og skrive notater.</p>
+              <ul className="divide-y divide-border rounded-lg border bg-card" aria-label="Kattunger i kullet">
+                {kittens.map((kitten, i) => {
+                  const cover = photos?.[kitten.id]?.[0];
+                  const series = kittenWeightSeries(kitten, litter.birthDate);
+                  const latest = series[series.length - 1];
+                  return (
+                    <li key={kitten.id}>
+                      <Link to={`${listPath}?kitten=${kitten.id}`} className="flex min-h-16 items-center gap-3 p-3 transition-colors hover:bg-accent/50">
+                        <div className="h-14 w-14 shrink-0 overflow-hidden rounded-md border-2" style={{ borderColor: colors[i] }}>
+                          {cover ? (
+                            <img src={cover.url} alt="" className="h-full w-full object-cover" />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center bg-muted/40">
+                              <Cat className="h-7 w-7" style={{ color: colors[i] }} />
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="break-words font-medium">{nameOf(i)}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {genderLabel(kitten.gender)}{latest ? ` · ${latest.weight} g` : ''}
+                          </p>
+                        </div>
+                        {!kitten.complication_type && (
+                          <Badge variant="secondary" className={cn('shrink-0', KITTEN_STATUS_CLASS[kittenStatus(kitten.status)])}>
+                            {KITTEN_STATUS_LABEL[kittenStatus(kitten.status)]}
+                          </Badge>
+                        )}
+                        <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
 
           {selected && (
-            <div className="space-y-4" role="tabpanel">
+            <div className="space-y-4">
               <section className="rounded-lg border bg-card p-4 sm:p-6">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-lg font-semibold break-words">{nameOf(selectedIndex)}</h2>
                   <span className="text-sm text-muted-foreground">{genderLabel(selected.gender)}</span>
                   {!selected.complication_type && (
                     <Badge variant="secondary" className={KITTEN_STATUS_CLASS[kittenStatus(selected.status)]}>
@@ -143,6 +147,8 @@ export default function LitterKittens() {
                 </div>
               </section>
 
+              <KittenNotesLog key={selected.id} kittenId={selected.id} />
+
               <section className="rounded-lg border bg-card p-4 sm:p-6">
                 <h2 className="mb-3 text-lg font-semibold">Bilder</h2>
                 <KittenPhotos
@@ -161,7 +167,7 @@ export default function LitterKittens() {
             </div>
           )}
 
-          <section className="rounded-lg border bg-card p-4">
+          {!selected && <section className="rounded-lg border bg-card p-4">
             <h2 className="mb-3 text-lg font-semibold">Hele kullet</h2>
             <div className="flex flex-wrap gap-2">
               <QuickKittenEditor litterId={litter.id} />
@@ -169,7 +175,7 @@ export default function LitterKittens() {
               <KittenNoteImport litterId={litter.id} litterName={litter.name} birthDate={litter.birthDate} />
               <KittenWeightTracker litterId={litter.id} birthDate={litter.birthDate} />
             </div>
-          </section>
+          </section>}
         </>
       )}
     </div>

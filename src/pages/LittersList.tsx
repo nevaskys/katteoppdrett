@@ -145,7 +145,7 @@ export default function LittersList() {
         </div>
       </div>
 
-      <PossibleLitters cats={cats} />
+      <PossibleLitters cats={cats} litters={littersGrouped?.all ?? []} />
 
       {totalLitters === 0 ? (
         <div className="empty-state">

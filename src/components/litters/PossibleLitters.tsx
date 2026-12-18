@@ -8,9 +8,12 @@ import { MatingEstimateDates } from '@/components/CatMatingLog';
 import { MATING_RESULT_LABEL, matingPartnerName, possibleLitterMatings, type MatingRow } from '@/lib/matingLog';
 import { parseISO } from 'date-fns';
 import { ChevronDown, ChevronRight } from 'lucide-react';
+import { Waitlist } from '@/components/litters/Waitlist';
 
-export function PossibleLitters({ cats }: { cats: { id: string; name: string; gender: string }[] }) {
-  const [open, setOpen] = useState(false);
+export function PossibleLitters({ cats, litters }: { cats: { id: string; name: string; gender: string }[]; litters: { id: string; name: string }[] }) {
+  const [panel, setPanel] = useState<'possible' | 'waitlist' | null>(null);
+  const open = panel === 'possible';
+  const toggle = (next: 'possible' | 'waitlist') => setPanel(panel === next ? null : next);
   const { data: rows = [], isLoading, isError } = useQuery({
     queryKey: ['cat-matings', 'possible-litters'],
     enabled: open,
@@ -24,11 +27,17 @@ export function PossibleLitters({ cats }: { cats: { id: string; name: string; ge
   });
   const attempts = possibleLitterMatings(rows, cats);
   return (
-    <section aria-label="Mulige kommende kull" className="stat-card">
-      <Button variant="outline" className="min-h-11" aria-expanded={open} aria-controls="possible-litters" onClick={() => setOpen(!open)}>
-        {open ? <ChevronDown className="mr-2 h-4 w-4" /> : <ChevronRight className="mr-2 h-4 w-4" />}
-        Mulige kommende kull
-      </Button>
+    <section aria-label="Kommende kull og interesseliste" className="stat-card">
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" className="min-h-11" aria-expanded={open} aria-controls="possible-litters" onClick={() => toggle('possible')}>
+          {open ? <ChevronDown className="mr-2 h-4 w-4" /> : <ChevronRight className="mr-2 h-4 w-4" />}
+          Mulige kommende kull
+        </Button>
+        <Button variant="outline" className="min-h-11" aria-expanded={panel === 'waitlist'} aria-controls="waitlist" onClick={() => toggle('waitlist')}>
+          {panel === 'waitlist' ? <ChevronDown className="mr-2 h-4 w-4" /> : <ChevronRight className="mr-2 h-4 w-4" />}
+          Interesseliste
+        </Button>
+      </div>
       {open && <div id="possible-litters" className="mt-4 space-y-4">
         <p className="text-sm text-muted-foreground">Paringer med dine hunnkatter som avventer svar eller er registrert drektige. De er ikke registrerte kull og telles ikke som fødte kull. Oppdater resultatet i kattens paringslogg.</p>
         {isLoading ? <p role="status">Henter paringer …</p> : isError ? <p className="text-destructive">Kunne ikke hente paringene. Lukk og åpne oversikten for å prøve igjen.</p> : attempts.length === 0 ? <p>Ingen mulige kommende kull fra paringsloggen.</p> :
@@ -46,6 +55,7 @@ export function PossibleLitters({ cats }: { cats: { id: string; name: string; ge
             </li>)}
           </ul>}
       </div>}
+      {panel === 'waitlist' && <div id="waitlist" className="mt-4"><Waitlist litters={litters} /></div>}
     </section>
   );
 }

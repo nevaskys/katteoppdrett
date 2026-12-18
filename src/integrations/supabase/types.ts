@@ -428,6 +428,42 @@ export type Database = {
           },
         ]
       }
+      kitten_notes: {
+        Row: {
+          created_at: string
+          id: string
+          kitten_id: string
+          note: string
+          note_date: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kitten_id: string
+          note: string
+          note_date?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kitten_id?: string
+          note?: string
+          note_date?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kitten_notes_kitten_id_fkey"
+            columns: ["kitten_id"]
+            isOneToOne: false
+            referencedRelation: "kittens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       kittens: {
         Row: {
           birth_weight: number | null
@@ -920,6 +956,51 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      waitlist_entries: {
+        Row: {
+          contact: string | null
+          created_at: string
+          id: string
+          joined_date: string
+          litter_id: string | null
+          name: string
+          updated_at: string
+          user_id: string
+          wishes: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          contact?: string | null
+          created_at?: string
+          id?: string
+          joined_date?: string
+          litter_id?: string | null
+          name: string
+          updated_at?: string
+          user_id?: string
+          wishes?: string | null
+        }
+        Update: {
+          contact?: string | null
+          created_at?: string
+          id?: string
+          joined_date?: string
+          litter_id?: string | null
+          name?: string
+          updated_at?: string
+          user_id?: string
+          wishes?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "waitlist_entries_litter_id_fkey"
+            columns: ["litter_id"]
+            isOneToOne: false
+            referencedRelation: "litters"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

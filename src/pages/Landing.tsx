@@ -34,22 +34,22 @@ const features = [
   {
     icon: CatsCategoryIcon,
     title: 'Mine katter',
-    text: 'Legg inn stamtavler, helseopplysninger og vekt – alt om hver katt på ett sted.',
+    text: 'Hver katt har sin egen historie. Samle stamtavler, helseopplysninger, vekt og annen viktig informasjon på ett sted.',
   },
   {
     icon: LittersCatIcon,
     title: 'Kull og kattunger',
-    text: 'Legg inn paringer og følg vekten til hver kattunge dag for dag. Du får din egen statistikk, bygget på dine egne kull.',
+    text: 'Følg utviklingen fra paring til levering. Registrer vekt, følg hver kattunges utvikling og få statistikk basert på dine egne kull.',
   },
   {
     icon: EconomyCatIcon,
     title: 'Økonomi',
-    text: 'Ta bilde av kvitteringen og legg inn inntekter og utgifter på sekunder. Se hva oppdrettet ditt faktisk koster.',
+    text: 'Hva koster egentlig oppdrettet ditt? Ta bilde av kvitteringer, registrer inntekter og utgifter og få oversikt over økonomien.',
   },
   {
     icon: ResultsCatIcon,
     title: 'Utstillinger',
-    text: 'Ta bilde av dommerseddelen og få den som maskinskrevet tekst. Se hva hver dommer tidligere har ment om nettopp din katt.',
+    text: 'Fra første bedømmelse til Supreme Champion. Ta bilde av dommerseddelen, få den digitalisert og sammenlign dommernes vurderinger over tid.',
   },
 ];
 
@@ -108,15 +108,12 @@ function InterestForm() {
   return (
     <form onSubmit={submit} className="space-y-4">
       <div className="space-y-3">
-        <h2 className="text-xl font-semibold">Ønsker du tilgang?</h2>
+        <h2 className="text-xl font-semibold">Nysgjerrig på å bli med?</h2>
         <p className="text-sm text-muted-foreground">
           Vi ønsker å gjøre oppdretterhverdagen litt enklere.
         </p>
         <p className="text-sm text-muted-foreground">
-          Vi utvikler en løsning for deg som brenner for katteoppdrett. Meld din interesse for å få tilgang.
-        </p>
-        <p className="text-sm text-muted-foreground">
-          Tilgang gis foreløpig kun etter invitasjon.
+          Meld din interesse for en invitasjon til BreedingBoard.
         </p>
       </div>
       <div className="space-y-2">
@@ -206,8 +203,8 @@ export default function Landing() {
               Hele oppdrettet ditt, samlet på ett sted
             </h1>
             <p className="text-lg text-muted-foreground">
-              BreedingBoard er et verktøy for katteoppdrettere. Hold orden på katter, kull, kattunger, økonomi og
-              utstillinger – fra mobilen eller datamaskinen.
+              Fra første paring til kattungene flytter hjemmefra. Med BreedingBoard får du oversikt over kattene dine,
+              kull, helse, økonomi og utstillinger – enten du sitter ved datamaskinen eller har hendene fulle av kattunger.
             </p>
             <div
               aria-hidden="true"

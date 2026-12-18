@@ -46,8 +46,8 @@ export default function PrivacyPage() {
             </li>
             <li>Forslag du sender inn fra appen.</li>
             <li>
-              Hvis du melder interesse på forsiden: e-postadressen og katterinavnet du oppgir. Det brukes bare til å
-              vurdere og sende deg en invitasjon.
+              Hvis du melder interesse på forsiden: e-postadressen, det fulle navnet, katterinavnet og rasene du
+              oppgir. Det brukes bare til å vurdere og sende deg en invitasjon.
             </li>
           </ul>
         </Section>

@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { Save, Loader2, Globe, Lock, Palette, Sun, Moon } from 'lucide-react';
 import { SettingsCatIcon } from '@/components/CategoryCatIcons';
 import { supabase } from '@/integrations/supabase/client';
@@ -24,6 +23,7 @@ import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { InviteBreederCard } from '@/components/settings/InviteBreederCard';
 import { AccessRequestsCard } from '@/components/settings/AccessRequestsCard';
 import { AiQuotaCard } from '@/components/settings/AiQuotaCard';
+import { PrivacyHint } from '@/components/PrivacyHint';
 
 export default function SettingsPage() {
   const { t, i18n } = useTranslation();
@@ -375,11 +375,7 @@ export default function SettingsPage() {
 
       <AiQuotaCard isAdmin={isAdmin} />
 
-      <p className="text-center text-sm">
-        <Link to="/personvern" className="text-muted-foreground underline hover:text-foreground">
-          Personvern
-        </Link>
-      </p>
+      <PrivacyHint className="justify-center" />
     </div>
   );
 }

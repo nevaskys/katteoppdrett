@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { PrivacyHint } from '@/components/PrivacyHint';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
@@ -91,6 +92,7 @@ export function Waitlist({ litters }: { litters: { id: string; name: string }[] 
               <div className="space-y-1"><Label htmlFor="waitlist-name">Navn</Label><Input id="waitlist-name" required maxLength={200} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
               <div className="space-y-1"><Label htmlFor="waitlist-contact">Kontaktinfo (valgfritt)</Label><Input id="waitlist-contact" maxLength={200} placeholder="Telefon eller e-post" value={form.contact} onChange={(e) => setForm({ ...form, contact: e.target.value })} /></div>
               <div className="space-y-1"><Label htmlFor="waitlist-wishes">Ønsker og notater (valgfritt)</Label><Textarea id="waitlist-wishes" rows={4} maxLength={2000} placeholder="F.eks. hunn, til avl eller kos" value={form.wishes} onChange={(e) => setForm({ ...form, wishes: e.target.value })} /></div>
+              <PrivacyHint />
               <div className="space-y-1">
                 <Label htmlFor="waitlist-litter">Venter på kull (valgfritt)</Label>
                 <Select value={form.litterId} onValueChange={(litterId) => setForm({ ...form, litterId })}>

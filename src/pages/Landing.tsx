@@ -7,6 +7,7 @@ import { CatsCategoryIcon, LittersCatIcon, EconomyCatIcon, ResultsCatIcon } from
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PrivacyHint } from '@/components/PrivacyHint';
 import motherCat from '@/assets/breedingboard-mother-cat.png.asset.json';
 import kittens from '@/assets/breedingboard-kittens.png.asset.json';
 
@@ -173,6 +174,7 @@ function InterestForm() {
         onChange={(e) => setTrap(e.target.value)}
       />
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <PrivacyHint />
       <Button type="submit" className="h-11 w-full" disabled={sending}>
         {sending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
         Meld interesse

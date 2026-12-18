@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { PrivacyHint } from '@/components/PrivacyHint';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 interface NoteForm { id?: string; date: string; note: string }
@@ -80,6 +81,7 @@ export function KittenNotesLog({ kittenId }: { kittenId: string }) {
             <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (form.note.trim()) save.mutate(form); }}>
               <div className="space-y-1"><Label htmlFor="kitten-note-date">Dato</Label><Input id="kitten-note-date" type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
               <div className="space-y-1"><Label htmlFor="kitten-note-text">Notat</Label><Textarea id="kitten-note-text" rows={5} required maxLength={4000} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} /></div>
+              <PrivacyHint />
               <DialogFooter><Button type="button" variant="outline" disabled={save.isPending} onClick={() => setForm(null)}>Avbryt</Button><Button type="submit" disabled={save.isPending}>{save.isPending ? 'Lagrer…' : 'Lagre'}</Button></DialogFooter>
             </form>
           )}

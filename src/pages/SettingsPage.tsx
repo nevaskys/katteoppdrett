@@ -5,6 +5,7 @@ import { SettingsCatIcon } from '@/components/CategoryCatIcons';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/PasswordInput';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -133,9 +134,10 @@ export default function SettingsPage() {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="new_password">Nytt passord</Label>
-              <Input
+              <PasswordInput
                 id="new_password"
-                type="password"
+                visibilityLabel="nytt passord"
+                autoComplete="new-password"
                 placeholder="Minst 6 tegn"
                 value={passwordData.new1}
                 onChange={(e) => setPasswordData({ ...passwordData, new1: e.target.value })}
@@ -143,9 +145,10 @@ export default function SettingsPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="confirm_password">Bekreft nytt passord</Label>
-              <Input
+              <PasswordInput
                 id="confirm_password"
-                type="password"
+                visibilityLabel="bekreftet nytt passord"
+                autoComplete="new-password"
                 placeholder="Gjenta passordet"
                 value={passwordData.new2}
                 onChange={(e) => setPasswordData({ ...passwordData, new2: e.target.value })}

@@ -7,6 +7,7 @@ import { Cat, Loader2, Mail, Lock, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/PasswordInput';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -170,10 +171,11 @@ export default function Auth() {
             <div className="space-y-2">
               <Label htmlFor="new-password">{isInvite ? 'Passord' : 'Nytt passord'}</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
+                <Lock className="pointer-events-none absolute z-10 left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <PasswordInput
                   id="new-password"
-                  type="password"
+                  visibilityLabel={isInvite ? 'passord' : 'nytt passord'}
+                  autoComplete="new-password"
                   placeholder="••••••"
                   className="pl-10"
                   {...registerNewPassword('password')}
@@ -187,10 +189,11 @@ export default function Auth() {
             <div className="space-y-2">
               <Label htmlFor="confirm-password">Bekreft passord</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
+                <Lock className="pointer-events-none absolute z-10 left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <PasswordInput
                   id="confirm-password"
-                  type="password"
+                  visibilityLabel="bekreftet passord"
+                  autoComplete="new-password"
                   placeholder="••••••"
                   className="pl-10"
                   {...registerNewPassword('confirmPassword')}
@@ -303,10 +306,10 @@ export default function Auth() {
           <div className="space-y-2">
             <Label htmlFor="password">Passord</Label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
+              <Lock className="pointer-events-none absolute z-10 left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <PasswordInput
                 id="password"
-                type="password"
+                autoComplete="current-password"
                 placeholder="••••••"
                 className="pl-10"
                 {...register('password')}

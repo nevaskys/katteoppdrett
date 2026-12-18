@@ -9,14 +9,14 @@ import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { toast } from 'sonner';
-import catSilhouette from '@/assets/breedingboard-cat-sitting-proud.png.asset.json';
+import catSilhouette from '@/assets/breedingboard-brand-cat-profile.png.asset.json';
 
 function BrandCat() {
   return (
     <span
       aria-hidden="true"
       data-testid="app-brand-cat"
-      className="inline-block h-9 w-7 shrink-0 bg-primary"
+      className="inline-block h-9 w-12 shrink-0 bg-primary"
       style={{
         maskImage: `url(${catSilhouette.url})`,
         WebkitMaskImage: `url(${catSilhouette.url})`,
@@ -40,20 +40,21 @@ interface NavItem {
   labelKey: string;
   icon: ComponentType<{ className?: string }>;
   catIcon?: boolean;
+  iconScale?: string;
   adminOnly?: boolean;
 }
 
 const allNavItems: NavItem[] = [
   { path: '/', labelKey: 'nav.dashboard', icon: OverviewCatIcon, catIcon: true },
-  { path: '/cats', labelKey: 'nav.cats', icon: CatsCategoryIcon, catIcon: true },
-  { path: '/litters', labelKey: 'nav.litters', icon: LittersCatIcon, catIcon: true },
+  { path: '/cats', labelKey: 'nav.cats', icon: CatsCategoryIcon, catIcon: true, iconScale: 'scale-[1.45]' },
+  { path: '/litters', labelKey: 'nav.litters', icon: LittersCatIcon, catIcon: true, iconScale: 'scale-[1.65]' },
   { path: '/judging-results', labelKey: 'nav.results', icon: ResultsCatIcon, catIcon: true },
   { path: '/economy', labelKey: 'nav.economy', icon: EconomyCatIcon, catIcon: true },
   { path: '/test-mating', labelKey: 'nav.testMating', icon: Heart },
   { path: '/tasks', labelKey: 'nav.tasks', icon: CheckSquare },
   { path: '/ideas', labelKey: 'nav.ideas', icon: Lightbulb, adminOnly: true },
   { path: '/suggestions', labelKey: 'nav.suggestions', icon: MessageSquarePlus },
-  { path: '/settings', labelKey: 'nav.settings', icon: SettingsCatIcon, catIcon: true },
+  { path: '/settings', labelKey: 'nav.settings', icon: SettingsCatIcon, catIcon: true, iconScale: 'scale-[1.45]' },
 ];
 
 export function Layout({ children }: LayoutProps) {
@@ -132,8 +133,8 @@ export function Layout({ children }: LayoutProps) {
                     : "text-muted-foreground hover:text-foreground hover:bg-accent"
                 )}
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center">
-                  <Icon className={item.catIcon ? 'h-9 w-9' : 'h-5 w-5'} />
+                <span className="flex h-9 w-14 shrink-0 items-center justify-center">
+                  <Icon className={cn(item.catIcon ? 'h-9 w-9' : 'h-5 w-5', item.iconScale)} />
                 </span>
                 {t(item.labelKey)}
               </Link>

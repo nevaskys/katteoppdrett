@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import catSilhouette from '@/assets/fluffy-cat-silhouette.png.asset.json';
+import catSilhouette from '@/assets/breedingboard-cat-slim.png.asset.json';
 
 const features = [
   {

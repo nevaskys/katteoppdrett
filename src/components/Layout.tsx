@@ -9,6 +9,27 @@ import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { toast } from 'sonner';
+import catSilhouette from '@/assets/breedingboard-cat-slim.png.asset.json';
+
+function BrandCat() {
+  return (
+    <span
+      aria-hidden="true"
+      data-testid="app-brand-cat"
+      className="inline-block h-8 w-10 shrink-0 bg-primary"
+      style={{
+        maskImage: `url(${catSilhouette.url})`,
+        WebkitMaskImage: `url(${catSilhouette.url})`,
+        maskSize: 'contain',
+        WebkitMaskSize: 'contain',
+        maskRepeat: 'no-repeat',
+        WebkitMaskRepeat: 'no-repeat',
+        maskPosition: 'center',
+        WebkitMaskPosition: 'center',
+      }}
+    />
+  );
+}
 
 interface LayoutProps {
   children: ReactNode;
@@ -60,7 +81,7 @@ export function Layout({ children }: LayoutProps) {
       {/* Mobile header */}
       <header className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-card border-b border-border px-4 py-3 flex items-center justify-between">
         <h1 className="text-lg font-semibold text-foreground flex items-center gap-2">
-          <Cat className="h-5 w-5 text-primary" />
+          <BrandCat />
           {catteryName}
         </h1>
         <Button
@@ -88,7 +109,7 @@ export function Layout({ children }: LayoutProps) {
       )}>
         <div className="p-6 border-b border-border hidden lg:block">
           <h1 className="text-xl font-semibold text-foreground flex items-center gap-2">
-            <Cat className="h-6 w-6 text-primary" />
+            <BrandCat />
             {catteryName}
           </h1>
         </div>

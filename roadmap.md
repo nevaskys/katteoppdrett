@@ -37,3 +37,5 @@
 
 - [x] Kattungesiden lister alle kattungene i kullet; hver kattunge har egen side med daterte notater.
 - [x] Interesseliste på Kull: navn, kontaktinfo, ønsker, dato og hvilket kull personen venter på.
+
+- [x] Minne om ikke å skrive sensitive opplysninger på forsiden, i interesselisten, i kattungenotater og i Innstillinger.

@@ -3,6 +3,7 @@ import economy from '@/assets/breedingboard-nav-economy.png.asset.json';
 import litters from '@/assets/breedingboard-nav-litters.png.asset.json';
 import overview from '@/assets/breedingboard-nav-overview.png.asset.json';
 import settings from '@/assets/breedingboard-nav-settings.png.asset.json';
+import cats from '@/assets/breedingboard-nav-cats.png.asset.json';
 import { cn } from '@/lib/utils';
 
 type IconProps = { className?: string };
@@ -18,3 +19,4 @@ export const EconomyCatIcon = catIcon(economy.url, 'economy');
 export const LittersCatIcon = catIcon(litters.url, 'litters');
 export const OverviewCatIcon = catIcon(overview.url, 'overview');
 export const SettingsCatIcon = catIcon(settings.url, 'settings');
+export const CatsCategoryIcon = catIcon(cats.url, 'cats');

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Cat, CheckSquare, Plus, Loader2 } from 'lucide-react';
-import { OverviewCatIcon, LittersCatIcon, ResultsCatIcon } from '@/components/CategoryCatIcons';
+import { CheckSquare, Plus, Loader2 } from 'lucide-react';
+import { CatsCategoryIcon, OverviewCatIcon, LittersCatIcon, ResultsCatIcon } from '@/components/CategoryCatIcons';
 import { ResourcesSection } from '@/components/resources/ResourcesSection';
 import { useCats } from '@/hooks/useCats';
 import { useLittersGrouped } from '@/hooks/useLittersNew';
@@ -39,7 +39,7 @@ export default function Dashboard() {
   }
 
   const stats = [
-    { label: t('cats.title'), value: cats.length, icon: Cat, href: '/cats', color: 'text-primary' },
+    { label: t('cats.title'), value: cats.length, icon: CatsCategoryIcon, href: '/cats', color: 'text-primary', catIcon: true },
     { label: t('litters.title'), value: allLitters.length, icon: LittersCatIcon, href: '/litters', color: 'text-accent-foreground', catIcon: true },
     { label: t('dashboard.activeLitters'), value: activeLitters.length, icon: LittersCatIcon, href: '/litters', color: 'text-green-500', catIcon: true },
     { label: t('results.title'), value: judgingResults.length, icon: ResultsCatIcon, href: '/judging-results', color: 'text-amber-500', catIcon: true },

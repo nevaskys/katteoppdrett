@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CatsCategoryIcon } from '@/components/CategoryCatIcons';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
@@ -100,7 +101,7 @@ export default function CatsList() {
   return (
     <div className="space-y-6 bg-background">
       <div className="page-header">
-        <h1 className="page-title">Katter</h1>
+        <h1 className="page-title flex items-center gap-3"><CatsCategoryIcon className="h-14 w-14" />Katter</h1>
         <Button asChild>
           <Link to="/cats/new"><Plus className="h-4 w-4 mr-2" /> Legg til katt</Link>
         </Button>

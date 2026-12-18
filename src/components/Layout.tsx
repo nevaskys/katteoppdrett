@@ -1,8 +1,8 @@
 import { ReactNode, type ComponentType, useState, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Cat, CheckSquare, Menu, X, Heart, LogOut, Lightbulb, MessageSquarePlus } from 'lucide-react';
-import { ResultsCatIcon, EconomyCatIcon, LittersCatIcon, OverviewCatIcon, SettingsCatIcon } from '@/components/CategoryCatIcons';
+import { CheckSquare, Menu, X, Heart, LogOut, Lightbulb, MessageSquarePlus } from 'lucide-react';
+import { CatsCategoryIcon, ResultsCatIcon, EconomyCatIcon, LittersCatIcon, OverviewCatIcon, SettingsCatIcon } from '@/components/CategoryCatIcons';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -45,7 +45,7 @@ interface NavItem {
 
 const allNavItems: NavItem[] = [
   { path: '/', labelKey: 'nav.dashboard', icon: OverviewCatIcon, catIcon: true },
-  { path: '/cats', labelKey: 'nav.cats', icon: Cat },
+  { path: '/cats', labelKey: 'nav.cats', icon: CatsCategoryIcon, catIcon: true },
   { path: '/litters', labelKey: 'nav.litters', icon: LittersCatIcon, catIcon: true },
   { path: '/judging-results', labelKey: 'nav.results', icon: ResultsCatIcon, catIcon: true },
   { path: '/economy', labelKey: 'nav.economy', icon: EconomyCatIcon, catIcon: true },

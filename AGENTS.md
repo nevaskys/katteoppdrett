@@ -2,7 +2,7 @@
 - `litter-receipts` is private: uploads go under `<user id>/...`, rows store the path, and `useReceiptUrls` resolves signed URLs; policies allow read, insert and delete only in the caller's own folder. Why: receipts must never be readable by link or by other breeders.
 - Sign-up is disabled; accounts come only from the admin-gated `invite-breeder` edge function, and `/auth` shows the choose-password view for `type=invite` links. Why: only invited breeders may use the app.
 - `/` renders `Home`: public `Landing` for visitors, dashboard for signed-in breeders. `request-access` writes interest requests into admin-only `access_requests`; `invite-breeder` marks them invited. Why: visitors ask for access but never read the list or gain an account.
-- Use `CategoryCatIcons` in app navigation and headings; retain `LitterIcon` on Landing. Why: the owner chose distinct category artwork.
+- Use `CategoryCatIcons` in app navigation, headings and Landing cards. Why: category artwork must match across the app and front page.
 - Litter milestone dates are computed in `src/lib/litterSchedule.ts` from birth date plus per-litter overrides in `litters.deadline_dates` (jsonb, id -> yyyy-MM-dd); the handover checklist lives in `litters.handover_checklist`. Why: one tested source for the schedule, editable per litter without new tables.
 - Tests run with Vitest 2.x (`bunx vitest run`); Vitest 3+ needs Vite 6 and fails on this project's Vite 5.
 - Mount the litter editor only after its litter, cats and kittens have loaded; initialize the form once from that data, without resetting on background refetch. Why: saved information and unsaved edits must survive editing.

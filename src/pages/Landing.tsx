@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Cat, CheckCircle2, Loader2, Trophy, Wallet } from 'lucide-react';
+import { CheckCircle2, Loader2 } from 'lucide-react';
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import { LitterIcon } from '@/components/LitterIcon';
-import { cn } from '@/lib/utils';
+import { CatsCategoryIcon, LittersCatIcon, EconomyCatIcon, ResultsCatIcon } from '@/components/CategoryCatIcons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -33,23 +32,22 @@ function CatShape({ url, className, testId }: { url: string; className: string; 
 
 const features = [
   {
-    icon: Cat,
+    icon: CatsCategoryIcon,
     title: 'Kattene dine',
     text: 'Legg inn stamtavler, helseopplysninger og vekt – alt om hver katt på ett sted.',
   },
   {
-    icon: LitterIcon,
-    iconClass: '-translate-y-1',
+    icon: LittersCatIcon,
     title: 'Kull og kattunger',
     text: 'Legg inn paringer og følg vekten til hver kattunge dag for dag. Du får din egen statistikk, bygget på dine egne kull.',
   },
   {
-    icon: Wallet,
+    icon: EconomyCatIcon,
     title: 'Økonomi',
     text: 'Ta bilde av kvitteringen og legg inn inntekter og utgifter på sekunder. Se hva oppdrettet ditt faktisk koster.',
   },
   {
-    icon: Trophy,
+    icon: ResultsCatIcon,
     title: 'Utstillinger',
     text: 'Ta bilde av dommerseddelen og få den som maskinskrevet tekst. Se hva hver dommer tidligere har ment om nettopp din katt.',
   },
@@ -227,10 +225,10 @@ export default function Landing() {
         </div>
 
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map(({ icon: Icon, iconClass, title, text }) => (
+          {features.map(({ icon: Icon, title, text }) => (
             <li key={title} className="space-y-2 rounded-xl border bg-card p-5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                <Icon className={cn('h-5 w-5', iconClass)} />
+              <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                <Icon className="h-12 w-12" />
               </span>
               <h3 className="font-semibold">{title}</h3>
               <p className="text-sm text-muted-foreground">{text}</p>

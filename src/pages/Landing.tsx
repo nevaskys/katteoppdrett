@@ -107,10 +107,16 @@ function InterestForm() {
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <div className="space-y-1">
-        <h2 className="text-xl font-semibold">Meld interesse</h2>
+      <div className="space-y-3">
+        <h2 className="text-xl font-semibold">Ønsker du tilgang?</h2>
         <p className="text-sm text-muted-foreground">
-          Nye kontoer opprettes med invitasjon. Å melde interesse gir ikke automatisk tilgang.
+          Vi ønsker å gjøre oppdretterhverdagen litt enklere.
+        </p>
+        <p className="text-sm text-muted-foreground">
+          Vi utvikler en løsning for deg som brenner for katteoppdrett. Meld din interesse for å få tilgang.
+        </p>
+        <p className="text-sm text-muted-foreground">
+          Tilgang gis foreløpig kun etter invitasjon.
         </p>
       </div>
       <div className="space-y-2">

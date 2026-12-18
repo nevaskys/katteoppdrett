@@ -101,7 +101,7 @@ export default function CatsList() {
   return (
     <div className="space-y-6 bg-background">
       <div className="page-header">
-        <h1 className="page-title flex items-center gap-3"><CatsCategoryIcon className="h-14 w-14" />Katter</h1>
+        <h1 className="page-title flex items-center gap-3"><CatsCategoryIcon className="h-14 w-14" />Mine katter</h1>
         <Button asChild>
           <Link to="/cats/new"><Plus className="h-4 w-4 mr-2" /> Legg til katt</Link>
         </Button>

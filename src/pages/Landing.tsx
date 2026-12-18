@@ -33,7 +33,7 @@ function CatShape({ url, className, testId }: { url: string; className: string; 
 const features = [
   {
     icon: CatsCategoryIcon,
-    title: 'Kattene dine',
+    title: 'Mine katter',
     text: 'Legg inn stamtavler, helseopplysninger og vekt – alt om hver katt på ett sted.',
   },
   {

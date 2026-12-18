@@ -25,7 +25,7 @@
   },
   "nav": {
     "dashboard": "Oversikt",
-    "cats": "Katter",
+    "cats": "Mine katter",
     "litters": "Kull",
     "tasks": "Oppgaver",
     "results": "Resultater",
@@ -59,7 +59,7 @@
     "viewAllResults": "Se alle resultater"
   },
   "cats": {
-    "title": "Katter",
+    "title": "Mine katter",
     "description": "Administrer dine katter",
     "addCat": "Legg til katt",
     "noCats": "Ingen katter registrert ennå",

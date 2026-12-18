@@ -25,7 +25,7 @@
   },
   "nav": {
     "dashboard": "Overview",
-    "cats": "Cats",
+    "cats": "My cats",
     "litters": "Litters",
     "tasks": "Tasks",
     "results": "Results",
@@ -59,7 +59,7 @@
     "viewAllResults": "View All Results"
   },
   "cats": {
-    "title": "Cats",
+    "title": "My cats",
     "description": "Manage your cats",
     "addCat": "Add Cat",
     "noCats": "No cats registered yet",

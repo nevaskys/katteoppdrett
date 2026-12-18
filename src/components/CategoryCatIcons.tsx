@@ -2,7 +2,7 @@ import crown from '@/assets/breedingboard-nav-crown.png.asset.json';
 import economy from '@/assets/breedingboard-nav-economy.png.asset.json';
 import litters from '@/assets/breedingboard-nav-litters.png.asset.json';
 import overview from '@/assets/breedingboard-nav-overview.png.asset.json';
-import settings from '@/assets/breedingboard-nav-settings.png.asset.json';
+import settings from '@/assets/breedingboard-settings-gear.png.asset.json';
 import cats from '@/assets/breedingboard-my-cats-heart.png.asset.json';
 import mating from '@/assets/breedingboard-mating-cats.png.asset.json';
 import { cn } from '@/lib/utils';

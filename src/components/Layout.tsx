@@ -54,7 +54,7 @@ const allNavItems: NavItem[] = [
   { path: '/tasks', labelKey: 'nav.tasks', icon: CheckSquare },
   { path: '/ideas', labelKey: 'nav.ideas', icon: Lightbulb, adminOnly: true },
   { path: '/suggestions', labelKey: 'nav.suggestions', icon: MessageSquarePlus },
-  { path: '/settings', labelKey: 'nav.settings', icon: SettingsCatIcon, catIcon: true, iconScale: 'scale-[1.45]' },
+  { path: '/settings', labelKey: 'nav.settings', icon: SettingsCatIcon, catIcon: true },
 ];
 
 export function Layout({ children }: LayoutProps) {
@@ -134,7 +134,7 @@ export function Layout({ children }: LayoutProps) {
                 )}
               >
                 <span className="flex h-9 w-14 shrink-0 items-center justify-center">
-                  <Icon className={cn(item.catIcon ? 'h-9 w-9' : 'h-5 w-5', item.iconScale)} />
+                  <Icon className={cn(item.catIcon ? 'h-9 w-9' : 'h-5 w-5', item.iconScale, isActive && item.path === '/settings' && 'brightness-0 invert')} />
                 </span>
                 {t(item.labelKey)}
               </Link>

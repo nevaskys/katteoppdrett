@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback } from 'react';
 import { Upload, Clipboard, Heart, Loader2, Sparkles, Info } from 'lucide-react';
 import { useCats } from '@/hooks/useCats';
+import { MatingCatIcon } from '@/components/CategoryCatIcons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -273,7 +274,7 @@ export default function TestMating() {
   return (
     <div className="space-y-6 max-w-4xl">
       <div className="page-header">
-        <h1 className="page-title">Testparring</h1>
+        <h1 className="page-title flex items-center gap-3"><MatingCatIcon className="h-12 w-12" />Testparring</h1>
         <p className="text-muted-foreground">
           Beregn innavelskoeffisient (COI) basert på Wright's formel
         </p>

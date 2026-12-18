@@ -1,8 +1,8 @@
 import { ReactNode, type ComponentType, useState, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CheckSquare, Menu, X, Heart, LogOut, Lightbulb, MessageSquarePlus } from 'lucide-react';
-import { CatsCategoryIcon, ResultsCatIcon, EconomyCatIcon, LittersCatIcon, OverviewCatIcon, SettingsCatIcon } from '@/components/CategoryCatIcons';
+import { CheckSquare, Menu, X, LogOut, Lightbulb, MessageSquarePlus } from 'lucide-react';
+import { CatsCategoryIcon, ResultsCatIcon, EconomyCatIcon, LittersCatIcon, OverviewCatIcon, SettingsCatIcon, MatingCatIcon } from '@/components/CategoryCatIcons';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -50,7 +50,7 @@ const allNavItems: NavItem[] = [
   { path: '/litters', labelKey: 'nav.litters', icon: LittersCatIcon, catIcon: true, iconScale: 'scale-[1.65]' },
   { path: '/judging-results', labelKey: 'nav.results', icon: ResultsCatIcon, catIcon: true },
   { path: '/economy', labelKey: 'nav.economy', icon: EconomyCatIcon, catIcon: true },
-  { path: '/test-mating', labelKey: 'nav.testMating', icon: Heart },
+  { path: '/test-mating', labelKey: 'nav.testMating', icon: MatingCatIcon, catIcon: true, iconScale: 'scale-[1.35]' },
   { path: '/tasks', labelKey: 'nav.tasks', icon: CheckSquare },
   { path: '/ideas', labelKey: 'nav.ideas', icon: Lightbulb, adminOnly: true },
   { path: '/suggestions', labelKey: 'nav.suggestions', icon: MessageSquarePlus },

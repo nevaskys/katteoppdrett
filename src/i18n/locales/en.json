@@ -24,7 +24,7 @@
     "actions": "Actions"
   },
   "nav": {
-    "dashboard": "Dashboard",
+    "dashboard": "Overview",
     "cats": "Cats",
     "litters": "Litters",
     "tasks": "Tasks",
@@ -37,7 +37,7 @@
     "logout": "Log out"
   },
   "dashboard": {
-    "title": "Dashboard",
+    "title": "Overview",
     "welcome": "Welcome",
     "quickActions": "Quick Actions",
     "addCat": "Add Cat",

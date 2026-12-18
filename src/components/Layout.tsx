@@ -1,8 +1,8 @@
-import { ReactNode, useState, useMemo } from 'react';
+import { ReactNode, type ComponentType, useState, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Cat, CheckSquare, Home, Menu, X, Heart, LogOut, Award, Lightbulb, Settings, MessageSquarePlus, Wallet } from 'lucide-react';
-import { LitterIcon } from '@/components/LitterIcon';
+import { Cat, CheckSquare, Menu, X, Heart, LogOut, Lightbulb, MessageSquarePlus } from 'lucide-react';
+import { ResultsCatIcon, EconomyCatIcon, LittersCatIcon, OverviewCatIcon, SettingsCatIcon } from '@/components/CategoryCatIcons';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -38,21 +38,22 @@ interface LayoutProps {
 interface NavItem {
   path: string;
   labelKey: string;
-  icon: typeof Home;
+  icon: ComponentType<{ className?: string }>;
+  catIcon?: boolean;
   adminOnly?: boolean;
 }
 
 const allNavItems: NavItem[] = [
-  { path: '/', labelKey: 'nav.dashboard', icon: Home },
+  { path: '/', labelKey: 'nav.dashboard', icon: OverviewCatIcon, catIcon: true },
   { path: '/cats', labelKey: 'nav.cats', icon: Cat },
-  { path: '/litters', labelKey: 'nav.litters', icon: LitterIcon },
-  { path: '/judging-results', labelKey: 'nav.results', icon: Award },
-  { path: '/economy', labelKey: 'nav.economy', icon: Wallet },
+  { path: '/litters', labelKey: 'nav.litters', icon: LittersCatIcon, catIcon: true },
+  { path: '/judging-results', labelKey: 'nav.results', icon: ResultsCatIcon, catIcon: true },
+  { path: '/economy', labelKey: 'nav.economy', icon: EconomyCatIcon, catIcon: true },
   { path: '/test-mating', labelKey: 'nav.testMating', icon: Heart },
   { path: '/tasks', labelKey: 'nav.tasks', icon: CheckSquare },
   { path: '/ideas', labelKey: 'nav.ideas', icon: Lightbulb, adminOnly: true },
   { path: '/suggestions', labelKey: 'nav.suggestions', icon: MessageSquarePlus },
-  { path: '/settings', labelKey: 'nav.settings', icon: Settings },
+  { path: '/settings', labelKey: 'nav.settings', icon: SettingsCatIcon, catIcon: true },
 ];
 
 export function Layout({ children }: LayoutProps) {
@@ -87,6 +88,7 @@ export function Layout({ children }: LayoutProps) {
         <Button
           variant="ghost"
           size="icon"
+          aria-label={mobileMenuOpen ? 'Lukk meny' : 'Åpne meny'}
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         >
           {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -124,13 +126,15 @@ export function Layout({ children }: LayoutProps) {
                 to={item.path}
                 onClick={() => setMobileMenuOpen(false)}
                 className={cn(
-                  "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors",
+                  "flex min-h-12 items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
                   isActive
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground hover:bg-accent"
                 )}
               >
-                <Icon className="h-5 w-5" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center">
+                  <Icon className={item.catIcon ? 'h-9 w-9' : 'h-5 w-5'} />
+                </span>
                 {t(item.labelKey)}
               </Link>
             );

@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { ResultsCatIcon } from '@/components/CategoryCatIcons';
 import { Link } from 'react-router-dom';
 import { Plus, Loader2, Star, Filter, X, ChevronDown, ChevronRight, User, MapPin, Cat, Trophy, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -221,7 +222,7 @@ export default function JudgingResultsList() {
   return (
     <div className="space-y-6">
       <div className="page-header flex items-center justify-between">
-        <h1 className="page-title">Utstillingsresultater</h1>
+        <h1 className="page-title flex items-center gap-3"><ResultsCatIcon className="h-14 w-14" />Utstillingsresultater</h1>
         <Button asChild>
           <Link to="/judging-results/new">
             <Plus className="h-4 w-4 mr-2" /> Legg til

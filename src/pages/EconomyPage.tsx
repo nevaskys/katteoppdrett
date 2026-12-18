@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus, Trash2, Wallet } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
+import { EconomyCatIcon } from '@/components/CategoryCatIcons';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -132,7 +133,7 @@ export default function EconomyPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
         <h1 className="page-title flex items-center gap-2">
-          <Wallet className="h-6 w-6 text-primary" />
+          <EconomyCatIcon className="h-14 w-14" />
           {t('nav.economy')}
         </h1>
         <Dialog open={open} onOpenChange={setOpen}>

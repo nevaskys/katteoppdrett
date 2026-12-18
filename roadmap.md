@@ -31,3 +31,6 @@
 - [x] Interesseskjemaet spør om fullt navn og rase(r); ingen fritekst om hva man vil bruke appen til.
 
 - [x] Forsiden: bytt til den slanke stående katten fra brukerens bilde, og sett en sittende katt i mørkere lilla ved siden av; samme stående katt i appen og nettleserikonet.
+
+- [x] Bruk brukerens katteikoner for Resultater, Økonomi, Kull, Oversikt og Innstillinger, og krona i nettleserfanen.
+- [x] Endre Dashboard til Oversikt og kontrollere meny og sider på mobil og datamaskin.

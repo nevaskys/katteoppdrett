@@ -24,7 +24,7 @@
     "actions": "Handlinger"
   },
   "nav": {
-    "dashboard": "Dashboard",
+    "dashboard": "Oversikt",
     "cats": "Katter",
     "litters": "Kull",
     "tasks": "Oppgaver",
@@ -37,7 +37,7 @@
     "logout": "Logg ut"
   },
   "dashboard": {
-    "title": "Dashboard",
+    "title": "Oversikt",
     "welcome": "Velkommen",
     "quickActions": "Hurtighandlinger",
     "addCat": "Legg til katt",

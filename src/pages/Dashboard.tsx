@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Cat, Users, CheckSquare, Plus, Loader2, Award, Baby } from 'lucide-react';
+import { Cat, CheckSquare, Plus, Loader2 } from 'lucide-react';
+import { OverviewCatIcon, LittersCatIcon, ResultsCatIcon } from '@/components/CategoryCatIcons';
 import { ResourcesSection } from '@/components/resources/ResourcesSection';
 import { useCats } from '@/hooks/useCats';
 import { useLittersGrouped } from '@/hooks/useLittersNew';
@@ -39,9 +40,9 @@ export default function Dashboard() {
 
   const stats = [
     { label: t('cats.title'), value: cats.length, icon: Cat, href: '/cats', color: 'text-primary' },
-    { label: t('litters.title'), value: allLitters.length, icon: Users, href: '/litters', color: 'text-accent-foreground' },
-    { label: t('dashboard.activeLitters'), value: activeLitters.length, icon: Users, href: '/litters', color: 'text-green-500' },
-    { label: t('results.title'), value: judgingResults.length, icon: Award, href: '/judging-results', color: 'text-amber-500' },
+    { label: t('litters.title'), value: allLitters.length, icon: LittersCatIcon, href: '/litters', color: 'text-accent-foreground', catIcon: true },
+    { label: t('dashboard.activeLitters'), value: activeLitters.length, icon: LittersCatIcon, href: '/litters', color: 'text-green-500', catIcon: true },
+    { label: t('results.title'), value: judgingResults.length, icon: ResultsCatIcon, href: '/judging-results', color: 'text-amber-500', catIcon: true },
     { label: t('dashboard.upcomingTasks'), value: pendingTasks.length, icon: CheckSquare, href: '/tasks', color: 'text-destructive' },
   ];
 
@@ -51,7 +52,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       <div className="page-header flex items-center justify-between">
-        <h1 className="page-title">{t('dashboard.title')}</h1>
+        <h1 className="page-title flex items-center gap-3"><OverviewCatIcon className="h-14 w-14" />{t('dashboard.title')}</h1>
         {/* Hurtighandlinger som små knapper øverst */}
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm">
@@ -75,7 +76,7 @@ export default function Dashboard() {
           return (
             <Link key={stat.label} to={stat.href} className="stat-card hover:shadow-md transition-shadow">
               <div className="flex items-center gap-3">
-                <Icon className={`h-5 w-5 ${stat.color}`} />
+                <Icon className={`${stat.catIcon ? 'h-10 w-10' : 'h-5 w-5'} ${stat.color}`} />
                 <span className="stat-value">{stat.value}</span>
               </div>
               <p className="stat-label">{stat.label}</p>
@@ -88,7 +89,7 @@ export default function Dashboard() {
       <div className="stat-card">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold flex items-center gap-2">
-            <Baby className="h-5 w-5 text-primary" />
+            <LittersCatIcon className="h-10 w-10" />
             {t('dashboard.litterOverview')}
           </h2>
           <Button asChild variant="ghost" size="sm">
@@ -113,7 +114,7 @@ export default function Dashboard() {
 
         {currentLitters.length === 0 ? (
           <div className="text-center py-6">
-            <Baby className="h-10 w-10 text-muted-foreground/30 mx-auto mb-2" />
+            <LittersCatIcon className="h-16 w-16 mx-auto mb-2" />
             <p className="text-muted-foreground text-sm">{t('dashboard.noCurrentLitters')}</p>
             <Button asChild variant="outline" size="sm" className="mt-3">
               <Link to="/litters/new"><Plus className="h-3 w-3 mr-1" /> {t('litters.addLitter')}</Link>

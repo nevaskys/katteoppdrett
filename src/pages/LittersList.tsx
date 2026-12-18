@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { LittersCatIcon } from '@/components/CategoryCatIcons';
 import { Link } from 'react-router-dom';
 import { Plus, Users, Loader2, BarChart3, ChevronDown, ChevronRight, Baby, ArrowUpDown } from 'lucide-react';
 import { useLittersGrouped } from '@/hooks/useLittersNew';
@@ -129,7 +130,7 @@ export default function LittersList() {
     <div className="space-y-6">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Kull</h1>
+          <h1 className="page-title flex items-center gap-3"><LittersCatIcon className="h-14 w-14" />Kull</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Administrer kull fra planlegging til ferdig
           </p>

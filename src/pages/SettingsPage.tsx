@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Settings, Save, Loader2, Globe, Lock, Palette, Sun, Moon } from 'lucide-react';
+import { Save, Loader2, Globe, Lock, Palette, Sun, Moon } from 'lucide-react';
+import { SettingsCatIcon } from '@/components/CategoryCatIcons';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -109,7 +110,7 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <Settings className="h-8 w-8 text-primary" />
+        <SettingsCatIcon className="h-14 w-14" />
         <div>
           <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
           <p className="text-muted-foreground">{t('settings.description')}</p>

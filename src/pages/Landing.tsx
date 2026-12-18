@@ -35,7 +35,9 @@ const features = [
 
 function InterestForm() {
   const [email, setEmail] = useState('');
+  const [fullName, setFullName] = useState('');
   const [catteryName, setCatteryName] = useState('');
+  const [breeds, setBreeds] = useState('');
   const [trap, setTrap] = useState('');
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -48,7 +50,13 @@ function InterestForm() {
     setError(null);
     try {
       const { error: invokeError } = await supabase.functions.invoke('request-access', {
-        body: { email: email.trim(), catteryName: catteryName.trim() || undefined, trap: trap || undefined },
+        body: {
+          email: email.trim(),
+          fullName: fullName.trim(),
+          catteryName: catteryName.trim() || undefined,
+          breeds: breeds.trim() || undefined,
+          trap: trap || undefined,
+        },
       });
       if (invokeError) {
         let message = 'Kunne ikke sende. Prøv igjen.';
@@ -99,6 +107,18 @@ function InterestForm() {
         />
       </div>
       <div className="space-y-2">
+        <Label htmlFor="interest-name">Fullt navn</Label>
+        <Input
+          id="interest-name"
+          required
+          maxLength={200}
+          autoComplete="name"
+          placeholder="Kari Nordmann"
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+        />
+      </div>
+      <div className="space-y-2">
         <Label htmlFor="interest-cattery">Katterinavn (valgfritt)</Label>
         <Input
           id="interest-cattery"
@@ -106,6 +126,16 @@ function InterestForm() {
           autoComplete="organization"
           value={catteryName}
           onChange={(e) => setCatteryName(e.target.value)}
+        />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="interest-breeds">Rase(r) (valgfritt)</Label>
+        <Input
+          id="interest-breeds"
+          maxLength={200}
+          placeholder="Neva Masquerade, sibirkatt"
+          value={breeds}
+          onChange={(e) => setBreeds(e.target.value)}
         />
       </div>
       {/* Hidden from people; a filled value marks an automated submission. */}

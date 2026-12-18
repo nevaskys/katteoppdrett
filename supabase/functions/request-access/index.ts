@@ -5,9 +5,18 @@ import { notifyOwner } from "npm:@lovable.dev/email-js@^0.12.0";
 
 const BodySchema = z.object({
   email: z.string().trim().toLowerCase().email().max(255),
+  fullName: z.string().trim().min(1).max(200),
   catteryName: z.string().trim().max(120).optional(),
+  breeds: z.string().trim().max(200).optional(),
   trap: z.string().max(200).optional(),
 });
+
+/** The first thing a person should be told about their own answer. */
+function validationMessage(fields: Record<string, string[] | undefined>) {
+  if (fields.email?.length) return "Ugyldig e-postadresse";
+  if (fields.fullName?.length) return "Skriv inn fullt navn";
+  return "Ugyldig skjema";
+}
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -23,9 +32,10 @@ Deno.serve(async (req) => {
 
   try {
     const parsed = BodySchema.safeParse(await req.json().catch(() => null));
-    if (!parsed.success) return json({ error: "Ugyldig e-postadresse", fields: parsed.error.flatten().fieldErrors }, 400);
-    const { email, trap } = parsed.data;
+    if (!parsed.success) return json({ error: validationMessage(parsed.error.flatten().fieldErrors) }, 400);
+    const { email, fullName, trap } = parsed.data;
     const catteryName = parsed.data.catteryName || null;
+    const breeds = parsed.data.breeds || null;
 
     // A hidden field people leave empty: a bot gets the same answer, and nothing is stored or sent.
     if (trap) return json({ success: true });
@@ -34,7 +44,7 @@ Deno.serve(async (req) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const id = crypto.randomUUID();
-    const { error } = await admin.from("access_requests").insert({ id, email, cattery_name: catteryName });
+    const { error } = await admin.from("access_requests").insert({ id, email, full_name: fullName, cattery_name: catteryName, breeds });
     if (error) {
       // Already on the list: answer as a success, without a second e-mail.
       if (error.code === "23505") return json({ success: true });
@@ -45,7 +55,7 @@ Deno.serve(async (req) => {
     const result = await notifyOwner(
       {
         subject: "Ny interessemelding i BreedingBoard",
-        text: `E-post: ${email}\nKatteri: ${catteryName ?? "(ikke oppgitt)"}\n\nSend invitasjon fra Innstillinger i appen.`,
+        text: `E-post: ${email}\nNavn: ${fullName}\nKatteri: ${catteryName ?? "(ikke oppgitt)"}\nRaser: ${breeds ?? "(ikke oppgitt)"}\n\nSend invitasjon fra Innstillinger i appen.`,
         replyTo: email,
       },
       { apiKey: Deno.env.get("LOVABLE_API_KEY"), idempotencyKey: `access-request-${id}` },

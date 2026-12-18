@@ -28,3 +28,4 @@
 - [x] «Kattene dine» på forsiden nevner helseopplysninger; helsetester og helsenotater lagres på katten.
 - [x] Forslag og tilbakemeldinger lagres i appen og sender e-post til prosjekteieren.
 - [x] Forsiden: ingen forhåndsvisning av appen. I stedet kan en kort video lages senere.
+- [x] Interesseskjemaet spør om fullt navn og rase(r); ingen fritekst om hva man vil bruke appen til.

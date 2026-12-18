@@ -16,26 +16,32 @@ export type Database = {
     Tables: {
       access_requests: {
         Row: {
+          breeds: string | null
           cattery_name: string | null
           created_at: string
           email: string
+          full_name: string | null
           id: string
           status: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          breeds?: string | null
           cattery_name?: string | null
           created_at?: string
           email: string
+          full_name?: string | null
           id?: string
           status?: string
           updated_at?: string
         }
         Update: {
+          breeds?: string | null
           cattery_name?: string | null
           created_at?: string
           email?: string
+          full_name?: string | null
           id?: string
           status?: string
           updated_at?: string

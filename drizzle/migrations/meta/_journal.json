@@ -127,6 +127,13 @@
       "when": 1797455010321,
       "tag": "0017_cat_health_info",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797621980699,
+      "tag": "0018_access_request_contact_details",
+      "breakpoints": true
     }
   ]
 }

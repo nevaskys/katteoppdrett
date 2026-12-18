@@ -14,17 +14,22 @@ function RequestRow({ request }: { request: AccessRequest }) {
   const invite = useInviteFromRequest();
   const remove = useRemoveAccessRequest();
   const invited = request.status === 'invited';
+  const details = [
+    request.catteryName,
+    request.breeds,
+    `Meldt ${new Date(request.createdAt).toLocaleDateString('nb-NO')}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <li className="space-y-2 rounded-md border p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="min-w-0 break-all text-sm font-medium">{request.email}</span>
+        <span className="min-w-0 text-sm font-medium">{request.fullName || request.email}</span>
         {invited && <Badge variant="secondary">Invitert</Badge>}
       </div>
-      <p className="text-xs text-muted-foreground">
-        {request.catteryName ? `${request.catteryName} · ` : ''}
-        Meldt {new Date(request.createdAt).toLocaleDateString('nb-NO')}
-      </p>
+      <p className="min-w-0 break-all text-xs text-muted-foreground">{request.email}</p>
+      <p className="text-xs text-muted-foreground">{details}</p>
       <div className="flex flex-wrap gap-2">
         {!invited && (
           <Button

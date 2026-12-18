@@ -5,7 +5,9 @@ import { supabase } from '@/integrations/supabase/client';
 export interface AccessRequest {
   id: string;
   email: string;
+  fullName: string | null;
   catteryName: string | null;
+  breeds: string | null;
   status: 'new' | 'invited';
   createdAt: string;
 }
@@ -20,7 +22,7 @@ export function useAccessRequests(enabled: boolean) {
     queryFn: async (): Promise<AccessRequest[]> => {
       const { data, error } = await supabase
         .from('access_requests')
-        .select('id, email, cattery_name, status, created_at')
+        .select('id, email, full_name, breeds, cattery_name, status, created_at')
         .order('created_at', { ascending: false })
         .order('id')
         .limit(200);
@@ -28,7 +30,9 @@ export function useAccessRequests(enabled: boolean) {
       return (data ?? []).map((r) => ({
         id: r.id,
         email: r.email,
+        fullName: r.full_name,
         catteryName: r.cattery_name,
+        breeds: r.breeds,
         status: r.status as AccessRequest['status'],
         createdAt: r.created_at,
       }));

@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import catSilhouette from '@/assets/breedingboard-cat-standing.png.asset.json';
+import catSilhouette from '@/assets/breedingboard-cat-fluffy-standing.png.asset.json';
 import sittingCat from '@/assets/breedingboard-cat-sitting.png.asset.json';
 
 /** One cat silhouette, coloured by its background class. */
@@ -207,17 +207,17 @@ export default function Landing() {
             </p>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-0 left-0 flex h-44 w-full items-end justify-center sm:h-56"
+              className="pointer-events-none absolute bottom-0 left-0 flex h-48 w-full items-end justify-center sm:h-60"
             >
               <CatShape
                 url={catSilhouette.url}
                 testId="landing-cat-silhouette"
-                className="aspect-[1195/1018] h-full bg-primary/20"
+                className="aspect-[1147/943] h-full bg-primary/20"
               />
               <CatShape
                 url={sittingCat.url}
                 testId="landing-cat-sitting"
-                className="-ml-4 aspect-[950/1039] h-[86%] bg-primary/45"
+                className="relative z-10 -ml-14 aspect-[950/1039] h-[68%] bg-[color-mix(in_srgb,hsl(var(--primary))_50%,hsl(var(--background)))] sm:-ml-[4.5rem]"
               />
             </div>
           </div>

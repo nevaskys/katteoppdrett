@@ -9,7 +9,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { toast } from 'sonner';
-import catSilhouette from '@/assets/breedingboard-cat-standing.png.asset.json';
+import catSilhouette from '@/assets/breedingboard-cat-fluffy-standing.png.asset.json';
 
 function BrandCat() {
   return (

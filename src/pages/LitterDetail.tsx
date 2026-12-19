@@ -23,6 +23,7 @@ import { KittenWeightEditor } from '@/components/litters/KittenWeightEditor';
 import { KittenWeightTracker } from '@/components/litters/KittenWeightTracker';
 import { KittenNoteImport } from '@/components/litters/KittenNoteImport';
 import { ParentImages } from '@/components/litters/ParentImages';
+import { LitterMotherWeight } from '@/components/litters/LitterMotherWeight';
 import { MatingDatesEditor } from '@/components/litters/MatingDatesEditor';
 import { InlineMatingDates } from '@/components/litters/InlineMatingDates';
 import { ActiveLitterEditor } from '@/components/litters/ActiveLitterEditor';
@@ -164,13 +165,16 @@ export default function LitterDetail() {
         </AlertDialog>
       </div>
 
-      {/* Parent images */}
-      <div className="bg-card border rounded-lg">
-        <ParentImages 
-          mother={mother} 
-          father={father} 
-          externalFatherName={litter.externalFatherName}
-        />
+      {/* Parents and mother's weight at the start of every litter. */}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="bg-card border rounded-lg min-w-0">
+          <ParentImages
+            mother={mother}
+            father={father}
+            externalFatherName={litter.externalFatherName}
+          />
+        </div>
+        <LitterMotherWeight litter={litter} />
       </div>
 
       {/* Days until birth banner for pending litters */}

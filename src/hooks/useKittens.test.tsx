@@ -58,3 +58,17 @@ it.each(['complications', 'stillborn', 'deceased'] as const)('saves %s on only t
   expect(chain.eq).toHaveBeenCalledWith('id', 'chosen-kitten');
   expect(chain.delete).not.toHaveBeenCalled();
 });
+
+it('saves the complication description on only the selected kitten without changing general notes or weights', async () => {
+  const { result } = renderHook(() => useUpdateKittenComplication(), { wrapper });
+  await act(() => result.current.mutateAsync({ kittenId: 'chosen-kitten', complicationType: 'complications', description: '  Trengte hjelp ved fødselen  ' }));
+  expect(chain.update).toHaveBeenCalledWith({ complication_type: 'complications', complication_notes: 'Trengte hjelp ved fødselen' });
+  expect(chain.eq).toHaveBeenCalledWith('id', 'chosen-kitten');
+  expect(chain.delete).not.toHaveBeenCalled();
+});
+
+it('clears an explicitly emptied description', async () => {
+  const { result } = renderHook(() => useUpdateKittenComplication(), { wrapper });
+  await act(() => result.current.mutateAsync({ kittenId: 'chosen-kitten', complicationType: null, description: '' }));
+  expect(chain.update).toHaveBeenCalledWith({ complication_type: null, complication_notes: null });
+});

@@ -1,0 +1,2 @@
+ALTER TABLE public.kittens ADD COLUMN complication_notes text;
+COMMENT ON COLUMN public.kittens.complication_notes IS 'Breeder description of the kitten complication or death; separate from general notes.';

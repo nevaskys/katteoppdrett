@@ -1,5 +1,10 @@
 # Arbeidsliste
 
+- [x] Samle status og pil nær kattungeinformasjonen, uten merkeknapp i listen.
+- [x] Liten merking inne på kattungen med egen lagret komplikasjonsbeskrivelse.
+- [x] Kontroller lagring, ny åpning og mobilvisning uten å endre ekte kattunger.
+- [x] Fjern de fire overflødige knappene øverst på Oversikt, behold oversiktskortene under.
+
 - [x] Fjern øverste Kattunger-knapp; bruk knappen ved Fødselsdato & antall med automatisk kattungeliste.
 - [x] Flytt Legg til fødselsnotater ved Huskeliste nyfødte og kontroller visningen.
 - [x] Fjern overskriften Hurtighandlinger fra kullsiden og kontroller resultatet.

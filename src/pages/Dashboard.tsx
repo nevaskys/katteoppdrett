@@ -53,21 +53,6 @@ export default function Dashboard() {
     <div className="space-y-6">
       <div className="page-header flex items-center justify-between">
         <h1 className="page-title flex items-center gap-3"><OverviewCatIcon className="h-14 w-14" />{t('dashboard.title')}</h1>
-        {/* Hurtighandlinger som små knapper øverst */}
-        <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link to="/cats/new"><Plus className="h-3 w-3 mr-1" /> {t('cats.title')}</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/litters/new"><Plus className="h-3 w-3 mr-1" /> {t('litters.title')}</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/judging-results/new"><Plus className="h-3 w-3 mr-1" /> {t('results.result')}</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/tasks"><Plus className="h-3 w-3 mr-1" /> {t('tasks.title')}</Link>
-          </Button>
-        </div>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">

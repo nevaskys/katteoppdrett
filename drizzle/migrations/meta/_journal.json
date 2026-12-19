@@ -148,6 +148,13 @@
       "when": 1797638148546,
       "tag": "0020_prepare_litter_kittens",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797638898594,
+      "tag": "0021_kitten_complication_description",
+      "breakpoints": true
     }
   ]
 }

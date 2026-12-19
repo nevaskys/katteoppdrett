@@ -1,11 +1,10 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
 import { ArrowLeft, Cat, ChevronRight, Loader2 } from 'lucide-react';
-import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useLitterById } from '@/hooks/useLittersNew';
-import { useKittensByLitter, useUpdateKittenComplication } from '@/hooks/useKittens';
+import { useKittensByLitter } from '@/hooks/useKittens';
 import { useKittenPhotos } from '@/hooks/useKittenPhotos';
 import { kittenColors } from '@/lib/kittenColor';
 import { kittenWeightSeries } from '@/lib/kittenWeightSeries';
@@ -16,6 +15,7 @@ import { KittenNotesLog } from '@/components/kittens/KittenNotesLog';
 import { KittenPhotos } from '@/components/kittens/KittenPhotos';
 import { KittenWeightChart } from '@/components/kittens/KittenWeightChart';
 import { KittenComplicationTag } from '@/components/litters/KittenComplicationTag';
+import { KittenComplicationEditor } from '@/components/kittens/KittenComplicationEditor';
 import { KeepKittenControl } from '@/components/litters/KeepKittenControl';
 import { QuickKittenEditor } from '@/components/litters/QuickKittenEditor';
 import { KittenWeightEditor } from '@/components/litters/KittenWeightEditor';
@@ -30,7 +30,6 @@ export default function LitterKittens() {
   const { data: litter, isLoading: litterLoading } = useLitterById(id);
   const { data: kittens = [], isLoading: kittensLoading, isFetching, isError, refetch } = useKittensByLitter(id, { prepareFromLitter: true });
   const { data: photos, isLoading: photosLoading } = useKittenPhotos(kittens);
-  const updateComplication = useUpdateKittenComplication();
 
   if (litterLoading || kittensLoading || (isFetching && kittens.length === 0 && !isError)) {
     return <div className="flex h-64 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>;
@@ -95,31 +94,21 @@ export default function LitterKittens() {
                             </div>
                           )}
                         </div>
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0">
                           <p className="break-words font-medium">{nameOf(i)}</p>
                           <p className="text-sm text-muted-foreground">
                             {genderLabel(kitten.gender)}{latest ? ` · ${latest.weight} g` : ''}
                           </p>
                         </div>
-                        {!kitten.complication_type && (
+                        <div className="ml-1 flex shrink-0 items-center gap-1">
+                        {kitten.complication_type ? <KittenComplicationTag value={kitten.complication_type} readOnly /> : (
                           <Badge variant="secondary" className={cn('shrink-0', KITTEN_STATUS_CLASS[kittenStatus(kitten.status)])}>
                             {KITTEN_STATUS_LABEL[kittenStatus(kitten.status)]}
                           </Badge>
                         )}
                         <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+                        </div>
                       </Link>
-                      <div className="px-3 pb-3" aria-label={`Merking for ${nameOf(i)}`}>
-                        <KittenComplicationTag
-                          value={kitten.complication_type}
-                          onChange={(value) => updateComplication.mutate(
-                            { kittenId: kitten.id, complicationType: value },
-                            {
-                              onSuccess: () => toast.success(value ? 'Komplikasjon lagt til' : 'Komplikasjon fjernet'),
-                              onError: () => toast.error('Kunne ikke oppdatere'),
-                            },
-                          )}
-                        />
-                      </div>
                     </li>
                   );
                 })}
@@ -137,18 +126,7 @@ export default function LitterKittens() {
                       {KITTEN_STATUS_LABEL[kittenStatus(selected.status)]}
                     </Badge>
                   )}
-                  <KittenComplicationTag
-                    value={selected.complication_type}
-                    onChange={(value) =>
-                      updateComplication.mutate(
-                        { kittenId: selected.id, complicationType: value },
-                        {
-                          onSuccess: () => toast.success(value ? 'Komplikasjon lagt til' : 'Komplikasjon fjernet'),
-                          onError: () => toast.error('Kunne ikke oppdatere'),
-                        },
-                      )
-                    }
-                  />
+                  <KittenComplicationEditor key={selected.id} kitten={selected} />
                 </div>
                 <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
                   {selected.color && <div><dt className="text-muted-foreground">Farge</dt><dd>{selected.color}</dd></div>}
@@ -156,6 +134,7 @@ export default function LitterKittens() {
                   {selected.birth_weight && <div><dt className="text-muted-foreground">Fødselsvekt</dt><dd>{selected.birth_weight} g</dd></div>}
                   {selected.reserved_by && <div><dt className="text-muted-foreground">Interessert / kjøper</dt><dd>{selected.reserved_by}</dd></div>}
                   {selected.notes && <div className="sm:col-span-2"><dt className="text-muted-foreground">Notater</dt><dd className="whitespace-pre-wrap">{selected.notes}</dd></div>}
+                  {selected.complication_notes && <div className="sm:col-span-2"><dt className="text-muted-foreground">Komplikasjon / død</dt><dd className="whitespace-pre-wrap break-words">{selected.complication_notes}</dd></div>}
                 </dl>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <KittenDetailsEditor key={selected.id} kitten={selected} />

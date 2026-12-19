@@ -26,6 +26,7 @@ export interface DbKitten {
   birth_weight: number | null;
   weight_log: WeightEntry[] | null;
   complication_type: ComplicationType;
+  complication_notes?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -162,10 +163,10 @@ export function useUpdateKittenComplication() {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: async ({ kittenId, complicationType }: { kittenId: string; complicationType: ComplicationType }) => {
+    mutationFn: async ({ kittenId, complicationType, description }: { kittenId: string; complicationType: ComplicationType; description?: string }) => {
       const { error } = await supabase
         .from('kittens')
-        .update({ complication_type: complicationType })
+        .update({ complication_type: complicationType, ...(description !== undefined ? { complication_notes: description.trim() || null } : {}) })
         .eq('id', kittenId);
       
       if (error) throw error;

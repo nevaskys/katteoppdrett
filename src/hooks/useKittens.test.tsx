@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useKittensByLitter, useSaveKittens, useUpdateKittenComplication } from './useKittens';
+import { useKittensByLitter, useSaveKittens, useUpdateKittenComplication, useUpdateKitten } from './useKittens';
 
 const api = vi.hoisted(() => ({ rpc: vi.fn(), from: vi.fn(), getUser: vi.fn(), rows: [] as any[] }));
 vi.mock('@/integrations/supabase/client', () => ({
@@ -24,6 +24,14 @@ beforeEach(() => {
   api.getUser.mockResolvedValue({ data: { user: { id: 'owner' } } });
 });
 afterEach(() => client.clear());
+
+it.each(['available', 'observing', 'reserved'] as const)('saves %s and the selected interested person without changing other kittens or their history', async (status) => {
+  const { result } = renderHook(() => useUpdateKitten(), { wrapper });
+  await act(() => result.current.mutateAsync({ id: 'chosen-kitten', litterId: 'litter', status, reservedBy: 'Testperson' }));
+  expect(chain.update).toHaveBeenCalledWith({ litter_id: 'litter', status, reserved_by: 'Testperson' });
+  expect(chain.eq).toHaveBeenCalledWith('id', 'chosen-kitten');
+  expect(chain.delete).not.toHaveBeenCalled();
+});
 
 it('prepares kittens from the saved litter before reading them, preserving existing details', async () => {
   api.rows = [{ id: 'existing', name: 'Rosa', weight_log: [{ date: '2026-12-18', weight: 110 }], complication_type: 'complications' }];

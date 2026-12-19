@@ -10,6 +10,7 @@ import { kittenColors } from '@/lib/kittenColor';
 import { kittenWeightSeries } from '@/lib/kittenWeightSeries';
 import { cn } from '@/lib/utils';
 import { KittenDetailsEditor } from '@/components/kittens/KittenDetailsEditor';
+import { KittenStatusEditor } from '@/components/kittens/KittenStatusEditor';
 import { KITTEN_STATUS_CLASS, KITTEN_STATUS_LABEL, kittenStatus } from '@/lib/kittenStatus';
 import { KittenNotesLog } from '@/components/kittens/KittenNotesLog';
 import { KittenPhotos } from '@/components/kittens/KittenPhotos';
@@ -122,11 +123,9 @@ export default function LitterKittens() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm text-muted-foreground">{genderLabel(selected.gender)}</span>
                   {!selected.complication_type && (
-                    <Badge variant="secondary" className={KITTEN_STATUS_CLASS[kittenStatus(selected.status)]}>
-                      {KITTEN_STATUS_LABEL[kittenStatus(selected.status)]}
-                    </Badge>
+                    <KittenStatusEditor key={`status-${selected.id}`} kitten={selected} />
                   )}
-                  <KittenComplicationEditor key={selected.id} kitten={selected} />
+                  <KittenComplicationEditor key={`complication-${selected.id}`} kitten={selected} />
                 </div>
                 <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
                   {selected.color && <div><dt className="text-muted-foreground">Farge</dt><dd>{selected.color}</dd></div>}

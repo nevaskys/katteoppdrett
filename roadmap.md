@@ -1,5 +1,9 @@
 # Arbeidsliste
 
+- [x] Endre status ved å trykke på Ledig inne på kattungen.
+- [x] Velg interessert person fra interesselisten både der og i Rediger.
+- [x] Test status, personvalg og bevaring av andre opplysninger.
+
 - [x] Samle status og pil nær kattungeinformasjonen, uten merkeknapp i listen.
 - [x] Liten merking inne på kattungen med egen lagret komplikasjonsbeskrivelse.
 - [x] Kontroller lagring, ny åpning og mobilvisning uten å endre ekte kattunger.

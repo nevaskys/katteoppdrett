@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DbKitten, useUpdateKitten } from '@/hooks/useKittens';
+import { KittenBuyerPicker } from './KittenBuyerPicker';
 import { KITTEN_STATUSES, KITTEN_STATUS_LABEL, KittenStatus, canKeepKitten, kittenStatus } from '@/lib/kittenStatus';
 
 const formOf = (k: DbKitten) => ({
@@ -98,8 +99,7 @@ export function KittenDetailsEditor({ kitten }: { kitten: DbKitten }) {
             <Input id="kitten-ems" value={form.emsCode} onChange={(e) => set({ emsCode: e.target.value })} placeholder="F.eks. NEM a 09" />
           </div>
           <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="kitten-buyer">Interessert / kjøper</Label>
-            <Input id="kitten-buyer" value={form.reservedBy} onChange={(e) => set({ reservedBy: e.target.value })} />
+            <KittenBuyerPicker value={form.reservedBy} onChange={(reservedBy) => set({ reservedBy })} />
           </div>
           <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="kitten-notes">Notater</Label>

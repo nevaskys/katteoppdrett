@@ -169,6 +169,8 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
   };
 
   const onSubmit = (data: LitterFormData) => {
+    // An existing list may become empty when the last kitten is explicitly removed.
+    const savesKittenList = kittensData.length > 0 || existingKittens.length > 0;
     const litterData = {
       name: data.name,
       status: data.status as LitterStatus,
@@ -190,7 +192,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
       pregnancyNotes: data.pregnancyNotes || null,
       pregnancyNotesLog: pregnancyNotesLog,
       motherWeightLog: motherWeightLog,
-      kittenCount: data.kittenCount ?? null,
+      kittenCount: savesKittenList ? kittensData.length : data.kittenCount ?? null,
       nrrRegistered: data.nrrRegistered || false,
       evaluation: data.evaluation || null,
       buyersInfo: data.buyersInfo || null,
@@ -199,9 +201,10 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
     };
 
     const saveKittensIfNeeded = async (litterId: string) => {
-      if (kittensData.length > 0) {
+      if (savesKittenList) {
         await saveKittensMutation.mutateAsync({
           litterId,
+          syncCount: true,
           kittens: kittensData.map(k => ({
             id: k.id,
             litterId,

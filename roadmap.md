@@ -1,5 +1,7 @@
 # Arbeidsliste
 
+- [x] Rett og kontroller at slettede kattunger i Rediger kull ikke gjenopprettes som blanke, også ved sletting av siste kattunge.
+
 - [x] Gjør katten og hvert kull klikkbare i Kullstatistikk.
 - [x] Åpne komplikasjonsoversikt fra statistikken med kattunge, kull og beskrivelse.
 - [x] Kontroller lenker og komplikasjonsoversikt på mobil og datamaskin.

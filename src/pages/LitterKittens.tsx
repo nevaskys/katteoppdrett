@@ -32,7 +32,8 @@ export default function LitterKittens() {
   const { data: kittens = [], isLoading: kittensLoading, isFetching, isError, refetch } = useKittensByLitter(id, { prepareFromLitter: true });
   const { data: photos, isLoading: photosLoading } = useKittenPhotos(kittens);
 
-  if (litterLoading || kittensLoading || (isFetching && kittens.length === 0 && !isError)) {
+  // A saved zero count is already complete, even while the empty-list editor refetches.
+  if (litterLoading || kittensLoading || (isFetching && kittens.length === 0 && (litter?.kittenCount ?? 0) > 0 && !isError)) {
     return <div className="flex h-64 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>;
   }
   if (!litter || isError) {

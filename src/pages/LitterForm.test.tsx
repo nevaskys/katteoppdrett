@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import LitterForm from './LitterForm';
 
@@ -25,7 +25,11 @@ vi.mock('@/hooks/useKittens', () => ({
 }));
 vi.mock('@/components/litters/ParentImages', () => ({ ParentImages: () => null }));
 vi.mock('@/components/litters/ReceiptsButton', () => ({ ReceiptsButton: () => null }));
-vi.mock('@/components/litters/KittenEditor', () => ({ KittenEditor: () => null }));
+vi.mock('@/components/litters/KittenEditor', () => ({
+  KittenEditor: ({ kittens, onChange }: { kittens: { id: string }[]; onChange: (kittens: { id: string }[]) => void }) => (
+    <button type="button" onClick={() => onChange(kittens.slice(0, -1))}>Fjern siste testkattunge</button>
+  ),
+}));
 vi.mock('@/components/litters/PregnancyCalendar', () => ({ PregnancyCalendar: () => null }));
 vi.mock('@/components/litters/MotherWeightLog', () => ({ MotherWeightLog: () => null }));
 vi.mock('@/components/litters/PregnancyNotesLog', () => ({ PregnancyNotesLog: () => null }));
@@ -41,7 +45,7 @@ const litter = {
 };
 
 function editor() {
-  return <MemoryRouter initialEntries={['/litters/litter-1/edit']}><Routes><Route path="/litters/:id/edit" element={<LitterForm />} /></Routes></MemoryRouter>;
+  return <MemoryRouter initialEntries={['/litters/litter-1/edit']}><Routes><Route path="/litters/:id/edit" element={<LitterForm />} /><Route path="/litters/:id" element={<div>Kullet er lagret</div>} /></Routes></MemoryRouter>;
 }
 
 beforeEach(() => {
@@ -95,4 +99,29 @@ it('does not create or overwrite a litter when its saved information cannot load
   expect(state.update).not.toHaveBeenCalled();
   expect(state.create).not.toHaveBeenCalled();
   expect(form).toBeNull();
+});
+
+it.each([2, 1])('saves the remaining list and its count after removing one of %i kittens', async (count) => {
+  state.litter.data = { ...litter, kittenCount: count };
+  state.kittens.data = Array.from({ length: count }, (_, i) => ({ id: `kitten-${i}`, name: `Kattunge ${i}` }));
+  render(editor());
+  fireEvent.mouseDown(screen.getByRole('tab', { name: 'Fødsel' }), { button: 0, ctrlKey: false });
+  fireEvent.click(screen.getByRole('button', { name: 'Fjern siste testkattunge' }));
+  fireEvent.submit(screen.getByRole('textbox', { name: 'Navn på kull *' }).closest('form') as HTMLFormElement);
+  await waitFor(() => expect(state.update).toHaveBeenCalled());
+  expect(state.update.mock.calls[0][0].kittenCount).toBe(count - 1);
+  await act(async () => { await state.update.mock.calls[0][1].onSuccess(); });
+  expect(state.saveKittens).toHaveBeenCalledWith({
+    litterId: 'litter-1', syncCount: true,
+    kittens: count === 1 ? [] : [expect.objectContaining({ id: 'kitten-0' })],
+  });
+});
+
+it('preserves the entered birth count when no kitten list exists yet', async () => {
+  render(editor());
+  fireEvent.submit(screen.getByRole('textbox', { name: 'Navn på kull *' }).closest('form') as HTMLFormElement);
+  await waitFor(() => expect(state.update).toHaveBeenCalled());
+  expect(state.update.mock.calls[0][0].kittenCount).toBe(5);
+  await act(async () => { await state.update.mock.calls[0][1].onSuccess(); });
+  expect(state.saveKittens).not.toHaveBeenCalled();
 });

@@ -55,7 +55,8 @@ interface ReviewRow {
 }
 
 interface Props {
-  litterId: string;
+  /** Litter the note is opened from; leave out on the litter overview, where every row needs a litter */
+  litterId?: string;
   litterName?: string | null;
   birthDate?: string | null;
 }
@@ -82,7 +83,7 @@ export function KittenNoteImport({ litterId, litterName, birthDate }: Props) {
     !id || id === litterId ? birthDate ?? null : choices.find((c) => c.id === id)?.birthDate ?? null;
   const targetOf = (row: ReviewRow) =>
     row.target === AUTO ? matchKittenId(row.label, kittensOf(row.litterId)) ?? NEW : row.target;
-  const litterOptions = choices.some((c) => c.id === litterId)
+  const litterOptions = !litterId || choices.some((c) => c.id === litterId)
     ? choices
     : [{ id: litterId, name: litterName || 'Dette kullet', birthDate: birthDate ?? null, mother: null, father: null }, ...choices];
 
@@ -129,8 +130,8 @@ export function KittenNoteImport({ litterId, litterName, birthDate }: Props) {
         toast.error('Fant ingen kattunger eller vekter i notatet');
         return;
       }
-      const rowLitters = assignRowLitters(parsed.map((row) => row.litterId), litterId, choices.map((c) => c.id));
-      setMulti(parsed.some((row, i) => !!row.litterId && rowLitters[i] === row.litterId));
+      const rowLitters = assignRowLitters(parsed.map((row) => row.litterId), litterId ?? null, choices.map((c) => c.id));
+      setMulti(!litterId || parsed.some((row, i) => !!row.litterId && rowLitters[i] === row.litterId));
       setComment(data.data?.comment ?? null);
       setRows(
         parsed.map((row, i) => ({
@@ -226,7 +227,7 @@ export function KittenNoteImport({ litterId, litterName, birthDate }: Props) {
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size={litterId ? 'sm' : 'default'} className={litterId ? undefined : 'min-h-11'}>
           <ScanText className="h-4 w-4 mr-2" />
           Les inn notat fra bilde eller PDF
         </Button>
@@ -247,8 +248,10 @@ export function KittenNoteImport({ litterId, litterName, birthDate }: Props) {
             eller navnet på mor som overskrift. Da fordeles notatene på riktig kull.
           </p>
           <p>
-            Står det ikke hvilket kull det gjelder, legges alt på dette kullet. Er bare deler av notatet merket, velger
-            du selv kull for resten. Du ser alltid over alt før noe lagres.
+            {litterId
+              ? 'Står det ikke hvilket kull det gjelder, legges alt på dette kullet. Er bare deler av notatet merket, velger du selv kull for resten.'
+              : 'Står det ikke hvilket kull en del gjelder, velger du selv kull for den før du lagrer.'}{' '}
+            Du ser alltid over alt før noe lagres.
           </p>
         </div>
 
@@ -299,7 +302,7 @@ export function KittenNoteImport({ litterId, litterName, birthDate }: Props) {
             </p>
             {multi && (
               <p className="text-sm rounded-md border p-2" data-testid="note-multi-info">
-                Notatet viser til flere kull. Kontroller at hver rad står på riktig kull før du lagrer.
+                Kontroller at hver rad står på riktig kull før du lagrer.
               </p>
             )}
             {comment && (

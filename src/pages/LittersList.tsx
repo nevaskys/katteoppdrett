@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { LitterStatusBadge } from '@/components/litters/LitterStatusBadge';
 import { PossibleLitters } from '@/components/litters/PossibleLitters';
+import { KittenNoteImport } from '@/components/litters/KittenNoteImport';
 import { Litter, LitterStatus } from '@/types/litter';
 import { Cat } from '@/types';
 
@@ -141,6 +142,7 @@ export default function LittersList() {
         <Button variant="outline" className="min-h-11" asChild>
           <Link to="/litters/new"><CalendarDays className="h-4 w-4 mr-2" /> Planlegging av kull</Link>
         </Button>
+        <KittenNoteImport />
         <Button variant="outline" className="min-h-11" asChild>
           <Link to="/litters/stats"><BarChart3 className="h-4 w-4 mr-2" /> Statistikk</Link>
         </Button>

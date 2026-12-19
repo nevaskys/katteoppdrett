@@ -7,11 +7,12 @@
  */
 export function assignRowLitters(
   named: (string | null | undefined)[],
-  currentLitterId: string,
+  /** Litter the note was opened from; null when opened from the litter overview */
+  currentLitterId: string | null,
   knownLitterIds: Iterable<string>,
 ): (string | null)[] {
   const known = new Set(knownLitterIds);
-  known.add(currentLitterId);
+  if (currentLitterId) known.add(currentLitterId);
   const cleaned = named.map((id) => (id && known.has(id) ? id : null));
   const anyNamed = cleaned.some(Boolean);
   return cleaned.map((id) => id ?? (anyNamed ? null : currentLitterId));

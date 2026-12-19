@@ -1,5 +1,7 @@
 # Arbeidsliste
 
+- [x] Notatinnlesing tar imot PDF og fordeler på flere kull når notatet selv sier hvilket kull; forklaringstekst i vinduet.
+
 - [x] Rett og kontroller at slettede kattunger i Rediger kull ikke gjenopprettes som blanke, også ved sletting av siste kattunge.
 
 - [x] Gjør katten og hvert kull klikkbare i Kullstatistikk.

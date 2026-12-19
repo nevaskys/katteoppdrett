@@ -75,6 +75,35 @@ export function useKittensByLitter(litterId: string | undefined, options?: { pre
   });
 }
 
+export interface KittenName {
+  id: string;
+  litter_id: string;
+  name: string | null;
+  color: string | null;
+}
+
+/** Names of the kittens in several litters at once, keyed by litter id; no weights or photos. */
+export function useKittenNamesByLitters(litterIds: string[]) {
+  const ids = [...new Set(litterIds)].sort();
+  return useQuery({
+    queryKey: ['kittens', 'names', ids],
+    enabled: ids.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('kittens')
+        .select('id, litter_id, name, color')
+        .in('litter_id', ids)
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true });
+      if (error) throw error;
+      const byLitter: Record<string, KittenName[]> = {};
+      for (const id of ids) byLitter[id] = [];
+      for (const kitten of (data ?? []) as KittenName[]) byLitter[kitten.litter_id]?.push(kitten);
+      return byLitter;
+    },
+  });
+}
+
 export function useSaveKittens() {
   const queryClient = useQueryClient();
   

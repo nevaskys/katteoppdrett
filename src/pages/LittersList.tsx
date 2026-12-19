@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { LittersCatIcon } from '@/components/CategoryCatIcons';
 import { Link } from 'react-router-dom';
-import { Plus, Users, Loader2, BarChart3, ChevronDown, ChevronRight, Baby, ArrowUpDown } from 'lucide-react';
+import { Plus, Users, Loader2, BarChart3, CalendarDays, ChevronDown, ChevronRight, Baby, ArrowUpDown } from 'lucide-react';
 import { useLittersGrouped } from '@/hooks/useLittersNew';
 import { useCats } from '@/hooks/useCats';
 import { Button } from '@/components/ui/button';
@@ -135,17 +135,19 @@ export default function LittersList() {
             Administrer kull fra planlegging til ferdig
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" asChild>
-            <Link to="/litters/stats"><BarChart3 className="h-4 w-4 mr-2" /> Statistikk</Link>
-          </Button>
-          <Button asChild>
-            <Link to="/litters/new"><Plus className="h-4 w-4 mr-2" /> Nytt kull</Link>
-          </Button>
-        </div>
       </div>
 
-      <PossibleLitters cats={cats} litters={littersGrouped?.all ?? []} />
+      <PossibleLitters cats={cats} litters={littersGrouped?.all ?? []} actions={<>
+        <Button variant="outline" className="min-h-11" asChild>
+          <Link to="/litters/new"><CalendarDays className="h-4 w-4 mr-2" /> Planlegging av kull</Link>
+        </Button>
+        <Button variant="outline" className="min-h-11" asChild>
+          <Link to="/litters/stats"><BarChart3 className="h-4 w-4 mr-2" /> Statistikk</Link>
+        </Button>
+        <Button className="min-h-11" asChild>
+          <Link to="/litters/new"><Plus className="h-4 w-4 mr-2" /> Nytt kull</Link>
+        </Button>
+      </>} />
 
       {totalLitters === 0 ? (
         <div className="empty-state">

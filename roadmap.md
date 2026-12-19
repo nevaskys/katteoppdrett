@@ -1,5 +1,9 @@
 # Arbeidsliste
 
+- [x] Samle Statistikk og Nytt kull på samme linje som Mulige kommende kull og Interesseliste.
+- [x] Legg til Planlegging av kull som åpner skjemaet for et nytt planlagt kull, med foreldre og planer.
+- [x] Kontroller knappene på mobil og datamaskin uten publisering.
+
 - [x] Endre status ved å trykke på Ledig inne på kattungen.
 - [x] Velg interessert person fra interesselisten både der og i Rediger.
 - [x] Test status, personvalg og bevaring av andre opplysninger.

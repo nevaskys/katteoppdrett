@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -10,7 +10,7 @@ import { parseISO } from 'date-fns';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { Waitlist } from '@/components/litters/Waitlist';
 
-export function PossibleLitters({ cats, litters }: { cats: { id: string; name: string; gender: string }[]; litters: { id: string; name: string }[] }) {
+export function PossibleLitters({ cats, litters, actions }: { cats: { id: string; name: string; gender: string }[]; litters: { id: string; name: string }[]; actions?: ReactNode }) {
   const [panel, setPanel] = useState<'possible' | 'waitlist' | null>(null);
   const open = panel === 'possible';
   const toggle = (next: 'possible' | 'waitlist') => setPanel(panel === next ? null : next);
@@ -37,6 +37,7 @@ export function PossibleLitters({ cats, litters }: { cats: { id: string; name: s
           {panel === 'waitlist' ? <ChevronDown className="mr-2 h-4 w-4" /> : <ChevronRight className="mr-2 h-4 w-4" />}
           Interesseliste
         </Button>
+        {actions}
       </div>
       {open && <div id="possible-litters" className="mt-4 space-y-4">
         <p className="text-sm text-muted-foreground">Paringer med dine hunnkatter som avventer svar eller er registrert drektige. De er ikke registrerte kull og telles ikke som fødte kull. Oppdater resultatet i kattens paringslogg.</p>

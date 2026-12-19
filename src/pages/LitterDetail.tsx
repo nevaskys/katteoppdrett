@@ -165,16 +165,13 @@ export default function LitterDetail() {
         </AlertDialog>
       </div>
 
-      {/* Parents and mother's weight at the start of every litter. */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="bg-card border rounded-lg min-w-0">
+      {/* Parents */}
+      <div className="bg-card border rounded-lg min-w-0">
           <ParentImages
             mother={mother}
             father={father}
             externalFatherName={litter.externalFatherName}
           />
-        </div>
-        <LitterMotherWeight litter={litter} />
       </div>
 
       {/* Days until birth banner for pending litters */}
@@ -311,6 +308,7 @@ export default function LitterDetail() {
               </div>
             )}
           </dl>
+          <LitterMotherWeight litter={litter} />
         </div>
       </div>
 

@@ -1,5 +1,9 @@
 # Arbeidsliste
 
+- [x] Gjør katten og hvert kull klikkbare i Kullstatistikk.
+- [x] Åpne komplikasjonsoversikt fra statistikken med kattunge, kull og beskrivelse.
+- [x] Kontroller lenker og komplikasjonsoversikt på mobil og datamaskin.
+
 - [x] Samle Statistikk og Nytt kull på samme linje som Mulige kommende kull og Interesseliste.
 - [x] Legg til Planlegging av kull som åpner skjemaet for et nytt planlagt kull, med foreldre og planer.
 - [x] Kontroller knappene på mobil og datamaskin uten publisering.

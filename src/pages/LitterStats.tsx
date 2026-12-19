@@ -1,9 +1,13 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { COMPLICATION_CONFIG } from '@/components/litters/KittenComplicationTag';
+import { Badge } from '@/components/ui/badge';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
 const days = (a: string, b: string) =>
@@ -12,12 +16,13 @@ const avg = (n: number[]) => (n.length ? n.reduce((s, x) => s + x, 0) / n.length
 const fmt = (n: number | null, d = 1) => (n == null ? '–' : n.toFixed(d).replace('.', ','));
 
 export default function LitterStats() {
+  const [complicationScope, setComplicationScope] = useState<string | null>(null);
   const { data, isLoading } = useQuery({
     queryKey: ['litter-stats'],
     queryFn: async () => {
       const [l, k, c] = await Promise.all([
         supabase.from('litters').select('id,name,notes,mother_id,birth_date,mating_date,mating_date_from,mating_date_to,kitten_count'),
-        supabase.from('kittens').select('litter_id,gender,complication_type,birth_weight'),
+        supabase.from('kittens').select('id,name,litter_id,gender,complication_type,complication_notes,birth_weight'),
         supabase.from('cats').select('id,name'),
       ]);
       if (l.error) throw l.error;
@@ -66,11 +71,15 @@ export default function LitterStats() {
     const g = ls.map(gestation).filter((n): n is number => n != null && n > 50 && n < 75);
     return {
       name, kull: ls.length,
+      catId: ls.find(l => data.cats.some(c => c.id === l.mother_id))?.mother_id,
+      litters: ls,
       snitt: avg(ls.map(sizeOf)),
       dag: g.length ? `${Math.min(...g)}–${Math.max(...g)}` : '–',
       komp: ks.filter(k => isComp(k.complication_type)).length, total: ks.length,
     };
   }).sort((a, b) => b.kull - a.kull);
+  const scopedComplications = complicationScope === 'all' ? comps : comps.filter(k =>
+    groups[complicationScope ?? '']?.some(l => l.id === k.litter_id));
 
   const Stat = ({ label, value }: { label: string; value: string }) => (
     <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">{label}</p><p className="text-2xl font-semibold">{value}</p></CardContent></Card>
@@ -86,7 +95,9 @@ export default function LitterStats() {
         <Stat label="Fødte kull" value={`${born.length}`} />
         <Stat label="Snitt kattunger/kull" value={fmt(avg(sizes))} />
         <Stat label="Snitt drektighet (dager)" value={fmt(avg(gests))} />
-        <Stat label="Kattunger døde/komplikasjoner" value={allKittens.length ? `${Math.round(comps.length / allKittens.length * 100)} %` : '–'} />
+        <button type="button" onClick={() => setComplicationScope('all')} className="text-left rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Vis alle komplikasjoner">
+          <Stat label="Kattunger døde/komplikasjoner" value={allKittens.length ? `${Math.round(comps.length / allKittens.length * 100)} %` : '–'} />
+        </button>
         <Stat label="Hanner / hunner" value={`${allKittens.filter(k => k.gender === 'male').length} / ${allKittens.filter(k => k.gender === 'female').length}`} />
         <Stat label="Snitt fødselsvekt" value={weights.length ? `${Math.round(avg(weights)!)} g` : '–'} />
       </div>
@@ -102,12 +113,54 @@ export default function LitterStats() {
         <CardContent className="space-y-2">
           {mothers.length === 0 && <p className="text-sm text-muted-foreground">Ingen fødte kull med registrert mor ennå.</p>}
           {mothers.map(m => (
-            <div key={m.name} className="flex justify-between border-b border-border pb-2 text-sm">
-              <span className="font-medium">{m.name}</span>
-              <span className="text-muted-foreground text-right">{m.kull} kull · snitt {fmt(m.snitt)} · dag {m.dag} · {m.komp}/{m.total} komplikasjoner</span>
+            <div key={m.name} className="space-y-1 border-b border-border pb-3 text-sm">
+              <div className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-4">
+                {m.catId ? (
+                  <Link to={`/cats/${m.catId}`} className="font-medium text-primary underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{m.name}</Link>
+                ) : <span className="font-medium">{m.name}</span>}
+                <div className="text-muted-foreground sm:text-right">
+                  {m.kull} kull · snitt {fmt(m.snitt)} · dag {m.dag} ·{' '}
+                  <button type="button" onClick={() => setComplicationScope(m.name)} className="min-h-11 text-primary underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Vis komplikasjoner etter ${m.name}`}>
+                    {m.komp}/{m.total} komplikasjoner
+                  </button>
+                </div>
+              </div>
+              <ul className="flex flex-wrap gap-x-3" aria-label={`Kull etter ${m.name}`}>
+                {m.litters.map(l => (
+                  <li key={l.id}>
+                    <Link to={`/litters/${l.id}`} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                      Kull {l.name || 'uten navn'}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
         </CardContent></Card>
+      <Dialog open={complicationScope !== null} onOpenChange={open => { if (!open) setComplicationScope(null); }}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Komplikasjoner</DialogTitle>
+            <DialogDescription>{complicationScope === 'all' ? 'Alle fødte kull' : complicationScope}. Trykk på kattungen eller kullet for å åpne det.</DialogDescription>
+          </DialogHeader>
+          {scopedComplications.length === 0 && <p className="text-sm text-muted-foreground">Ingen komplikasjoner registrert.</p>}
+          <ul className="space-y-3" aria-label="Kattunger med komplikasjoner">
+            {scopedComplications.map(k => {
+              const litter = born.find(l => l.id === k.litter_id);
+              return (
+                <li key={k.id} className="rounded-lg border border-border p-3 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link to={`/litters/${k.litter_id}/kittens?kitten=${k.id}`} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">{k.name || 'Navnløs kattunge'}</Link>
+                    <Badge variant="secondary">{COMPLICATION_CONFIG[k.complication_type]?.label || (k.complication_type === 'died' ? 'Død' : 'Komplikasjoner')}</Badge>
+                  </div>
+                  <Link to={`/litters/${k.litter_id}`} className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">Kull {litter?.name || 'uten navn'}</Link>
+                  <p className="text-sm whitespace-pre-wrap break-words">{k.complication_notes || 'Ingen beskrivelse registrert.'}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

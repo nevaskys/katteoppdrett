@@ -200,11 +200,11 @@ export default function LitterDetail() {
         <InlineMatingDates litter={litter} />
       )}
 
-      {/* Quick actions for pending litters */}
-      {litter.status === 'pending' && (
+      {/* Birth guide and the next step belong together. */}
+      {(litter.status === 'pending' || nextStatus) && (
         <div className="bg-card border rounded-lg p-4">
-          <div className="flex flex-wrap gap-2">
-            <Dialog>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            {litter.status === 'pending' && <Dialog>
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm">
                   <BookOpen className="h-4 w-4 mr-2" />
@@ -224,7 +224,19 @@ export default function LitterDetail() {
                   onVetPhoneChange={setVetPhone}
                 />
               </DialogContent>
-            </Dialog>
+            </Dialog>}
+            {nextStatus && (
+              <div className="flex flex-wrap items-center gap-3 min-w-0">
+                <div>
+                  <p className="text-sm font-medium">Neste steg i prosessen</p>
+                  <p className="text-sm text-muted-foreground">{LITTER_STATUS_CONFIG[nextStatus].description}</p>
+                </div>
+                <Button className="min-h-11 h-auto whitespace-normal" onClick={handleAdvanceStatus} disabled={updateStatusMutation.isPending}>
+                  {updateStatusMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin shrink-0" /> : <ArrowRight className="h-4 w-4 mr-2 shrink-0" />}
+                  {getNextStatusLabel()}
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -452,25 +464,6 @@ export default function LitterDetail() {
         </div>
       )}
 
-      {/* Status workflow - moved to bottom right */}
-      {nextStatus && (
-        <div className="flex justify-end">
-          <div className="bg-accent/50 border rounded-lg p-4 flex items-center gap-4">
-            <div className="text-right">
-              <p className="text-sm font-medium">Neste steg i prosessen</p>
-              <p className="text-sm text-muted-foreground">{LITTER_STATUS_CONFIG[nextStatus].description}</p>
-            </div>
-            <Button onClick={handleAdvanceStatus} disabled={updateStatusMutation.isPending}>
-              {updateStatusMutation.isPending ? (
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              ) : (
-                <ArrowRight className="h-4 w-4 mr-2" />
-              )}
-              {getNextStatusLabel()}
-            </Button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

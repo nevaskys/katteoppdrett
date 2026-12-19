@@ -1,3 +1,5 @@
+import { useKittenDeaths } from '@/hooks/useKittenDeaths';
+import { kittenCountLabel } from '@/lib/kittenCounts';
 import { Link } from 'react-router-dom';
 import { Calendar, Heart, Baby } from 'lucide-react';
 import { format, addDays, differenceInDays, isBefore } from 'date-fns';
@@ -20,6 +22,7 @@ const MILESTONES = [
 ];
 
 export function LitterCard({ litter, cats }: LitterCardProps) {
+  const { data: deaths, isError: deathsError } = useKittenDeaths();
   const mother = cats.find(c => c.id === litter.motherId);
   const father = cats.find(c => c.id === litter.fatherId);
   
@@ -77,7 +80,7 @@ export function LitterCard({ litter, cats }: LitterCardProps) {
         {litter.kittenCount && litter.kittenCount > 0 && (
           <span className="flex items-center gap-1 text-sm text-muted-foreground">
             <Baby className="h-3.5 w-3.5" />
-            {litter.kittenCount}
+            {deaths && !deathsError ? kittenCountLabel(litter.kittenCount, deaths[litter.id] ?? 0) : '–'}
           </span>
         )}
       </div>

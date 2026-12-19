@@ -1,3 +1,5 @@
+import { useKittenDeaths } from '@/hooks/useKittenDeaths';
+import { kittenCountLabel } from '@/lib/kittenCounts';
 import { useMemo, useState } from 'react';
 import { LittersCatIcon } from '@/components/CategoryCatIcons';
 import { Link } from 'react-router-dom';
@@ -38,6 +40,7 @@ const litterYear = (l: Litter) => {
 };
 
 export default function LittersList() {
+  const { data: deaths, isError: deathsError } = useKittenDeaths();
   const { data: littersGrouped, isLoading: littersLoading } = useLittersGrouped();
   const { data: cats = [], isLoading: catsLoading } = useCats();
   const [sort, setSort] = useState<SortKey>('year_desc');
@@ -114,9 +117,9 @@ export default function LittersList() {
           <div className="hidden sm:block text-sm text-muted-foreground w-24 shrink-0 text-right">
             {fmt(litterDate(l))}
           </div>
-          <div className="hidden sm:flex items-center gap-1 text-sm text-muted-foreground w-16 shrink-0 justify-end">
+          <div className="hidden sm:flex items-center gap-1 text-sm text-muted-foreground shrink-0 justify-end">
             <Baby className="h-3.5 w-3.5" />
-            {l.kittenCount ?? '–'}
+            {deaths && !deathsError && l.kittenCount != null ? kittenCountLabel(l.kittenCount, deaths[l.id] ?? 0) : '–'}
           </div>
           <div className="shrink-0">
             <LitterStatusBadge status={l.status} />

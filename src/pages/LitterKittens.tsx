@@ -1,3 +1,4 @@
+import { isDeadKitten, kittenCountLabel } from '@/lib/kittenCounts';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
 import { ArrowLeft, Cat, ChevronRight, Loader2 } from 'lucide-react';
@@ -63,7 +64,7 @@ export default function LitterKittens() {
           <p className="text-sm text-muted-foreground">Kull {litter.name}</p>
           <p className="text-sm text-muted-foreground">
             {litter.birthDate ? `Født ${format(parseISO(litter.birthDate), 'dd.MM.yyyy')} · ` : ''}
-            {kittens.length || litter.kittenCount || 0} kattunger
+            {kittenCountLabel(kittens.length || litter.kittenCount || 0, kittens.filter(isDeadKitten).length, 'kattunger')}
           </p>
         </div>
       </div>

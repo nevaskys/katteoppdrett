@@ -1,3 +1,4 @@
+import { isDeadKitten, kittenCounts, kittenCountLabel } from '@/lib/kittenCounts';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -38,16 +39,20 @@ export default function LitterStats() {
 
   const born = data.litters.filter(l => l.birth_date || (l.kitten_count ?? 0) > 0);
   const kittensOf = (id: string) => data.kittens.filter(k => k.litter_id === id);
-  const sizeOf = (l: typeof born[number]) => kittensOf(l.id).length || l.kitten_count || 0;
+  const countsOf = (l: typeof born[number]) => kittenCounts(kittensOf(l.id).length || l.kitten_count || 0, kittensOf(l.id).filter(isDeadKitten).length);
+  const sizeOf = (l: typeof born[number]) => countsOf(l).living;
   const gestation = (l: typeof born[number]) => {
     const m = l.mating_date || l.mating_date_from;
     return m && l.birth_date ? days(m, l.birth_date) : null;
   };
   const isComp = (t: string | null) => !!t && t !== 'none';
 
-  const sizes = born.map(sizeOf).filter(n => n > 0);
+  const sizes = born.map(sizeOf);
   const gests = born.map(gestation).filter((n): n is number => n != null && n > 50 && n < 75);
   const allKittens = born.flatMap(l => kittensOf(l.id));
+  const livingKittens = allKittens.filter(k => !isDeadKitten(k));
+  const deadCount = allKittens.filter(isDeadKitten).length;
+  const livingCount = sizes.reduce((sum, n) => sum + n, 0);
   const comps = allKittens.filter(k => isComp(k.complication_type));
   const weights = allKittens.map(k => k.birth_weight).filter((n): n is number => !!n);
 
@@ -74,6 +79,8 @@ export default function LitterStats() {
       catId: ls.find(l => data.cats.some(c => c.id === l.mother_id))?.mother_id,
       litters: ls,
       snitt: avg(ls.map(sizeOf)),
+      living: ls.reduce((sum, l) => sum + sizeOf(l), 0),
+      dead: ks.filter(isDeadKitten).length,
       dag: g.length ? `${Math.min(...g)}–${Math.max(...g)}` : '–',
       komp: ks.filter(k => isComp(k.complication_type)).length, total: ks.length,
     };
@@ -93,12 +100,13 @@ export default function LitterStats() {
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Stat label="Fødte kull" value={`${born.length}`} />
-        <Stat label="Snitt kattunger/kull" value={fmt(avg(sizes))} />
+        <Stat label="Kattunger" value={kittenCountLabel(livingCount + deadCount, deadCount)} />
+        <Stat label="Snitt kattunger/kull" value={`${fmt(avg(sizes))}${deadCount ? ` (${fmt(deadCount / born.length)} døde/kull)` : ''}`} />
         <Stat label="Snitt drektighet (dager)" value={fmt(avg(gests))} />
         <button type="button" onClick={() => setComplicationScope('all')} className="text-left rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Vis alle komplikasjoner">
           <Stat label="Kattunger døde/komplikasjoner" value={allKittens.length ? `${Math.round(comps.length / allKittens.length * 100)} %` : '–'} />
         </button>
-        <Stat label="Hanner / hunner" value={`${allKittens.filter(k => k.gender === 'male').length} / ${allKittens.filter(k => k.gender === 'female').length}`} />
+        <Stat label="Hanner / hunner" value={`${livingKittens.filter(k => k.gender === 'male').length} / ${livingKittens.filter(k => k.gender === 'female').length}`} />
         <Stat label="Snitt fødselsvekt" value={weights.length ? `${Math.round(avg(weights)!)} g` : '–'} />
       </div>
       {gestHist.length > 0 && (
@@ -119,7 +127,7 @@ export default function LitterStats() {
                   <Link to={`/cats/${m.catId}`} className="font-medium text-primary underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{m.name}</Link>
                 ) : <span className="font-medium">{m.name}</span>}
                 <div className="text-muted-foreground sm:text-right">
-                  {m.kull} kull · snitt {fmt(m.snitt)} · dag {m.dag} ·{' '}
+                  {m.kull} kull · {kittenCountLabel(m.living + m.dead, m.dead, 'kattunger')} · snitt {fmt(m.snitt)} · dag {m.dag} ·{' '}
                   <button type="button" onClick={() => setComplicationScope(m.name)} className="min-h-11 text-primary underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Vis komplikasjoner etter ${m.name}`}>
                     {m.komp}/{m.total} komplikasjoner
                   </button>
@@ -129,7 +137,7 @@ export default function LitterStats() {
                 {m.litters.map(l => (
                   <li key={l.id}>
                     <Link to={`/litters/${l.id}`} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                      Kull {l.name || 'uten navn'}
+                      Kull {l.name || 'uten navn'} · {kittenCountLabel(countsOf(l).living + countsOf(l).dead, countsOf(l).dead, 'kattunger')}
                     </Link>
                   </li>
                 ))}

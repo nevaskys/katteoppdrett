@@ -45,3 +45,14 @@ describe('summarizeBornLitters', () => {
     )).toEqual({ litters: 0, kittens: 0 });
   });
 });
+
+it('holder døde og dødfødte egne kattunger utenfor kattens antall, men beholder kullet', () => {
+  expect(summarizeBornLitters(
+    [{ id: 'l1', birth_date: '2026-12-01', kitten_count: 3 }],
+    [
+      { litter_id: 'l1', complication_type: 'deceased' },
+      { litter_id: 'l1', complication_type: 'stillborn' },
+      { litter_id: 'l1', complication_type: 'complications' },
+    ], [],
+  )).toEqual({ litters: 1, kittens: 1 });
+});

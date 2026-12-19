@@ -1,3 +1,5 @@
+import { useKittenDeaths } from '@/hooks/useKittenDeaths';
+import { kittenCountLabel } from '@/lib/kittenCounts';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { LitterStatusBadge } from '@/components/litters/LitterStatusBadge';
 
 export default function Dashboard() {
+  const { data: deaths, isError: deathsError } = useKittenDeaths();
   const { t } = useTranslation();
   const [birthGuideNotes, setBirthGuideNotes] = useState('');
   const [birthGuideChecklist, setBirthGuideChecklist] = useState<Record<string, boolean>>({});
@@ -127,7 +130,7 @@ export default function Dashboard() {
                     )}
                     {litter.status === 'planned' && t('litters.status.planned')}
                     {litter.kittenCount !== null && litter.kittenCount > 0 && (
-                      <> • {litter.kittenCount} {t('litters.kittens').toLowerCase()}</>
+                      <> • {deaths && !deathsError ? kittenCountLabel(litter.kittenCount, deaths[litter.id] ?? 0) : '–'} {t('litters.kittens').toLowerCase()}</>
                     )}
                   </p>
                 </div>

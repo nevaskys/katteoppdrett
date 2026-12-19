@@ -164,6 +164,8 @@ export function useSaveKittens() {
       return true;
     },
     onSuccess: (_, { litterId }) => {
+      queryClient.invalidateQueries({ queryKey: ['kitten-deaths'] });
+      queryClient.invalidateQueries({ queryKey: ['litter-stats'] });
       queryClient.invalidateQueries({ queryKey: ['kittens', litterId] });
       queryClient.invalidateQueries({ queryKey: ['litters'] });
       queryClient.invalidateQueries({ queryKey: ['cats'] });
@@ -182,7 +184,7 @@ export function useUpdateKitten() {
       if (error) throw error;
     },
     onSuccess: () => {
-      for (const key of ['kittens', 'litters', 'cats', 'kitten-cat', 'cat-litters']) {
+      for (const key of ['kittens', 'litters', 'cats', 'kitten-cat', 'cat-litters', 'kitten-deaths', 'litter-stats']) {
         queryClient.invalidateQueries({ queryKey: [key] });
       }
     },
@@ -203,7 +205,9 @@ export function useUpdateKittenComplication() {
       return true;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['kittens'] });
+      for (const key of ['kittens', 'kitten-deaths', 'litter-stats', 'cat-litters']) {
+        queryClient.invalidateQueries({ queryKey: [key] });
+      }
     },
   });
 }

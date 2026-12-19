@@ -1,3 +1,5 @@
+import { useKittenDeaths } from '@/hooks/useKittenDeaths';
+import { kittenCountLabel } from '@/lib/kittenCounts';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Edit, Trash2, Loader2, CheckCircle, ArrowRight, Baby, BookOpen, Cat } from 'lucide-react';
 import { useLitterById, useDeleteLitterNew, useUpdateLitterStatus } from '@/hooks/useLittersNew';
@@ -48,6 +50,7 @@ const STATUS_FLOW: LitterStatus[] = ['planned', 'pending', 'active', 'completed'
 const GESTATION_DAYS = 65;
 
 export default function LitterDetail() {
+  const { data: deaths, isError: deathsError } = useKittenDeaths();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: litter, isLoading: litterLoading } = useLitterById(id);
@@ -316,7 +319,7 @@ export default function LitterDetail() {
             {litter.kittenCount && litter.kittenCount > 0 && (
               <div>
                 <dt className="text-muted-foreground">Antall kattunger</dt>
-                <dd className="font-medium">{litter.kittenCount}</dd>
+                <dd className="font-medium">{deaths && !deathsError ? kittenCountLabel(litter.kittenCount, deaths[litter.id] ?? 0) : '–'}</dd>
               </div>
             )}
           </dl>

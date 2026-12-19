@@ -1,5 +1,9 @@
 # Arbeidsliste
 
+- [x] Fjern øverste Kattunger-knapp; bruk knappen ved Fødselsdato & antall med automatisk kattungeliste.
+- [x] Flytt Legg til fødselsnotater ved Huskeliste nyfødte og kontroller visningen.
+- [x] Fjern overskriften Hurtighandlinger fra kullsiden og kontroller resultatet.
+
 - [x] Legg FIFe-listen over tillatte Neva Masquerade-farger og -mønstre inn under «Fargegenetikk».
 - [x] Fjern den midlertidige kontrollen fra katteskjemaet; eksisterende katter skal ikke endres.
 - [x] Test reglene og kontroller visningen under «Fargegenetikk».

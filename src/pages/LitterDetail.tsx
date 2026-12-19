@@ -26,7 +26,6 @@ import { ParentImages } from '@/components/litters/ParentImages';
 import { MatingDatesEditor } from '@/components/litters/MatingDatesEditor';
 import { InlineMatingDates } from '@/components/litters/InlineMatingDates';
 import { ActiveLitterEditor } from '@/components/litters/ActiveLitterEditor';
-import { QuickKittenEditor } from '@/components/litters/QuickKittenEditor';
 import { BirthGuide } from '@/components/litters/BirthGuide';
 import { NewbornWeightGuide } from '@/components/resources/NewbornWeightGuide';
 import { PrintableWeightForm } from '@/components/litters/PrintableWeightForm';
@@ -174,17 +173,6 @@ export default function LitterDetail() {
         />
       </div>
 
-      {/* Kittens: one large entry to photos, weights and details, between the parents and the quick actions */}
-      {(litter.status === 'active' || litter.status === 'completed') && (
-        <Button asChild size="lg" className="w-full min-h-14 text-base">
-          <Link to={`/litters/${litter.id}/kittens`}>
-            <Cat className="h-5 w-5 mr-2" />
-            Kattunger
-            <ArrowRight className="h-5 w-5 ml-auto" />
-          </Link>
-        </Button>
-      )}
-
       {/* Days until birth banner for pending litters */}
       {litter.status === 'pending' && daysUntilBirth !== null && daysUntilBirth > 0 && (
         <div className={`rounded-lg p-4 flex items-center gap-3 ${
@@ -214,7 +202,6 @@ export default function LitterDetail() {
       {/* Quick actions for pending litters */}
       {litter.status === 'pending' && (
         <div className="bg-card border rounded-lg p-4">
-          <h2 className="text-lg font-semibold mb-3">Hurtighandlinger</h2>
           <div className="flex flex-wrap gap-2">
             <Dialog>
               <DialogTrigger asChild>
@@ -241,18 +228,23 @@ export default function LitterDetail() {
         </div>
       )}
 
-      {/* Quick actions for active litters */}
-      {litter.status === 'active' && (
+      {/* One kitten entry, beside the birth information, also available for completed litters. */}
+      {(litter.status === 'active' || litter.status === 'completed') && (
         <div className="bg-card border rounded-lg p-4">
-          <h2 className="text-lg font-semibold mb-3">Hurtighandlinger</h2>
           <div className="flex flex-wrap gap-2">
-            <ActiveLitterEditor litter={litter} />
-            <QuickKittenEditor litterId={litter.id} />
-            <BirthNotesEditor litter={litter} />
+            {litter.status === 'active' && <ActiveLitterEditor litter={litter} />}
+            <Button variant="outline" size="sm" asChild>
+              <Link to={`/litters/${litter.id}/kittens`}>
+                <Cat className="h-4 w-4 mr-2" />
+                Kattunger
+              </Link>
+            </Button>
+            {litter.status === 'active' && <>
             <KittenWeightEditor litterId={litter.id} birthDate={litter.birthDate} />
             <KittenNoteImport litterId={litter.id} litterName={litter.name} birthDate={litter.birthDate} />
             <KittenWeightTracker litterId={litter.id} birthDate={litter.birthDate} />
             <PrintableWeightForm litterId={litter.id} birthDate={litter.birthDate} />
+            <BirthNotesEditor litter={litter} />
             <Dialog>
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm">
@@ -267,6 +259,7 @@ export default function LitterDetail() {
                 <NewbornWeightGuide />
               </DialogContent>
             </Dialog>
+            </>}
           </div>
         </div>
       )}

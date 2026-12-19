@@ -155,6 +155,13 @@
       "when": 1797638898594,
       "tag": "0021_kitten_complication_description",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797706981483,
+      "tag": "0022_edit_shared_mother_weight_entry",
+      "breakpoints": true
     }
   ]
 }

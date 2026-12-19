@@ -1038,6 +1038,18 @@ export type Database = {
         Args: { _kind: string; _user_id: string }
         Returns: boolean
       }
+      edit_mother_weight_entry: {
+        Args: {
+          _cat_id: string
+          _date: string
+          _delete?: boolean
+          _entry_id: string
+          _litter_id: string
+          _notes: string
+          _weight_kg: number
+        }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

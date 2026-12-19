@@ -11,6 +11,15 @@ const litter = { id: 'l1', motherWeightLog: [existing] } as Litter;
 
 beforeEach(() => mutate.mockClear());
 describe('Vekt på mor fra kullsiden', () => {
+  it('viser dagtelling for siste veiing og valgt dato fra første parring og fødsel', () => {
+    render(<MemoryRouter><LitterMotherWeight litter={{ ...litter, matingDateFrom: '2026-09-01', matingDate: '2026-09-03', birthDate: '2026-09-25' }} /></MemoryRouter>);
+    expect(screen.getByText('30 dager etter første parring · Kattungene er 6 dager')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Registrer vekt på mor' }));
+    const dialog = within(screen.getByRole('dialog'));
+    fireEvent.change(dialog.getByLabelText('Dato'), { target: { value: '2026-10-02' } });
+    expect(dialog.getByText('31 dager etter første parring · Kattungene er 7 dager')).toBeInTheDocument();
+    expect(dialog.getByText('30 dager etter første parring · Kattungene er 6 dager')).toBeInTheDocument();
+  });
   it('bevarer drektighetsveiingen når en ny veiing i dieperioden lagres, uten andre kullfelt', () => {
     render(<MemoryRouter><LitterMotherWeight litter={litter} /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Registrer vekt på mor' }));

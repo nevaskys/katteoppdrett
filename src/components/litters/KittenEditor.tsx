@@ -14,6 +14,8 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { KITTEN_STATUSES, KITTEN_STATUS_CLASS, KITTEN_STATUS_LABEL, KittenStatus, canKeepKitten } from '@/lib/kittenStatus';
+import { COMPLICATION_CONFIG, ComplicationType } from './KittenComplicationTag';
+import { PrivacyHint } from '@/components/PrivacyHint';
 
 export interface KittenData {
   id: string;
@@ -24,16 +26,19 @@ export interface KittenData {
   status: KittenStatus;
   reservedBy: string;
   notes: string;
+  complicationType?: ComplicationType;
+  complicationNotes?: string;
 }
 
 interface KittenEditorProps {
   kittens: KittenData[];
   onChange: (kittens: KittenData[]) => void;
   suggestedCount?: number;
+  quickNotes?: boolean;
 }
 
 
-export function KittenEditor({ kittens, onChange, suggestedCount }: KittenEditorProps) {
+export function KittenEditor({ kittens, onChange, suggestedCount, quickNotes = false }: KittenEditorProps) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   // Auto-create kittens based on suggested count
@@ -164,6 +169,19 @@ export function KittenEditor({ kittens, onChange, suggestedCount }: KittenEditor
                 </div>
               </div>
             </CardHeader>
+            {quickNotes && (
+              <CardContent className="p-3 pt-0 space-y-3">
+                <div className="space-y-1">
+                  <Label htmlFor={`complication-${kitten.id}`}>Komplikasjon / død</Label>
+                  <Select value={kitten.complicationType || 'none'} onValueChange={value => updateKitten(kitten.id, { complicationType: value === 'none' ? null : value as ComplicationType, ...(value === 'none' ? { complicationNotes: '' } : {}) })}>
+                    <SelectTrigger id={`complication-${kitten.id}`} className="min-h-11"><SelectValue /></SelectTrigger>
+                    <SelectContent><SelectItem value="none">Ingen merking</SelectItem>{Object.entries(COMPLICATION_CONFIG).map(([type, config]) => <SelectItem key={type} value={type}>{config.label}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                {kitten.complicationType && <div className="space-y-1"><Label htmlFor={`complication-note-${kitten.id}`}>Beskriv komplikasjonen</Label><Textarea id={`complication-note-${kitten.id}`} value={kitten.complicationNotes || ''} onChange={e => updateKitten(kitten.id, { complicationNotes: e.target.value })} rows={2} /></div>}
+                <div className="space-y-1"><Label htmlFor={`kitten-note-${kitten.id}`}>Notat om {kitten.name || `kattunge ${index + 1}`}</Label><Textarea id={`kitten-note-${kitten.id}`} value={kitten.notes} onChange={e => updateKitten(kitten.id, { notes: e.target.value })} rows={2} placeholder="F.eks. observasjoner fra fødselen" /></div>
+              </CardContent>
+            )}
             
             {expanded[kitten.id] && (
               <CardContent className="p-4 pt-0 border-t bg-muted/30">
@@ -245,7 +263,7 @@ export function KittenEditor({ kittens, onChange, suggestedCount }: KittenEditor
                   </div>
                 </div>
                 
-                <div className="space-y-2 mt-4">
+                {!quickNotes && <div className="space-y-2 mt-4">
                   <Label>Notater</Label>
                   <Textarea
                     value={kitten.notes}
@@ -253,12 +271,13 @@ export function KittenEditor({ kittens, onChange, suggestedCount }: KittenEditor
                     rows={2}
                     placeholder="Ekstra info om kattungen..."
                   />
-                </div>
+                </div>}
               </CardContent>
             )}
           </Card>
         ))}
       </div>
+      {quickNotes && kittens.length > 0 && <PrivacyHint />}
     </div>
   );
 }

@@ -220,6 +220,7 @@ export function useCreateLitter() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['litters'] });
+      queryClient.invalidateQueries({ queryKey: ['cat-weight-entries'] });
     },
   });
 }
@@ -244,6 +245,7 @@ export function useUpdateLitterNew() {
       return dbToLitter(data as DbLitter);
     },
     onSuccess: (savedLitter, litter) => {
+      queryClient.invalidateQueries({ queryKey: ['cat-weight-entries'] });
       queryClient.setQueryData(['litters', litter.id], savedLitter);
       queryClient.invalidateQueries({ queryKey: ['litters'] });
       queryClient.invalidateQueries({ queryKey: ['litters', litter.id] });
@@ -287,6 +289,7 @@ export function useDeleteLitterNew() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['litters'] });
+      queryClient.invalidateQueries({ queryKey: ['cat-weight-entries'] });
     },
   });
 }

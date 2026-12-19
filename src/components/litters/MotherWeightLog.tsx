@@ -7,14 +7,17 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { MotherWeightEntry } from '@/types/litter';
 import { cn } from '@/lib/utils';
+import { motherWeightDayLabel } from '@/lib/motherWeightDates';
 
 interface MotherWeightLogProps {
   entries: MotherWeightEntry[];
   onChange: (entries: MotherWeightEntry[]) => void;
   readOnly?: boolean;
+  matingDate?: string | null;
+  birthDate?: string | null;
 }
 
-export function MotherWeightLog({ entries, onChange, readOnly = false }: MotherWeightLogProps) {
+export function MotherWeightLog({ entries, onChange, readOnly = false, matingDate, birthDate }: MotherWeightLogProps) {
   const [newDate, setNewDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [newWeight, setNewWeight] = useState('');
   const [newNotes, setNewNotes] = useState('');
@@ -106,6 +109,9 @@ export function MotherWeightLog({ entries, onChange, readOnly = false }: MotherW
               </Button>
             </div>
           </div>
+          {motherWeightDayLabel(newDate, matingDate, birthDate) && (
+            <p className="text-sm text-muted-foreground" aria-live="polite">{motherWeightDayLabel(newDate, matingDate, birthDate)}</p>
+          )}
         </div>
       )}
 
@@ -118,7 +124,7 @@ export function MotherWeightLog({ entries, onChange, readOnly = false }: MotherW
                 key={entry.id}
                 className="flex items-center justify-between gap-3 p-3 bg-card border rounded-lg"
               >
-                <div className="flex items-center gap-3 flex-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0">
                   <div className="text-sm font-medium">
                     {format(new Date(entry.date), 'd. MMM', { locale: nb })}
                   </div>
@@ -149,12 +155,16 @@ export function MotherWeightLog({ entries, onChange, readOnly = false }: MotherW
                       {entry.notes}
                     </span>
                   )}
+                  {motherWeightDayLabel(entry.date, matingDate, birthDate) && (
+                    <p className="basis-full text-xs text-muted-foreground">{motherWeightDayLabel(entry.date, matingDate, birthDate)}</p>
+                  )}
                 </div>
                 {!readOnly && (
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
+                    aria-label={`Slett veiing ${entry.date}`}
                     onClick={() => handleDelete(entry.id)}
                     className="h-8 w-8 text-muted-foreground hover:text-destructive"
                   >

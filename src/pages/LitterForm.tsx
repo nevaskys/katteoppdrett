@@ -26,6 +26,7 @@ import { Litter, LitterStatus, LITTER_STATUS_CONFIG, MotherWeightEntry, Pregnanc
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PregnancyCalendar } from '@/components/litters/PregnancyCalendar';
 import { MotherWeightLog } from '@/components/litters/MotherWeightLog';
+import { LitterMotherWeight } from '@/components/litters/LitterMotherWeight';
 import { PregnancyNotesLog } from '@/components/litters/PregnancyNotesLog';
 import { KittenEditor, KittenData } from '@/components/litters/KittenEditor';
 import { ParentImages } from '@/components/litters/ParentImages';
@@ -191,7 +192,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
       matingNotes: data.matingNotes || null,
       pregnancyNotes: data.pregnancyNotes || null,
       pregnancyNotesLog: pregnancyNotesLog,
-      motherWeightLog: motherWeightLog,
+      ...(!isEditing || !existingLitter?.motherId ? { motherWeightLog } : {}),
       kittenCount: savesKittenList ? kittensData.length : data.kittenCount ?? null,
       nrrRegistered: data.nrrRegistered || false,
       evaluation: data.evaluation || null,
@@ -215,6 +216,8 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
             status: k.status,
             reservedBy: k.reservedBy,
             notes: k.notes,
+            complicationType: k.complicationType,
+            complicationNotes: k.complicationNotes,
           })),
         });
       }
@@ -521,10 +524,12 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
               
               {/* Mother weight log */}
               <div className="border-t pt-4">
-                <MotherWeightLog
+                {existingLitter?.motherId ? <LitterMotherWeight litter={{ ...existingLitter, matingDateFrom, birthDate }} /> : <MotherWeightLog
                   entries={motherWeightLog}
                   onChange={setMotherWeightLog}
-                />
+                  matingDate={matingDateFrom}
+                  birthDate={birthDate}
+                />}
               </div>
               
               <div className="border-t pt-4 space-y-2">
@@ -581,6 +586,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
                   kittens={kittensData}
                   onChange={setKittensData}
                   suggestedCount={kittenCount}
+                  quickNotes={!isEditing}
                 />
               </div>
             </div>

@@ -16,6 +16,7 @@ export interface KittenPayloadInput {
   notes?: string;
   birthWeight?: number | null;
   complicationType?: string | null;
+  complicationNotes?: string | null;
 }
 
 export interface KittenRowPayload {
@@ -29,6 +30,7 @@ export interface KittenRowPayload {
   notes?: string | null;
   birth_weight?: number | null;
   complication_type?: string | null;
+  complication_notes?: string | null;
   in_breeding?: boolean;
 }
 
@@ -44,5 +46,6 @@ export function kittenToDb(kitten: KittenPayloadInput): KittenRowPayload {
   if (kitten.notes !== undefined) row.notes = kitten.notes || null;
   if (kitten.birthWeight !== undefined) row.birth_weight = kitten.birthWeight || null;
   if (kitten.complicationType !== undefined) row.complication_type = kitten.complicationType || null;
+  if (kitten.complicationNotes !== undefined) row.complication_notes = kitten.complicationNotes || null;
   return row;
 }

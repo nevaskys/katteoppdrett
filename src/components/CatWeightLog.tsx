@@ -1,54 +1,38 @@
 import { useState } from 'react';
 import { format } from 'date-fns';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { Pencil, Plus, Scale, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { catWeightPayload } from '@/lib/catWeight';
+import { deleteCatWeight, useCatWeightEntries, useRefreshCatWeights, writeCatWeight } from '@/hooks/useCatWeightEntries';
 
 interface EntryForm { id?: string; date: string; weight: string; notes: string }
 
 export function CatWeightLog({ catId }: { catId: string }) {
-  const qc = useQueryClient();
-  const key = ['cat-weight-entries', catId];
+  const refresh = useRefreshCatWeights();
   const [form, setForm] = useState<EntryForm | null>(null);
-  const { data: rows = [], isLoading, isError, refetch } = useQuery({
-    queryKey: key,
-    queryFn: async () => {
-      const { data, error } = await supabase.from('cat_weight_entries')
-        .select('id, entry_date, weight_kg, notes').eq('cat_id', catId)
-        .order('entry_date', { ascending: false }).order('created_at', { ascending: false });
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
+  const { data: rows = [], isLoading, isError, refetch } = useCatWeightEntries(catId);
   const save = useMutation({
     mutationFn: async (f: EntryForm) => {
-      const payload = catWeightPayload(f.date, f.weight, f.notes);
-      if (f.id) {
-        const { error } = await supabase.from('cat_weight_entries').update(payload).eq('id', f.id).eq('cat_id', catId);
-        if (error) throw error;
-      } else {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) throw new Error('Du må være logget inn.');
-        const { error } = await supabase.from('cat_weight_entries').insert({ ...payload, cat_id: catId, user_id: user.id });
-        if (error) throw error;
-      }
+      const existing = f.id ? rows.find(row => row.id === f.id) : undefined;
+      if (f.id && !existing) throw new Error('Registreringen finnes ikke lenger.');
+      await writeCatWeight(catId, f, existing);
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: key }); setForm(null); toast.success('Vekt og notat lagret'); },
+    onSuccess: () => { refresh(); setForm(null); toast.success('Vekt og notat lagret'); },
     onError: () => toast.error('Kunne ikke lagre registreringen. Prøv igjen.'),
   });
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('cat_weight_entries').delete().eq('id', id).eq('cat_id', catId);
-      if (error) throw error;
+      const existing = rows.find(row => row.id === id);
+      if (!existing) throw new Error('Registreringen finnes ikke lenger.');
+      await deleteCatWeight(catId, existing);
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: key }); toast.success('Registrering slettet'); },
+    onSuccess: () => { refresh(); toast.success('Registrering slettet'); },
     onError: () => toast.error('Kunne ikke slette registreringen.'),
   });
   const latestWeight = rows.find((r) => r.weight_kg !== null);

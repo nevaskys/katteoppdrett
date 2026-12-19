@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { kittenToDb } from './kittenPayload';
 
 describe('kittenToDb', () => {
+  it('lagrer merking og beskrivelse fra nytt kull uten å endre vektloggen', () => {
+    const row = kittenToDb({ litterId: 'l1', complicationType: 'stillborn', complicationNotes: 'Født uten livstegn', notes: 'Fødselsnotat' });
+    expect(row).toEqual({ litter_id: 'l1', complication_type: 'stillborn', complication_notes: 'Født uten livstegn', notes: 'Fødselsnotat' });
+    expect(kittenToDb({ litterId: 'l1', name: 'Rød' })).not.toHaveProperty('complication_notes');
+  });
   it('marks a kitten kept in the own cattery for breeding without clearing its history', () => {
     const row = kittenToDb({ litterId: 'l1', status: 'keeping' });
     expect(row).toEqual({ litter_id: 'l1', status: 'keeping', in_breeding: true });

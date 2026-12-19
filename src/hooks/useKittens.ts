@@ -43,6 +43,7 @@ export interface KittenInput {
   notes?: string;
   birthWeight?: number | null;
   complicationType?: ComplicationType;
+  complicationNotes?: string | null;
 }
 
 export function useKittensByLitter(litterId: string | undefined, options?: { prepareFromLitter?: boolean }) {

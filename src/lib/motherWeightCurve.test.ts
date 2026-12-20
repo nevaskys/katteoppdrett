@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { comparisonRows, motherWeightComparison } from './motherWeightCurve';
+import { comparisonRows, motherWeightComparison, motherWeightTimeline } from './motherWeightCurve';
 
 const litters = [
   { id: 'old', name: 'Kull 1', matingDate: '2025-03-01', birthDate: '2025-05-05' },
@@ -12,6 +12,28 @@ const weights = [
   { date: '2026-09-01', weight: 4100 },
   { date: '2026-10-11', weight: 4900 },
 ];
+
+describe('mother weight by actual weighing date', () => {
+  it('keeps all weighings in chronological order with known litter names', () => {
+    const points = motherWeightTimeline([...weights].reverse(), litters);
+    expect(points.map((p) => p.date)).toEqual(weights.map((p) => p.date));
+    expect(points.map((p) => p.litterName)).toEqual([null, 'Kull 1', 'Kull 1', 'Kull 2', 'Kull 2']);
+  });
+  it('keeps earlier weighings when mating dates are missing, using birth only for the label', () => {
+    const points = motherWeightTimeline(weights, litters.map((l) => ({ ...l, matingDate: null })));
+    expect(points).toHaveLength(weights.length);
+    expect(points[1].litterName).toBe('Kull 1');
+    expect(points[4].litterName).toBeNull();
+  });
+  it('uses saved litter origin even when no litter dates are known', () => {
+    const points = motherWeightTimeline([{ date: '2026-10-11', weight: 4900, sourceLitterId: 'old' }], litters.map((l) => ({ ...l, matingDate: null, birthDate: null })));
+    expect(points[0].litterName).toBe('Kull 1');
+  });
+  it('retains separate weighings on the same date and leaves unknown links unlabelled', () => {
+    const points = motherWeightTimeline([{ date: '2026-10-11', weight: 4900 }, { date: '2026-10-11', weight: 4950, sourceLitterId: 'missing' }], litters);
+    expect(points.map((p) => [p.weight, p.litterName])).toEqual([[4900, 'Kull 2'], [4950, null]]);
+  });
+});
 
 describe('mother weight compared between litters', () => {
   it('places both litters on days after first mating', () => {

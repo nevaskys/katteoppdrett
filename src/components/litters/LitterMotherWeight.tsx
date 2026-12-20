@@ -22,7 +22,7 @@ function SharedMotherWeight({ litter }: { litter: Litter }) {
   const { data: rows = [], isLoading, isError, refetch } = useCatWeightEntries(litter.motherId);
   const refresh = useRefreshCatWeights();
   const [draft, setDraft] = useState<{ original: SharedCatWeight[]; entries: MotherWeightEntry[] } | null>(null);
-  const entries = rows.filter(row => row.weight_kg !== null).map(row => ({ id: row.id, date: row.entry_date, weight: Math.round(row.weight_kg! * 1000), notes: row.notes ?? undefined }));
+  const entries = rows.filter(row => row.weight_kg !== null).map(row => ({ id: row.id, date: row.entry_date, weight: Math.round(row.weight_kg! * 1000), notes: row.notes ?? undefined, sourceLitterId: row.sourceLitterId }));
   const latest = entries[0];
   const save = useMutation({
     mutationFn: async () => {

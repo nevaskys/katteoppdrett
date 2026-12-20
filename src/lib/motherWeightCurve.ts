@@ -22,11 +22,7 @@ const day = (value: string | null) => {
  * is saved), so earlier litters can be compared with it. A litter without the date
  * the axis needs is left out rather than estimated.
  */
-export function motherWeightComparison(
-  weights: { date: string; weight: number }[],
-  litters: MotherLitterRef[],
-  currentId: string,
-): { axis: CurveAxis | null; current: LitterCurve | null; previous: LitterCurve[]; skipped: number } {
+function litterWindows(litters: MotherLitterRef[]) {
   const windows = litters.flatMap((litter) => {
     const mating = day(litter.matingDate);
     const birth = day(litter.birthDate);
@@ -39,6 +35,28 @@ export function motherWeightComparison(
     const next = windows[i + 1];
     if (next && next.start <= w.end) w.end = addDays(next.start, -1);
   });
+  return windows;
+}
+
+/** All actual weighings, including those outside a known litter period. Explicit origin takes precedence. */
+export function motherWeightTimeline(weights: { date: string; weight: number; sourceLitterId?: string }[], litters: MotherLitterRef[]) {
+  const windows = litterWindows(litters);
+  return weights.flatMap((entry) => {
+    const date = day(entry.date);
+    if (!date || !Number.isFinite(entry.weight)) return [];
+    const litter = entry.sourceLitterId
+      ? litters.find((l) => l.id === entry.sourceLitterId)
+      : windows.find((w) => date >= w.start && date <= w.end)?.litter;
+    return [{ date: entry.date, timestamp: date.getTime(), weight: entry.weight, litterName: litter?.name ?? null }];
+  }).sort((a, b) => a.timestamp - b.timestamp);
+}
+
+export function motherWeightComparison(
+  weights: { date: string; weight: number }[],
+  litters: MotherLitterRef[],
+  currentId: string,
+): { axis: CurveAxis | null; current: LitterCurve | null; previous: LitterCurve[]; skipped: number } {
+  const windows = litterWindows(litters);
 
   const current = windows.find((w) => w.litter.id === currentId);
   const axis: CurveAxis | null = current ? (current.mating ? 'mating' : 'birth') : null;

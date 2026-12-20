@@ -34,3 +34,5 @@
 - [x] Katt: helserapporter (DNA fra MyCatDNA, Felome o.l.) med vedlegg, HD-røntgen med venstre og høyre hofte, og fri registrering av flere vaksiner uten foreslåtte datoer.
 - [x] Vekt på mor: kurve på kullet med sammenlikning mot tidligere kull.
 - [x] Kattungeoversikt: vis alle registrerte vaksiner, ikke bare den siste.
+
+- [x] Vekt på mor: behold sammenlikning mellom kull og legg til sammenhengende kurve etter veiedato med kullnavn i parentes; kontrollert mobil/stor skjerm, også uten parringsdato eller fødselsdato.

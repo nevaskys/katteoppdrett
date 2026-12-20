@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Cat, Loader2, Mail, Lock, ArrowLeft } from 'lucide-react';
+import { Loader2, Mail, Lock, ArrowLeft } from 'lucide-react';
+import CatFamilyIllustration from '@/components/CatFamilyIllustration';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +36,18 @@ const initialLinkType = new URLSearchParams(window.location.hash.substring(1)).g
 type AuthFormData = z.infer<typeof authSchema>;
 type ResetFormData = z.infer<typeof resetSchema>;
 type NewPasswordFormData = z.infer<typeof newPasswordSchema>;
+
+function AuthBrand() {
+  return (
+    <div className="space-y-3">
+      <Link to="/" className="inline-flex items-center gap-2 text-xl font-semibold">
+        <img src="/favicon.png" alt="" className="h-8 w-8 rounded-lg" />
+        BreedingBoard
+      </Link>
+      <CatFamilyIllustration className="mx-auto w-full max-w-sm" />
+    </div>
+  );
+}
 
 export default function Auth() {
   const navigate = useNavigate();
@@ -156,11 +169,9 @@ export default function Auth() {
   if (isSettingNewPassword) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <div className="w-full max-w-sm space-y-6">
+        <div className="w-full max-w-md space-y-6 rounded-2xl border bg-card/95 p-6 shadow-lg shadow-primary/5">
           <div className="text-center space-y-2">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-              <Cat className="h-8 w-8 text-primary" />
-            </div>
+            <AuthBrand />
             <h1 className="text-2xl font-bold">{isInvite ? 'Velkommen!' : 'Sett nytt passord'}</h1>
             <p className="text-muted-foreground">
               {isInvite ? 'Velg et passord for kontoen din.' : 'Skriv inn ditt nye passord nedenfor.'}
@@ -220,11 +231,9 @@ export default function Auth() {
   if (isResetPassword) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <div className="w-full max-w-sm space-y-6">
+        <div className="w-full max-w-md space-y-6 rounded-2xl border bg-card/95 p-6 shadow-lg shadow-primary/5">
           <div className="text-center space-y-2">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-              <Cat className="h-8 w-8 text-primary" />
-            </div>
+            <AuthBrand />
             <h1 className="text-2xl font-bold">Glemt passord</h1>
             <p className="text-muted-foreground">
               Skriv inn e-postadressen din, så sender vi deg en lenke for å tilbakestille passordet.
@@ -274,12 +283,10 @@ export default function Auth() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <div className="w-full max-w-sm space-y-6">
+      <div className="w-full max-w-md space-y-6 rounded-2xl border bg-card/95 p-6 shadow-lg shadow-primary/5">
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-            <Cat className="h-8 w-8 text-primary" />
-          </div>
-          <h1 className="text-2xl font-bold">Katteoppdrett</h1>
+          <AuthBrand />
+          <h1 className="text-2xl font-bold">Logg inn</h1>
           <p className="text-muted-foreground">
             Logg inn for å fortsette
           </p>

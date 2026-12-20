@@ -7,28 +7,7 @@ import { CatsCategoryIcon, LittersCatIcon, EconomyCatIcon, ResultsCatIcon } from
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import motherCat from '@/assets/breedingboard-mother-cat.png.asset.json';
-import kittens from '@/assets/breedingboard-kittens.png.asset.json';
-
-/** One cat silhouette, coloured by its background class. */
-function CatShape({ url, className, testId }: { url: string; className: string; testId: string }) {
-  return (
-    <div
-      data-testid={testId}
-      className={className}
-      style={{
-        maskImage: `url(${url})`,
-        WebkitMaskImage: `url(${url})`,
-        maskSize: 'contain',
-        WebkitMaskSize: 'contain',
-        maskRepeat: 'no-repeat',
-        WebkitMaskRepeat: 'no-repeat',
-        maskPosition: 'bottom',
-        WebkitMaskPosition: 'bottom',
-      }}
-    />
-  );
-}
+import CatFamilyIllustration from '@/components/CatFamilyIllustration';
 
 const features = [
   {
@@ -206,21 +185,7 @@ export default function Landing() {
               Fra første paring til kattungene flytter hjemmefra. Med BreedingBoard får du oversikt over kattene dine,
               kull, helse, økonomi og utstillinger – enten du sitter ved datamaskinen eller har hendene fulle av kattunger.
             </p>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-0 left-0 aspect-[1503/657] w-full"
-            >
-              <CatShape
-                url={motherCat.url}
-                testId="landing-cat-silhouette"
-                className="absolute inset-0 bg-primary/20"
-              />
-              <CatShape
-                url={kittens.url}
-                testId="landing-kittens"
-                className="absolute inset-0 bg-[color-mix(in_srgb,hsl(var(--primary))_50%,hsl(var(--background)))]"
-              />
-            </div>
+            <CatFamilyIllustration testPrefix="landing" className="!absolute bottom-0 left-0 w-full" />
           </div>
           <div className="rounded-2xl border bg-card/95 p-6 shadow-lg shadow-primary/5">
             <InterestForm />

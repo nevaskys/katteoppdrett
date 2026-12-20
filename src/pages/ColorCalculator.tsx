@@ -1,0 +1,209 @@
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, Check, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  BASE_COLOR_LABELS, BaseColor, Carrier, FEMALE_COLORS, MALE_COLORS, Outcome, ParentColor,
+  calculateColors, defaultParent, impossible, percent, possible,
+} from '@/lib/coatColor';
+
+const CARRIER_LABELS: Record<Carrier, string> = { unknown: 'Vet ikke', yes: 'Ja', no: 'Nei' };
+
+function CarrierSelect({ id, label, value, onChange }: { id: string; label: string; value: Carrier; onChange: (v: Carrier) => void }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <Label htmlFor={id} className="text-sm font-normal">{label}</Label>
+      <Select value={value} onValueChange={(v) => onChange(v as Carrier)}>
+        <SelectTrigger id={id} className="h-10 w-28 shrink-0"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          {(['unknown', 'yes', 'no'] as Carrier[]).map((c) => <SelectItem key={c} value={c}>{CARRIER_LABELS[c]}</SelectItem>)}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+function ParentCard({ who, title, symbol, symbolClass, colors, value, onChange }: {
+  who: string; title: string; symbol: string; symbolClass: string; colors: BaseColor[];
+  value: ParentColor; onChange: (v: ParentColor) => void;
+}) {
+  const set = (patch: Partial<ParentColor>) => onChange({ ...value, ...patch });
+  const dilute = value.base === 'blue' || value.base === 'cream' || value.base === 'bluetortie';
+  const toggles: { key: 'silver' | 'white' | 'point'; label: string }[] = [
+    { key: 'silver', label: 'Sølv / smoke' },
+    { key: 'white', label: 'Med hvitt' },
+    { key: 'point', label: 'Maske (colourpoint)' },
+  ];
+  return (
+    <section className="stat-card space-y-4" data-testid={`parent-${who}`}>
+      <h2 className="text-lg font-semibold flex items-center gap-2"><span className={symbolClass}>{symbol}</span> {title}</h2>
+
+      <div className="space-y-2">
+        <Label htmlFor={`${who}-base`}>Farge</Label>
+        <Select value={value.base} onValueChange={(v) => set({ base: v as BaseColor })}>
+          <SelectTrigger id={`${who}-base`} className="h-11"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {colors.map((c) => <SelectItem key={c} value={c}>{BASE_COLOR_LABELS[c]}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor={`${who}-pattern`}>Mønster</Label>
+        <Select value={value.tabby ? 'tabby' : 'solid'} onValueChange={(v) => set({ tabby: v === 'tabby' })}>
+          <SelectTrigger id={`${who}-pattern`} className="h-11"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="solid">Ensfarget (solid)</SelectItem>
+            <SelectItem value="tabby">Tabby</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="space-y-3">
+        {toggles.map((t) => (
+          <div key={t.key} className="flex items-center justify-between gap-3">
+            <Label htmlFor={`${who}-${t.key}`} className="font-normal">{t.label}</Label>
+            <Switch id={`${who}-${t.key}`} checked={value[t.key]} onCheckedChange={(c) => set({ [t.key]: c })} />
+          </div>
+        ))}
+      </div>
+
+      <div className="space-y-3 border-t pt-4">
+        <div>
+          <h3 className="text-sm font-semibold">Skjulte anlegg</h3>
+          <p className="text-xs text-muted-foreground">Fra DNA-test, foreldre eller tidligere kull. La stå «Vet ikke» hvis du er usikker.</p>
+        </div>
+        {!dilute && <CarrierSelect id={`${who}-c-dilute`} label="Bærer fortynning (blå / creme)" value={value.carriesDilute} onChange={(v) => set({ carriesDilute: v })} />}
+        {value.tabby && <CarrierSelect id={`${who}-c-solid`} label="Bærer ensfarget (solid)" value={value.carriesSolid} onChange={(v) => set({ carriesSolid: v })} />}
+        {!value.point && <CarrierSelect id={`${who}-c-point`} label="Bærer maske (colourpoint)" value={value.carriesPoint} onChange={(v) => set({ carriesPoint: v })} />}
+        {value.silver && <CarrierSelect id={`${who}-c-nonsilver`} label="Bærer også uten sølv" value={value.carriesNonSilver} onChange={(v) => set({ carriesNonSilver: v })} />}
+        {value.white && <CarrierSelect id={`${who}-c-nonwhite`} label="Bærer også uten hvitt" value={value.carriesNonWhite} onChange={(v) => set({ carriesNonWhite: v })} />}
+        {dilute && !value.tabby && value.point && !value.silver && !value.white && (
+          <p className="text-xs text-muted-foreground">Ingen skjulte anlegg å oppgi for denne katten.</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function Bars({ items, estimated }: { items: Outcome[]; estimated: boolean }) {
+  return (
+    <ul className="space-y-2">
+      {items.map((o) => (
+        <li key={o.key}>
+          <div className="flex items-baseline justify-between gap-3 text-sm">
+            <span>{o.label}</span>
+            <span className="tabular-nums text-muted-foreground">{estimated ? 'ca. ' : ''}{percent(o.probability)}</span>
+          </div>
+          <div className="mt-1 h-2 rounded-full bg-muted">
+            <div className="h-2 rounded-full bg-primary" style={{ width: `${Math.max(2, o.probability * 100)}%` }} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function NotPossible({ items }: { items: string[] }) {
+  if (!items.length) return <p className="text-sm text-muted-foreground">Ingenting er utelukket her.</p>;
+  return (
+    <ul className="space-y-1 text-sm">
+      {items.map((label) => (
+        <li key={label} className="flex items-center gap-2"><X className="h-4 w-4 shrink-0 text-destructive" aria-hidden />{label}</li>
+      ))}
+    </ul>
+  );
+}
+
+export default function ColorCalculator() {
+  const [mother, setMother] = useState<ParentColor>(defaultParent);
+  const [father, setFather] = useState<ParentColor>(defaultParent);
+  const result = useMemo(() => calculateColors(mother, father), [mother, father]);
+  const est = result.estimated;
+
+  return (
+    <div className="space-y-6 max-w-4xl">
+      <div className="page-header">
+        <Button asChild variant="ghost" size="sm" className="-ml-2 mb-2">
+          <Link to="/test-mating"><ArrowLeft className="mr-1 h-4 w-4" />Testparring</Link>
+        </Button>
+        <h1 className="page-title">Fargekalkulator</h1>
+        <p className="text-muted-foreground">
+          Velg farge på mor og far, og se hvilke farger kattungene kan få – og hvilke de ikke kan få.
+        </p>
+      </div>
+
+      <ol className="stat-card list-decimal space-y-1 pl-9 text-sm text-muted-foreground">
+        <li>Velg morens synlige farge, mønster, sølv, hvitt og maske.</li>
+        <li>Oppgi skjulte anlegg du kjenner til hos mor.</li>
+        <li>Gjør det samme for far.</li>
+        <li>Resultatet under oppdateres med en gang, delt på hunner og hanner.</li>
+        <li>Har du DNA-test, velger du «Ja» eller «Nei» på skjulte anlegg for nøyaktige prosenter.</li>
+      </ol>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <ParentCard who="mother" title="Mor" symbol="♀" symbolClass="text-pink-500" colors={FEMALE_COLORS} value={mother} onChange={setMother} />
+        <ParentCard who="father" title="Far" symbol="♂" symbolClass="text-blue-500" colors={MALE_COLORS} value={father} onChange={setFather} />
+      </div>
+
+      <section className="space-y-4" aria-label="Resultat">
+        <h2 className="flex items-center gap-2 text-xl font-semibold"><Check className="h-5 w-5 text-primary" aria-hidden />Kattungene kan bli</h2>
+        {est && (
+          <p className="text-sm text-muted-foreground">
+            Prosentene er anslag fordi minst ett skjult anlegg står som «Vet ikke». Hva som er mulig og umulig, gjelder uansett.
+          </p>
+        )}
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="stat-card space-y-3" data-testid="result-females">
+            <h3 className="font-semibold"><span className="text-pink-500">♀</span> Hunner</h3>
+            <Bars items={possible(result.females)} estimated={est} />
+          </div>
+          <div className="stat-card space-y-3" data-testid="result-males">
+            <h3 className="font-semibold"><span className="text-blue-500">♂</span> Hanner</h3>
+            <Bars items={possible(result.males)} estimated={est} />
+          </div>
+        </div>
+        <div className="stat-card grid gap-5 sm:grid-cols-2" data-testid="result-traits">
+          {result.traits.map((t) => (
+            <div key={t.label} className="space-y-2">
+              <h3 className="font-semibold">{t.label}</h3>
+              <Bars items={possible(t.options)} estimated={est} />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-4" aria-label="Kan ikke bli">
+        <h2 className="flex items-center gap-2 text-xl font-semibold"><X className="h-5 w-5 text-destructive" aria-hidden />Kattungene kan ikke bli</h2>
+        <div className="stat-card grid gap-5 sm:grid-cols-3" data-testid="result-impossible">
+          <div className="space-y-2">
+            <h3 className="font-semibold"><span className="text-pink-500">♀</span> Hunner</h3>
+            <NotPossible items={impossible(result.females).map((o) => o.label)} />
+          </div>
+          <div className="space-y-2">
+            <h3 className="font-semibold"><span className="text-blue-500">♂</span> Hanner</h3>
+            <NotPossible items={[...impossible(result.males).map((o) => o.label), 'Skilpadde (svært sjelden hos hanner)']} />
+          </div>
+          <div className="space-y-2">
+            <h3 className="font-semibold">Mønster og tegninger</h3>
+            <NotPossible items={result.traits.flatMap((t) => impossible(t.options).map((o) => o.label))} />
+          </div>
+        </div>
+      </section>
+
+      <div className="stat-card space-y-2 text-sm text-muted-foreground">
+        <h2 className="font-semibold text-foreground">Godt å vite</h2>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Kalkulatoren følger vanlig arvegang for rødt (kjønnsbundet), fortynning, tabby/ensfarget, sølv, hvitt og maske.</li>
+          <li>Røde og creme katter viser ofte tabbymønster selv om de er ensfarget genetisk.</li>
+          <li>Sølv på en ensfarget katt kalles smoke. Mengden hvitt kan ikke beregnes.</li>
+          <li>Golden, sunshine (corin), sjokolade, lilla, cinnamon og fawn er ikke med.</li>
+          <li>Resultatet er veiledende. Sjeldne unntak og feil oppgitt farge på foreldrene kan gi andre utfall.</li>
+        </ul>
+      </div>
+    </div>
+  );
+}

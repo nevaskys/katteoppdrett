@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
-import { Upload, Clipboard, Heart, Loader2, Sparkles, Info } from 'lucide-react';
+import { Upload, Clipboard, Heart, Loader2, Sparkles, Info, Palette } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useCats } from '@/hooks/useCats';
 import { MatingCatIcon } from '@/components/CategoryCatIcons';
 import { Button } from '@/components/ui/button';
@@ -278,6 +279,9 @@ export default function TestMating() {
         <p className="text-muted-foreground">
           Beregn innavelskoeffisient (COI) basert på Wright's formel
         </p>
+        <Button asChild variant="outline" className="mt-3 h-11">
+          <Link to="/test-mating/colors"><Palette className="mr-2 h-4 w-4" />Fargekalkulator</Link>
+        </Button>
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">

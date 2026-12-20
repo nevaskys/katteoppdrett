@@ -21,6 +21,7 @@ import LitterStats from "./pages/LitterStats";
 import EconomyPage from "./pages/EconomyPage";
 import TasksPage from "./pages/TasksPage";
 import TestMating from "./pages/TestMating";
+import ColorCalculator from "./pages/ColorCalculator";
 import JudgingResultsList from "./pages/JudgingResultsList";
 import JudgingResultDetail from "./pages/JudgingResultDetail";
 import JudgingResultForm from "./pages/JudgingResultForm";
@@ -64,6 +65,7 @@ const App = () => (
                     <Route path="/tasks" element={<TasksPage />} />
                     <Route path="/tasks/new" element={<TasksPage />} />
                     <Route path="/test-mating" element={<TestMating />} />
+                    <Route path="/test-mating/colors" element={<ColorCalculator />} />
                     <Route path="/judging-results" element={<JudgingResultsList />} />
                     <Route path="/judging-results/new" element={<JudgingResultForm />} />
                     <Route path="/judging-results/:id" element={<JudgingResultDetail />} />

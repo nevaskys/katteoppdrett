@@ -1,3 +1,4 @@
+import { useEnteredBy, useFosterAccount } from '@/hooks/useFoster';
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -22,11 +23,13 @@ export function KittenNotesLog({ kittenId, compact = false }: { kittenId: string
   const qc = useQueryClient();
   const key = ['kitten-notes', kittenId];
   const [form, setForm] = useState<NoteForm | null>(null);
+  const { isFoster } = useFosterAccount();
+  const enteredBy = useEnteredBy();
   const { data: rows = [], isLoading, isError, refetch } = useQuery({
     queryKey: key,
     queryFn: async () => {
       const { data, error } = await supabase.from('kitten_notes')
-        .select('id, note_date, note, category').eq('kitten_id', kittenId)
+        .select('id, note_date, note, category, created_by').eq('kitten_id', kittenId)
         .order('note_date', { ascending: false }).order('created_at', { ascending: false }).order('id', { ascending: false });
       if (error) throw error;
       return data ?? [];
@@ -73,9 +76,10 @@ export function KittenNotesLog({ kittenId, compact = false }: { kittenId: string
               <div className="min-w-0 flex-1">
                 <p className="text-sm"><strong>{categories[categoryOf(r.category)]}</strong> · <time className="text-muted-foreground" dateTime={r.note_date}>{format(new Date(`${r.note_date}T12:00:00`), 'dd.MM.yyyy')}</time></p>
                 <p className="mt-1 whitespace-pre-wrap break-words text-sm">{r.note}</p>
+                {enteredBy(r.created_by) && <p className="mt-1 text-xs text-muted-foreground">{enteredBy(r.created_by)}</p>}
               </div>
               <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label="Rediger notat" onClick={() => setForm({ id: r.id, date: r.note_date, note: r.note, category: categoryOf(r.category) })}><Pencil className="h-4 w-4" /></Button>
-              {!compact && <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label="Slett notat" disabled={remove.isPending} onClick={() => { if (window.confirm('Slette dette notatet?')) remove.mutate(r.id); }}><Trash2 className="h-4 w-4" /></Button>}
+              {!compact && !isFoster && <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label="Slett notat" disabled={remove.isPending} onClick={() => { if (window.confirm('Slette dette notatet?')) remove.mutate(r.id); }}><Trash2 className="h-4 w-4" /></Button>}
             </li>
           ))}
         </ul>
@@ -88,7 +92,7 @@ export function KittenNotesLog({ kittenId, compact = false }: { kittenId: string
               <div className="space-y-1"><Label htmlFor="kitten-note-category">Type registrering</Label><Select value={form.category} onValueChange={(v: Category) => setForm({ ...form, category: v })}><SelectTrigger id="kitten-note-category"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(categories).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></div>
               <div className="space-y-1"><Label htmlFor="kitten-note-date">Dato</Label><Input id="kitten-note-date" type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
               <div className="space-y-1"><Label htmlFor="kitten-note-text">{form.category === 'note' ? 'Notat' : 'Beskrivelse (valgfritt)'}</Label><Textarea id="kitten-note-text" rows={3} required={form.category === 'note'} placeholder="For eksempel preparat eller hva som ble gjort" maxLength={4000} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} /></div>
-              <PrivacyHint />
+              <PrivacyHint shared />
               <DialogFooter><Button type="button" variant="outline" disabled={save.isPending} onClick={() => setForm(null)}>Avbryt</Button><Button type="submit" disabled={save.isPending}>{save.isPending ? 'Lagrer…' : 'Lagre'}</Button></DialogFooter>
             </form>
           )}

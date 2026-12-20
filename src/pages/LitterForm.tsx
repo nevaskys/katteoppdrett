@@ -1,3 +1,5 @@
+import { PrivacyHint } from '@/components/PrivacyHint';
+import { useFosterAccount } from '@/hooks/useFoster';
 import { useState } from 'react';
 import { kittenStatus } from '@/lib/kittenStatus';
 import { useParams, useNavigate, Link } from 'react-router-dom';
@@ -96,6 +98,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
   const createLitterMutation = useCreateLitter();
   const updateLitterMutation = useUpdateLitterNew();
   const saveKittensMutation = useSaveKittens();
+  const { isFoster } = useFosterAccount();
   
   const [motherWeightLog, setMotherWeightLog] = useState<MotherWeightEntry[]>(() => existingLitter?.motherWeightLog ?? []);
   const [pregnancyNotesLog, setPregnancyNotesLog] = useState<PregnancyNoteEntry[]>(() => existingLitter?.pregnancyNotesLog ?? []);
@@ -196,7 +199,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
       kittenCount: savesKittenList ? kittensData.length : data.kittenCount ?? null,
       nrrRegistered: data.nrrRegistered || false,
       evaluation: data.evaluation || null,
-      buyersInfo: data.buyersInfo || null,
+      ...(isFoster ? {} : { buyersInfo: data.buyersInfo || null }),
       notes: data.notes || null,
       images: litterImages,
     };
@@ -417,7 +420,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
             </div>
             
             {/* Receipts button at bottom left */}
-            {isEditing && existingLitter && (
+            {isEditing && existingLitter && !isFoster && (
               <div className="border-t pt-4 flex justify-start">
                 <ReceiptsButton
                   images={litterImages}
@@ -491,7 +494,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
             </div>
             
             {/* Receipts button at bottom left */}
-            {isEditing && existingLitter && (
+            {isEditing && existingLitter && !isFoster && (
               <div className="border-t pt-4 flex justify-start">
                 <ReceiptsButton
                   images={litterImages}
@@ -518,6 +521,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
               
               {/* Pregnancy notes log */}
               <PregnancyNotesLog
+                canDelete={!isFoster}
                 entries={pregnancyNotesLog}
                 onChange={setPregnancyNotesLog}
               />
@@ -525,6 +529,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
               {/* Mother weight log */}
               <div className="border-t pt-4">
                 {existingLitter?.motherId ? <LitterMotherWeight litter={{ ...existingLitter, matingDateFrom, birthDate }} /> : <MotherWeightLog
+                  canDelete={!isFoster}
                   entries={motherWeightLog}
                   onChange={setMotherWeightLog}
                   matingDate={matingDateFrom}
@@ -545,7 +550,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
             </div>
             
             {/* Receipts button at bottom left */}
-            {isEditing && existingLitter && (
+            {isEditing && existingLitter && !isFoster && (
               <div className="border-t pt-4 flex justify-start">
                 <ReceiptsButton
                   images={litterImages}
@@ -587,12 +592,13 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
                   onChange={setKittensData}
                   suggestedCount={kittenCount}
                   quickNotes={!isEditing}
+                  ownerView={!isFoster}
                 />
               </div>
             </div>
             
             {/* Receipts button at bottom left */}
-            {isEditing && existingLitter && (
+            {isEditing && existingLitter && !isFoster && (
               <div className="border-t pt-4 flex justify-start">
                 <ReceiptsButton
                   images={litterImages}
@@ -623,7 +629,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
                 </div>
               </div>
               
-              <div className="space-y-2">
+{!isFoster && <div className="space-y-2">
                 <Label htmlFor="buyersInfo">Kjøpere / Fôrverter</Label>
                 <Textarea 
                   id="buyersInfo" 
@@ -631,7 +637,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
                   rows={3}
                   placeholder="Informasjon om hvem som har fått kattunger"
                 />
-              </div>
+              </div>}
               
               <div className="space-y-2">
                 <Label htmlFor="evaluation">Evaluering av kombinasjonen</Label>
@@ -645,7 +651,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
             </div>
             
             {/* Receipts button at bottom left */}
-            {isEditing && existingLitter && (
+            {isEditing && existingLitter && !isFoster && (
               <div className="border-t pt-4 flex justify-start">
                 <ReceiptsButton
                   images={litterImages}
@@ -656,6 +662,8 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
             )}
           </TabsContent>
         </Tabs>
+
+        <PrivacyHint shared />
 
         <div className="flex gap-3 justify-end">
           <Button type="button" variant="outline" asChild>

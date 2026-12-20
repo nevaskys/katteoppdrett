@@ -1,3 +1,5 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useFosterAccount } from '@/hooks/useFoster';
 import { ReactNode, type ComponentType, useState, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -64,16 +66,22 @@ export function Layout({ children }: LayoutProps) {
   const { signOut, user } = useAuth();
   const { getCatteryDisplayName } = useProfile();
   const { isAdmin } = useIsAdmin();
+  const { isFoster } = useFosterAccount();
+  const queryClient = useQueryClient();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   
   const catteryName = getCatteryDisplayName();
 
   const navItems = useMemo(() => {
+    // A foster home sees only the shared cat and her litters.
+    if (isFoster) return allNavItems.filter(item => item.path === '/cats' || item.path === '/litters');
     return allNavItems.filter(item => !item.adminOnly || isAdmin);
-  }, [isAdmin]);
+  }, [isAdmin, isFoster]);
 
   const handleSignOut = async () => {
     await signOut();
+    // Nothing from this account may be shown to the next person who signs in here.
+    queryClient.clear();
     toast.success(t('auth.logout'));
     navigate('/');
   };

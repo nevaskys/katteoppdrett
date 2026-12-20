@@ -1,3 +1,4 @@
+import { useFosterAccount } from '@/hooks/useFoster';
 import { useRef, useState } from 'react';
 import { Camera, ImagePlus, Loader2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -18,6 +19,7 @@ export function KittenPhotos({ kittenId, kittenName, photos, loading }: Props) {
   const [open, setOpen] = useState<KittenPhoto | null>(null);
   const add = useAddKittenPhotos();
   const remove = useRemoveKittenPhoto();
+  const { isFoster } = useFosterAccount();
 
   const handleFiles = (list: FileList | null) => {
     const files = Array.from(list ?? []);
@@ -78,10 +80,10 @@ export function KittenPhotos({ kittenId, kittenName, photos, loading }: Props) {
           {open && (
             <>
               <img src={open.url} alt={kittenName} className="max-h-[70vh] w-full rounded-md object-contain" />
-              <Button variant="destructive" className="min-h-11 justify-self-start" disabled={remove.isPending} onClick={() => handleRemove(open)}>
+              {!isFoster && <Button variant="destructive" className="min-h-11 justify-self-start" disabled={remove.isPending} onClick={() => handleRemove(open)}>
                 <Trash2 className="h-4 w-4 mr-2" />
                 {remove.isPending ? 'Sletter…' : 'Slett bildet'}
-              </Button>
+              </Button>}
             </>
           )}
         </DialogContent>

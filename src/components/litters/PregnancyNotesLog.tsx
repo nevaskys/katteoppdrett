@@ -9,11 +9,12 @@ import { Label } from '@/components/ui/label';
 import { PregnancyNoteEntry } from '@/types/litter';
 
 interface PregnancyNotesLogProps {
+  canDelete?: boolean;
   entries: PregnancyNoteEntry[];
   onChange: (entries: PregnancyNoteEntry[]) => void;
 }
 
-export function PregnancyNotesLog({ entries, onChange }: PregnancyNotesLogProps) {
+export function PregnancyNotesLog({ entries, onChange, canDelete = true }: PregnancyNotesLogProps) {
   const [newDate, setNewDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [newNote, setNewNote] = useState('');
 
@@ -102,7 +103,7 @@ export function PregnancyNotesLog({ entries, onChange }: PregnancyNotesLogProps)
                   {entry.note}
                 </p>
               </div>
-              <Button
+{canDelete && <Button
                 type="button"
                 variant="ghost"
                 size="sm"
@@ -110,7 +111,7 @@ export function PregnancyNotesLog({ entries, onChange }: PregnancyNotesLogProps)
                 className="text-destructive hover:text-destructive h-8 w-8 p-0"
               >
                 <Trash2 className="h-4 w-4" />
-              </Button>
+              </Button>}
             </div>
           ))}
         </div>

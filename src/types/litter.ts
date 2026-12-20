@@ -67,6 +67,8 @@ export interface Litter {
   images: string[]; // Receipts and documents
   createdAt: string;
   updatedAt: string;
+  /** Who last saved the litter (user id); shown when it was someone else. */
+  updatedBy?: string | null;
 }
 
 export const LITTER_STATUS_CONFIG: Record<LitterStatus, {

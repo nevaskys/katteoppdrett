@@ -1,3 +1,4 @@
+import { useFosterAccount } from '@/hooks/useFoster';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -19,6 +20,7 @@ export function LitterMotherWeight({ litter }: { litter: Litter }) {
 }
 
 function SharedMotherWeight({ litter }: { litter: Litter }) {
+  const { isFoster } = useFosterAccount();
   const { data: rows = [], isLoading, isError, refetch } = useCatWeightEntries(litter.motherId);
   const refresh = useRefreshCatWeights();
   const [draft, setDraft] = useState<{ original: SharedCatWeight[]; entries: MotherWeightEntry[] } | null>(null);
@@ -56,8 +58,8 @@ function SharedMotherWeight({ litter }: { litter: Litter }) {
       <Dialog open={draft !== null} onOpenChange={open => { if (!open && !save.isPending) setDraft(null); }}>
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Vekt på mor</DialogTitle><DialogDescription>Veiinger vises også på katten. Dagene regnes fra første parring og fødselsdato, hvis disse er registrert. Trykk Lagre for å lagre.</DialogDescription></DialogHeader>
-          {draft && <fieldset disabled={save.isPending} className="min-w-0"><MotherWeightLog entries={draft.entries} onChange={entries => setDraft({ ...draft, entries })} matingDate={litter.matingDateFrom || litter.matingDate} birthDate={litter.birthDate} /></fieldset>}
-          <PrivacyHint />
+          {draft && <fieldset disabled={save.isPending} className="min-w-0"><MotherWeightLog canDelete={!isFoster} entries={draft.entries} onChange={entries => setDraft({ ...draft, entries })} matingDate={litter.matingDateFrom || litter.matingDate} birthDate={litter.birthDate} /></fieldset>}
+          <PrivacyHint shared />
           <DialogFooter><Button variant="outline" disabled={save.isPending} onClick={() => setDraft(null)}>Avbryt</Button><Button disabled={save.isPending} onClick={() => save.mutate()}>{save.isPending ? 'Lagrer…' : 'Lagre'}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
@@ -66,6 +68,7 @@ function SharedMotherWeight({ litter }: { litter: Litter }) {
 }
 
 function LegacyMotherWeight({ litter }: { litter: Litter }) {
+  const { isFoster } = useFosterAccount();
   const [draft, setDraft] = useState<MotherWeightEntry[] | null>(null);
   const update = useUpdateLitterNew();
   const entries = [...(litter.motherWeightLog ?? [])].sort((a, b) => b.date.localeCompare(a.date));
@@ -90,8 +93,8 @@ function LegacyMotherWeight({ litter }: { litter: Litter }) {
             <DialogTitle>Vekt på mor</DialogTitle>
             <DialogDescription>Legg til veiinger med dato under drektighet og dieperioden. Trykk Lagre for å lagre vektloggen på dette kullet.</DialogDescription>
           </DialogHeader>
-          {draft && <fieldset disabled={update.isPending} className="min-w-0"><MotherWeightLog entries={draft} onChange={setDraft} matingDate={litter.matingDateFrom || litter.matingDate} birthDate={litter.birthDate} /></fieldset>}
-          <PrivacyHint />
+          {draft && <fieldset disabled={update.isPending} className="min-w-0"><MotherWeightLog canDelete={!isFoster} entries={draft} onChange={setDraft} matingDate={litter.matingDateFrom || litter.matingDate} birthDate={litter.birthDate} /></fieldset>}
+          <PrivacyHint shared />
           <DialogFooter>
             <Button variant="outline" disabled={update.isPending} onClick={() => setDraft(null)}>Avbryt</Button>
             <Button disabled={update.isPending} onClick={() => {

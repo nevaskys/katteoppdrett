@@ -1,3 +1,4 @@
+import { useEnteredBy, useFosterAccount } from '@/hooks/useFoster';
 import { isDeadKitten, kittenCountLabel } from '@/lib/kittenCounts';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
@@ -34,6 +35,8 @@ export default function LitterKittens() {
   const { data: litter, isLoading: litterLoading } = useLitterById(id);
   const { data: kittens = [], isLoading: kittensLoading, isFetching, isError, refetch } = useKittensByLitter(id, { prepareFromLitter: true });
   const { data: photos, isLoading: photosLoading } = useKittenPhotos(kittens);
+  const { isFoster } = useFosterAccount();
+  const enteredBy = useEnteredBy();
 
   // A saved zero count is already complete, even while the empty-list editor refetches.
   if (litterLoading || kittensLoading || (isFetching && kittens.length === 0 && (litter?.kittenCount ?? 0) > 0 && !isError)) {
@@ -86,7 +89,7 @@ export default function LitterKittens() {
                 <KittenWeightEditor litterId={litter.id} birthDate={litter.birthDate} />
                 <KittenWeightTracker litterId={litter.id} birthDate={litter.birthDate} />
                 <KittenNoteImport litterId={litter.id} litterName={litter.name} birthDate={litter.birthDate} />
-                <OwnerSummaryButton litter={litter} kittens={kittens} />
+                {!isFoster && <OwnerSummaryButton litter={litter} kittens={kittens} />}
               </div>
               <p className="mt-2 text-xs text-muted-foreground">Under «Kattunger» legger du inn fødselsdato, antall, fødselsvekt og fargekode.</p>
             </section>
@@ -152,12 +155,13 @@ export default function LitterKittens() {
                   {selected.notes && <div className="sm:col-span-2"><dt className="text-muted-foreground">Notater</dt><dd className="whitespace-pre-wrap">{selected.notes}</dd></div>}
                   {selected.complication_notes && <div className="sm:col-span-2"><dt className="text-muted-foreground">Komplikasjon / død</dt><dd className="whitespace-pre-wrap break-words">{selected.complication_notes}</dd></div>}
                 </dl>
+                {enteredBy(selected.updated_by, 'Sist endret') && <p className="mt-2 text-xs text-muted-foreground">{enteredBy(selected.updated_by, 'Sist endret')}</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
                   <KittenDetailsEditor key={selected.id} kitten={selected} />
-                  {!selected.complication_type && (
+                  {!isFoster && !selected.complication_type && (
                     <KeepKittenControl id={selected.id} name={selected.name} gender={selected.gender} status={selected.status} />
                   )}
-                  {!isDeadKitten(selected) && <OwnerSummaryButton litter={litter} kittens={kittens} kittenId={selected.id} />}
+                  {!isFoster && !isDeadKitten(selected) && <OwnerSummaryButton litter={litter} kittens={kittens} kittenId={selected.id} />}
                 </div>
               </section>
 

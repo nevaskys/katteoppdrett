@@ -1,3 +1,5 @@
+import { FosterSharing } from '@/components/FosterSharing';
+import { useFosterAccount } from '@/hooks/useFoster';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Edit, Trash2, Archive, ArchiveRestore, Cat as CatIcon, Loader2 } from 'lucide-react';
 import { useCat, useDeleteCat, useSetCatRetired } from '@/hooks/useCats';
@@ -27,6 +29,7 @@ export default function CatDetail() {
   const { data: cat, isLoading } = useCat(id);
   const deleteCatMutation = useDeleteCat();
   const setRetired = useSetCatRetired();
+  const { isFoster } = useFosterAccount();
 
   if (isLoading) {
     return (
@@ -74,6 +77,7 @@ export default function CatDetail() {
           {cat.name}
           {cat.retired && <Badge variant="secondary" className="ml-2 align-middle">Ikke i avl</Badge>}
         </h1>
+        {!isFoster && <>
         <Button
           variant="outline"
           onClick={() => setRetired.mutate({ id: cat.id, retired: !cat.retired })}
@@ -102,6 +106,7 @@ export default function CatDetail() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+        </>}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -171,13 +176,14 @@ export default function CatDetail() {
             </div>
           )}
 
-          <CatHealthRecords catId={cat.id} />
+          {!isFoster && cat.gender === 'female' && <FosterSharing catId={cat.id} catName={cat.name} />}
+          {!isFoster && <CatHealthRecords catId={cat.id} />}
           <CatWeightLog catId={cat.id} />
           <CatBehaviourLog catId={cat.id} isMale={cat.gender === 'male'} />
           <CatLitters catId={cat.id} isMale={cat.gender === 'male'} />
-          <CatMatingLog catId={cat.id} isMale={cat.gender === 'male'} />
+          {!isFoster && <CatMatingLog catId={cat.id} isMale={cat.gender === 'male'} />}
           {/* Judging Results Section */}
-          <CatJudgingResults catId={cat.id} catName={cat.name} birthDate={cat.birthDate || undefined} />
+          {!isFoster && <CatJudgingResults catId={cat.id} catName={cat.name} birthDate={cat.birthDate || undefined} />}
         </div>
       </div>
     </div>

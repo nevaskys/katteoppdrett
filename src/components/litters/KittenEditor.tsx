@@ -35,10 +35,12 @@ interface KittenEditorProps {
   onChange: (kittens: KittenData[]) => void;
   suggestedCount?: number;
   quickNotes?: boolean;
+  /** False for a foster home: no buyer field, and saved kittens cannot be removed. */
+  ownerView?: boolean;
 }
 
 
-export function KittenEditor({ kittens, onChange, suggestedCount, quickNotes = false }: KittenEditorProps) {
+export function KittenEditor({ kittens, onChange, suggestedCount, quickNotes = false, ownerView = true }: KittenEditorProps) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   // Auto-create kittens based on suggested count
@@ -154,7 +156,7 @@ export function KittenEditor({ kittens, onChange, suggestedCount, quickNotes = f
                   <Badge variant="secondary" className={KITTEN_STATUS_CLASS[kitten.status]}>
                     {KITTEN_STATUS_LABEL[kitten.status]}
                   </Badge>
-                  <Button
+{ownerView && <Button
                     type="button"
                     variant="ghost"
                     size="icon"
@@ -165,7 +167,7 @@ export function KittenEditor({ kittens, onChange, suggestedCount, quickNotes = f
                     }}
                   >
                     <Trash2 className="h-4 w-4" />
-                  </Button>
+                  </Button>}
                 </div>
               </div>
             </CardHeader>
@@ -253,14 +255,14 @@ export function KittenEditor({ kittens, onChange, suggestedCount, quickNotes = f
                     </Select>
                   </div>
                   
-                  <div className="space-y-2">
+{ownerView && <div className="space-y-2">
                     <Label>Interessert / Reservert av</Label>
                     <Input
                       value={kitten.reservedBy}
                       onChange={(e) => updateKitten(kitten.id, { reservedBy: e.target.value })}
                       placeholder="Navn på kjøper/interessent"
                     />
-                  </div>
+                  </div>}
                 </div>
                 
                 {!quickNotes && <div className="space-y-2 mt-4">

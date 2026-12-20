@@ -1,3 +1,4 @@
+import { FosterGate } from '@/components/FosterGate';
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -49,6 +50,7 @@ const App = () => (
             element={
               <ProtectedRoute>
                 <Layout>
+                  <FosterGate>
                   <Routes>
                     <Route path="/cats" element={<CatsList />} />
                     <Route path="/cats/new" element={<CatForm />} />
@@ -75,6 +77,7 @@ const App = () => (
                     <Route path="/settings" element={<SettingsPage />} />
                     <Route path="*" element={<NotFound />} />
                   </Routes>
+                  </FosterGate>
                 </Layout>
               </ProtectedRoute>
             }

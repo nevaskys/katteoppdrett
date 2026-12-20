@@ -1,3 +1,4 @@
+import { useFosterAccount } from '@/hooks/useFoster';
 import { useState, useMemo, useEffect } from 'react';
 import { Scale, Loader2, TrendingUp, AlertTriangle, TrendingDown, Plus, Save, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -47,6 +48,7 @@ interface KittenWeightTrackerProps {
 
 export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTrackerProps) {
   const [open, setOpen] = useState(false);
+  const { isFoster } = useFosterAccount();
   const { data: allKittens, isLoading } = useKittensByLitter(litterId);
   const kittens = useMemo(() => (allKittens ?? []).filter(k => !isDeadKitten(k)), [allKittens]);
   const colors = useMemo(() => kittenColors(kittens), [kittens]);
@@ -634,7 +636,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                               );
                             })}
                             <TableCell className="p-1">
-                              {isExtraDate && (
+                              {isExtraDate && !isFoster && (
                                 <Button
                                   variant="ghost"
                                   size="icon"

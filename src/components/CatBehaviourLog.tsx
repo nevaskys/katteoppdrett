@@ -1,3 +1,4 @@
+import { useEnteredBy, useFosterAccount } from '@/hooks/useFoster';
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -25,11 +26,13 @@ export function CatBehaviourLog({ catId, isMale }: { catId: string; isMale: bool
   const key = ['cat-behaviour', catId];
   const title = isMale ? 'Adferd' : 'Løpetid og adferd';
   const [form, setForm] = useState<BehaviourForm | null>(null);
+  const { isFoster } = useFosterAccount();
+  const enteredBy = useEnteredBy();
   const { data: rows = [], isLoading, isError, refetch } = useQuery({
     queryKey: key,
     queryFn: async (): Promise<BehaviourEntry[]> => {
       const { data, error } = await supabase.from('cat_behaviour_entries')
-        .select('id, kind, start_date, end_date, observed_time, signs, notes').eq('cat_id', catId)
+        .select('id, kind, start_date, end_date, observed_time, signs, notes, created_by').eq('cat_id', catId)
         .order('start_date', { ascending: false }).order('created_at', { ascending: false }).order('id').limit(500);
       if (error) throw error;
       return data ?? [];
@@ -92,9 +95,10 @@ export function CatBehaviourLog({ catId, isMale }: { catId: string; isMale: bool
                     )}
                     {r.signs.length > 0 && <p className="mt-1 text-sm">{r.signs.join(' · ')}</p>}
                     {r.notes && <p className="mt-1 whitespace-pre-wrap break-words text-sm">{r.notes}</p>}
+                    {enteredBy(r.created_by) && <p className="mt-1 text-xs text-muted-foreground">{enteredBy(r.created_by)}</p>}
                   </div>
                   <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label="Rediger registrering av løpetid eller adferd" onClick={() => setForm({ id: r.id, kind: r.kind === 'heat' ? 'heat' : 'behaviour', start: r.start_date, end: r.end_date ?? '', time: r.observed_time?.slice(0, 5) ?? '', signs: r.signs, notes: r.notes ?? '' })}><Pencil className="h-4 w-4" /></Button>
-                  <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label="Slett registrering av løpetid eller adferd" disabled={remove.isPending} onClick={() => { if (window.confirm('Slette denne registreringen?')) remove.mutate(r.id); }}><Trash2 className="h-4 w-4" /></Button>
+                  {!isFoster && <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label="Slett registrering av løpetid eller adferd" disabled={remove.isPending} onClick={() => { if (window.confirm('Slette denne registreringen?')) remove.mutate(r.id); }}><Trash2 className="h-4 w-4" /></Button>}
                 </li>
               );
             })}
@@ -137,7 +141,7 @@ export function CatBehaviourLog({ catId, isMale }: { catId: string; isMale: bool
                 </div>
               </fieldset>
               <div className="space-y-1"><Label htmlFor="behaviour-notes">Notat</Label><Textarea id="behaviour-notes" rows={3} maxLength={4000} placeholder="For eksempel hvor hun markerte, eller hvor tydelig tegnene var" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
-              <PrivacyHint />
+              <PrivacyHint shared />
               <DialogFooter><Button type="button" variant="outline" disabled={save.isPending} onClick={() => setForm(null)}>Avbryt</Button><Button type="submit" disabled={save.isPending}>{save.isPending ? 'Lagrer…' : 'Lagre'}</Button></DialogFooter>
             </form>
           )}

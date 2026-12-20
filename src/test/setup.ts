@@ -13,3 +13,12 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: () => false,
   }),
 });
+
+// Sharing with a foster home reads the signed-in account; tests run as the breeder unless they say otherwise.
+vi.mock('@/hooks/useFoster', () => ({
+  useFosterAccount: () => ({ isFoster: false, userId: 'user', isLoading: false }),
+  useFosterShares: () => ({ data: [], isLoading: false, isError: false }),
+  useEnteredBy: () => () => null,
+  useInviteFoster: () => ({ mutate: () => undefined, isPending: false }),
+  useRevokeFoster: () => ({ mutate: () => undefined, isPending: false }),
+}));

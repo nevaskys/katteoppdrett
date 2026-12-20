@@ -31,6 +31,7 @@ export interface DbKitten {
   complication_notes?: string | null;
   created_at: string;
   updated_at: string;
+  updated_by?: string | null;
 }
 
 export interface KittenInput {

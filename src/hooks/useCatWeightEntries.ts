@@ -12,7 +12,7 @@ export function useCatWeightEntries(catId?: string | null) {
       const litters: { id: string; mother_weight_log: unknown }[] = [];
       for (let offset = 0; ; ) {
         const { data, error } = await supabase.from('cat_weight_entries')
-          .select('id, entry_date, weight_kg, notes').eq('cat_id', catId!)
+          .select('id, entry_date, weight_kg, notes, created_by').eq('cat_id', catId!)
           .order('entry_date', { ascending: false }).order('id').range(offset, offset + 499);
         if (error) throw error;
         if (!data?.length) break;

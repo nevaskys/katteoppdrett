@@ -1,3 +1,5 @@
+import { PrivacyHint } from '@/components/PrivacyHint';
+import { useFosterAccount } from '@/hooks/useFoster';
 import { useState } from 'react';
 import { Pencil } from 'lucide-react';
 import { toast } from 'sonner';
@@ -30,6 +32,7 @@ export function KittenDetailsEditor({ kitten }: { kitten: DbKitten }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(() => formOf(kitten));
   const update = useUpdateKitten();
+  const { isFoster } = useFosterAccount();
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
   const canKeep = canKeepKitten(form.name, form.gender);
 
@@ -49,7 +52,7 @@ export function KittenDetailsEditor({ kitten }: { kitten: DbKitten }) {
         birthWeight: form.birthWeight === '' ? null : parseInt(form.birthWeight),
         emsCode: form.emsCode.trim(),
         ...statusChoicePayload(form.status, kitten.status),
-        reservedBy: form.reservedBy.trim(),
+        ...(isFoster ? {} : { reservedBy: form.reservedBy.trim() }),
         notes: form.notes.trim(),
       },
       {
@@ -118,6 +121,7 @@ export function KittenDetailsEditor({ kitten }: { kitten: DbKitten }) {
           <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="kitten-notes">Notater</Label>
             <Textarea id="kitten-notes" rows={3} value={form.notes} onChange={(e) => set({ notes: e.target.value })} />
+            <PrivacyHint shared />
           </div>
         </div>
         <DialogFooter>

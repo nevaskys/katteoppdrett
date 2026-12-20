@@ -7,6 +7,7 @@ import { parseBirthLog } from '@/lib/birthLog';
 
 interface DbLitter {
   id: string;
+  updated_by?: string | null;
   name: string;
   status: string;
   mother_id: string | null;
@@ -88,6 +89,7 @@ function dbToLitter(db: DbLitter): Litter {
     images: db.images || [],
     createdAt: db.created_at,
     updatedAt: db.updated_at,
+    updatedBy: db.updated_by ?? null,
   };
 }
 

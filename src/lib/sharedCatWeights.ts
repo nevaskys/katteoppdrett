@@ -3,6 +3,7 @@ export interface SharedCatWeight {
   entry_date: string;
   weight_kg: number | null;
   notes: string | null;
+  created_by?: string | null;
   sourceLitterId?: string;
   sourceEntryId?: string;
 }

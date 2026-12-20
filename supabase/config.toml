@@ -26,3 +26,6 @@ verify_jwt = false
 
 [functions.submit-suggestion]
 verify_jwt = false
+
+[functions.foster-share]
+verify_jwt = false

@@ -1,3 +1,5 @@
+import { PrivacyHint } from '@/components/PrivacyHint';
+import { useEnteredBy, useFosterAccount } from '@/hooks/useFoster';
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { useMutation } from '@tanstack/react-query';
@@ -16,6 +18,8 @@ interface EntryForm { id?: string; date: string; weight: string; notes: string }
 export function CatWeightLog({ catId }: { catId: string }) {
   const refresh = useRefreshCatWeights();
   const [form, setForm] = useState<EntryForm | null>(null);
+  const { isFoster } = useFosterAccount();
+  const enteredBy = useEnteredBy();
   const { data: rows = [], isLoading, isError, refetch } = useCatWeightEntries(catId);
   const save = useMutation({
     mutationFn: async (f: EntryForm) => {
@@ -60,9 +64,10 @@ export function CatWeightLog({ catId }: { catId: string }) {
                     {r.weight_kg !== null && <span className="font-semibold">{kgLabel(r.weight_kg)}</span>}
                   </div>
                   {r.notes && <p className="text-sm whitespace-pre-wrap break-words mt-1">{r.notes}</p>}
+                  {enteredBy(r.created_by) && <p className="mt-1 text-xs text-muted-foreground">{enteredBy(r.created_by)}</p>}
                 </div>
                 <Button variant="ghost" size="icon" className="shrink-0 h-11 w-11" title="Rediger registrering" aria-label="Rediger vekt og notat" onClick={() => setForm({ id: r.id, date: r.entry_date, weight: r.weight_kg?.toString().replace('.', ',') ?? '', notes: r.notes ?? '' })}><Pencil className="h-4 w-4" /></Button>
-                <Button variant="ghost" size="icon" className="shrink-0 h-11 w-11" title="Slett registrering" aria-label="Slett vekt og notat" disabled={remove.isPending} onClick={() => { if (window.confirm('Slette denne registreringen?')) remove.mutate(r.id); }}><Trash2 className="h-4 w-4" /></Button>
+                {!isFoster && <Button variant="ghost" size="icon" className="shrink-0 h-11 w-11" title="Slett registrering" aria-label="Slett vekt og notat" disabled={remove.isPending} onClick={() => { if (window.confirm('Slette denne registreringen?')) remove.mutate(r.id); }}><Trash2 className="h-4 w-4" /></Button>}
               </li>
             ))}
           </ul>
@@ -81,6 +86,7 @@ export function CatWeightLog({ catId }: { catId: string }) {
               <div className="space-y-1"><Label htmlFor="cat-weight-value">Vekt (kg)</Label><Input id="cat-weight-value" inputMode="decimal" placeholder="f.eks. 5,25" value={form.weight} onChange={(e) => setForm({ ...form, weight: e.target.value })} /></div>
             </div>
             <div className="space-y-1"><Label htmlFor="cat-weight-notes">Notater</Label><Textarea id="cat-weight-notes" rows={4} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+            <PrivacyHint shared />
             <DialogFooter><Button type="button" variant="outline" disabled={save.isPending} onClick={() => setForm(null)}>Avbryt</Button><Button type="submit" disabled={save.isPending}>{save.isPending ? 'Lagrer…' : 'Lagre'}</Button></DialogFooter>
           </form>}
         </DialogContent>

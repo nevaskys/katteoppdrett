@@ -1,3 +1,4 @@
+import { useFosterAccount } from '@/hooks/useFoster';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { format } from 'date-fns';
@@ -140,7 +141,7 @@ function KittenDialog({ kitten, number, onSave, onDelete, onClose }: {
               <Label htmlFor="kitten-complication-notes">Beskriv komplikasjonen</Label>
               <Textarea id="kitten-complication-notes" value={draft.complicationNotes ?? ''}
                 onChange={e => set({ complicationNotes: e.target.value || null })} />
-              <PrivacyHint />
+              <PrivacyHint shared />
             </div>
           )}
         </div>
@@ -171,6 +172,7 @@ function BirthModeEditor({ litter }: { litter: Litter }) {
 
   const summary = birthSummary(log, now);
   const readOnly = !!log.endedAt || litter.status !== 'pending';
+  const { isFoster } = useFosterAccount();
   const birthDate = birthDateOf(log);
   // Once the birth is over the day is the one the first kitten was born on, not today's.
   const day = gestationDay(
@@ -379,7 +381,7 @@ function BirthModeEditor({ litter }: { litter: Litter }) {
               {log.contractions.map((at, index) => (
                 <li key={`${at}-${index}`} className="inline-flex items-center gap-1 rounded-md border pl-3 text-sm tabular-nums">
                   {dayTime(at)}
-                  {readOnly ? <span className="pr-3" /> : (
+                  {readOnly || isFoster ? <span className="pr-3" /> : (
                     <Button type="button" variant="ghost" size="icon" className="min-h-11 min-w-11" aria-label={`Fjern pressveer ${dayTime(at)}`}
                       onClick={() => commit({ ...log, contractions: log.contractions.filter((_, i) => i !== index) })}>
                       <Trash2 className="h-4 w-4" />
@@ -395,7 +397,7 @@ function BirthModeEditor({ litter }: { litter: Litter }) {
           <Textarea id="birth-complications" disabled={readOnly} value={log.complications ?? ''}
             onChange={e => setLog(prev => ({ ...prev, complications: e.target.value || null }))}
             onBlur={() => log.complications !== litter.birthLog.complications && commit(log)} />
-          {!readOnly && <PrivacyHint />}
+          {!readOnly && <PrivacyHint shared />}
         </div>
       </section>
 
@@ -434,7 +436,7 @@ function BirthModeEditor({ litter }: { litter: Litter }) {
           number={editing.isNew ? log.kittens.length + 1 : log.kittens.findIndex(k => k.id === editing.kitten.id) + 1}
           onSave={saveKitten}
           onClose={() => setEditing(null)}
-          onDelete={editing.isNew ? undefined : () => {
+          onDelete={editing.isNew || isFoster ? undefined : () => {
             commit({ ...log, kittens: log.kittens.filter(k => k.id !== editing.kitten.id) });
             setEditing(null);
           }}

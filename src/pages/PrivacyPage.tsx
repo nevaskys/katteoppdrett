@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 // Who answers for the personal data, and where to reach them.
 const CONTROLLER = 'BreedingBoard';
 const CONTACT_EMAIL = 'nevaskys@gmail.com';
-const UPDATED = '16. desember 2026';
+const UPDATED = '20. desember 2026';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -56,6 +56,25 @@ export default function PrivacyPage() {
           <p>
             Bare du ser det du har registrert. Andre oppdrettere har ikke tilgang til dine katter, kull, bilder eller
             kvitteringer. Forslag du sender inn kan leses av den som driver appen.
+          </p>
+          <p>
+            Unntaket er når du selv deler en hunnkatt med en fôrvert. Da ser fôrverten den katten og kullene hennes:
+            kattunger, vekt, notater, bilder av kattungene og fødselslogg. Fôrverten kan legge inn og endre, men ikke
+            slette. Kjøpere, venteliste, økonomi, kvitteringer, helserapporter og de andre kattene dine vises ikke. Du
+            kan trekke tilgangen tilbake når som helst.
+          </p>
+        </Section>
+
+        <Section title="Hvis du er fôrvert">
+          <p>
+            Når en oppdretter deler en katt med deg, lagrer vi navnet ditt og e-postadressen din, slik oppdretteren har
+            skrevet dem inn, og e-postadressen du logger inn med. Oppdretteren ser navnet ditt ved det du legger inn
+            eller endrer.
+          </p>
+          <p>
+            Når oppdretteren trekker tilgangen tilbake og ingenting lenger er delt med deg, sletter vi kontoen din,
+            navnet og e-postadressen. Det du har registrert om katten og kullene blir værende hos oppdretteren, uten
+            navnet ditt.
           </p>
         </Section>
 

@@ -1,3 +1,4 @@
+import { useEnteredBy, useFosterAccount } from '@/hooks/useFoster';
 import { useKittensByLitter } from '@/hooks/useKittens';
 import { OwnerSummaryButton } from '@/components/summary/OwnerSummaryButton';
 import { useKittenDeaths } from '@/hooks/useKittenDeaths';
@@ -61,13 +62,17 @@ export default function LitterDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: litter, isLoading: litterLoading } = useLitterById(id);
-  const receiptUrls = useReceiptUrls(litter?.images ?? []);
+  const { isFoster: receiptsHidden } = useFosterAccount();
+  // Receipts are the breeder's own; a foster home never asks for them.
+  const receiptUrls = useReceiptUrls(receiptsHidden ? [] : litter?.images ?? []);
   const { data: cats = [], isLoading: catsLoading } = useCats();
   // The cat list carries no photos; the two parents are fetched in full for their pictures.
   const { data: motherFull } = useCat(litter?.motherId || undefined);
   const { data: fatherFull } = useCat(litter?.fatherId || undefined);
   const deleteLitterMutation = useDeleteLitterNew();
   const updateStatusMutation = useUpdateLitterStatus();
+  const { isFoster } = useFosterAccount();
+  const enteredBy = useEnteredBy();
   
   // Birth guide state (local for now - could be persisted later)
   const [birthGuideNotes, setBirthGuideNotes] = useState('');
@@ -152,11 +157,12 @@ export default function LitterDetail() {
         <div className="flex-1">
           <h1 className="page-title">{litter.name}</h1>
           <LitterStatusBadge status={litter.status} className="mt-1" />
+          {enteredBy(litter.updatedBy, 'Sist endret') && <p className="mt-1 text-xs text-muted-foreground">{enteredBy(litter.updatedBy, 'Sist endret')}</p>}
         </div>
         <Button variant="outline" asChild>
           <Link to={`/litters/${litter.id}/edit`}><Edit className="h-4 w-4 mr-2" /> Rediger</Link>
         </Button>
-        <AlertDialog>
+        {!isFoster && <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="destructive" size="icon"><Trash2 className="h-4 w-4" /></Button>
           </AlertDialogTrigger>
@@ -172,7 +178,7 @@ export default function LitterDetail() {
               <AlertDialogAction onClick={handleDelete}>Slett</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
-        </AlertDialog>
+        </AlertDialog>}
       </div>
 
       {/* Parents */}
@@ -268,7 +274,7 @@ export default function LitterDetail() {
                 Kattunger
               </Link>
             </Button>
-            <LitterSummaryButton litter={litter} />
+            {!isFoster && <LitterSummaryButton litter={litter} />}
             {(litter.birthLog?.kittens.length ?? 0) > 0 && (
               <Button variant="outline" size="sm" asChild>
                 <Link to={`/litters/${litter.id}/birth`}>
@@ -350,7 +356,7 @@ export default function LitterDetail() {
       </div>
 
       {/* Litter economy */}
-      <LitterCosts litterId={litter.id} litterName={litter.name} />
+      {!isFoster && <LitterCosts litterId={litter.id} litterName={litter.name} />}
 
       {/* Pregnancy Calendar - show for pending status */}
       {(litter.status === 'pending' || litter.status === 'active') && (litter.matingDateFrom || litter.matingDate) && (
@@ -466,7 +472,7 @@ export default function LitterDetail() {
       )}
 
       {/* Receipts/images display */}
-      {litter.images && litter.images.length > 0 && (
+      {!isFoster && litter.images && litter.images.length > 0 && (
         <div className="bg-card border rounded-lg p-6">
           <h2 className="text-lg font-semibold mb-4">Kvitteringer og dokumenter</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">

@@ -11,7 +11,7 @@ export const MALE_SIGNS = [
 
 export type BehaviourKind = 'heat' | 'behaviour';
 export interface BehaviourForm { id?: string; kind: BehaviourKind; start: string; end: string; time: string; signs: string[]; notes: string }
-export interface BehaviourEntry { id: string; kind: string; start_date: string; end_date: string | null; observed_time: string | null; signs: string[]; notes: string | null }
+export interface BehaviourEntry { id: string; kind: string; start_date: string; end_date: string | null; observed_time: string | null; signs: string[]; notes: string | null; created_by?: string | null }
 
 export const signsFor = (kind: BehaviourKind, isMale: boolean) => (isMale ? MALE_SIGNS : kind === 'heat' ? HEAT_SIGNS : FEMALE_BEHAVIOUR_SIGNS);
 

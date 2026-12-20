@@ -10,6 +10,10 @@ const state = vi.hoisted(() => ({
   saveKittens: vi.fn().mockResolvedValue(undefined),
 }));
 
+vi.mock('@/hooks/useFoster', () => ({
+  useFosterAccount: () => ({ isFoster: false, userId: 'user', isLoading: false }),
+  useFosterShares: () => ({ data: [] }),
+}));
 vi.mock('@/hooks/useCats', () => ({
   useCats: () => ({ data: [], isLoading: false, isError: false, refetch: vi.fn() }),
   useCat: () => ({ data: null }),

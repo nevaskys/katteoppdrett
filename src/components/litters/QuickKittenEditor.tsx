@@ -1,3 +1,4 @@
+import { useFosterAccount } from '@/hooks/useFoster';
 import { useState } from 'react';
 import { Plus, Loader2, Cat, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -48,6 +49,7 @@ export function QuickKittenEditor({ litterId, birthDate, primary }: QuickKittenE
   const [open, setOpen] = useState(false);
   const { data: existingKittens = [], isLoading, isSuccess } = useKittensByLitter(litterId);
   const saveKittens = useSaveKittens();
+  const { isFoster } = useFosterAccount();
   const updateLitter = useUpdateLitterNew();
   const [kittens, setKittens] = useState<LocalKitten[]>([]);
   const [date, setDate] = useState('');
@@ -77,7 +79,7 @@ export function QuickKittenEditor({ litterId, birthDate, primary }: QuickKittenE
     const next = [...kittens];
     while (next.length < wanted) next.push(emptyKitten());
     while (next.length > wanted && !existingIds.has(next[next.length - 1].id)) next.pop();
-    if (next.length > wanted) toast.info('Kattunger som allerede er lagret, fjernes med søppelbøtten på kattungen.');
+    if (next.length > wanted) toast.info(isFoster ? 'Kattunger som allerede er lagret, kan bare fjernes av oppdretteren.' : 'Kattunger som allerede er lagret, fjernes med søppelbøtten på kattungen.');
     setKittens(next);
   };
 
@@ -171,7 +173,8 @@ export function QuickKittenEditor({ litterId, birthDate, primary }: QuickKittenE
                     </span>
                     <span className="text-sm font-medium" style={{ color: colors[index] }}>{label}</span>
                   </div>
-                  <Button
+                  {/* A foster home removes only rows it has not saved yet. */}
+                  {(!isFoster || !existingIds.has(kitten.id)) && <Button
                     type="button"
                     variant="ghost"
                     size="icon"
@@ -180,7 +183,7 @@ export function QuickKittenEditor({ litterId, birthDate, primary }: QuickKittenE
                     onClick={() => removeKitten(kitten.id)}
                   >
                     <Trash2 className="h-4 w-4" />
-                  </Button>
+                  </Button>}
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">

@@ -1,3 +1,4 @@
+import { useFosterAccount } from '@/hooks/useFoster';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Label } from '@/components/ui/label';
@@ -22,6 +23,9 @@ export function KittenBuyerPicker({ value, onChange }: { value: string; onChange
       }
     },
   });
+  const { isFoster } = useFosterAccount();
+  // Buyers and the waiting list belong to the breeder only.
+  if (isFoster) return null;
   return (
     <div className="space-y-3">
       <div className="space-y-2">

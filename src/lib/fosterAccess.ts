@@ -1,0 +1,24 @@
+/** What a foster-only account may open, and how "entered by" is worded. */
+
+/** A foster home works only with the shared cat and her litters; it never adds or edits a cat. */
+export function fosterMayOpen(path: string): boolean {
+  if (path === '/cats/new' || /^\/cats\/[^/]+\/edit\/?$/.test(path)) return false;
+  return /^\/(cats|litters)(\/|$)/.test(path);
+}
+
+/**
+ * The line shown under something another person entered; nothing for one's own entries
+ * and for entries from before sharing existed.
+ */
+export function enteredByLabel(
+  createdBy: string | null | undefined,
+  me: string | null | undefined,
+  people: Record<string, string>,
+  viewerIsFoster: boolean,
+  verb: 'Lagt inn' | 'Sist endret' = 'Lagt inn',
+): string | null {
+  if (!createdBy || !me || createdBy === me) return null;
+  const name = people[createdBy];
+  if (name) return `${verb} av ${name}`;
+  return viewerIsFoster ? `${verb} av en annen` : `${verb} av tidligere fôrvert`;
+}

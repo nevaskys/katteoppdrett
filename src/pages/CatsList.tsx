@@ -1,3 +1,4 @@
+import { useFosterAccount } from '@/hooks/useFoster';
 import { useState } from 'react';
 import { CatsCategoryIcon } from '@/components/CategoryCatIcons';
 import { Link } from 'react-router-dom';
@@ -38,6 +39,7 @@ function useLitterLettersByCat() {
 }
 
 export default function CatsList() {
+  const { isFoster } = useFosterAccount();
   const { data: cats = [], isLoading } = useCats({ images: true });
   const { data: litterLetters } = useLitterLettersByCat();
 
@@ -101,20 +103,20 @@ export default function CatsList() {
   return (
     <div className="space-y-6 bg-background">
       <div className="page-header">
-        <h1 className="page-title flex items-center gap-3"><CatsCategoryIcon className="h-14 w-14" />Mine katter</h1>
-        <Button asChild>
+        <h1 className="page-title flex items-center gap-3"><CatsCategoryIcon className="h-14 w-14" />{isFoster ? 'Delt med meg' : 'Mine katter'}</h1>
+        {!isFoster && <Button asChild>
           <Link to="/cats/new"><Plus className="h-4 w-4 mr-2" /> Legg til katt</Link>
-        </Button>
+        </Button>}
       </div>
 
       {cats.length === 0 ? (
         <div className="empty-state">
           <CatIcon className="h-12 w-12 mb-4 text-muted-foreground/50" />
-          <p className="text-lg font-medium">Ingen katter ennå</p>
-          <p className="text-sm mb-4">Legg til din første katt for å komme i gang</p>
-          <Button asChild>
+          <p className="text-lg font-medium">{isFoster ? 'Ingen katter er delt med deg' : 'Ingen katter ennå'}</p>
+          <p className="text-sm mb-4">{isFoster ? 'Oppdretteren har trukket tilbake delingen, eller den er ikke satt opp ennå.' : 'Legg til din første katt for å komme i gang'}</p>
+          {!isFoster && <Button asChild>
             <Link to="/cats/new"><Plus className="h-4 w-4 mr-2" /> Legg til katt</Link>
-          </Button>
+          </Button>}
         </div>
       ) : (
         <div className="grid md:grid-cols-2 gap-8">

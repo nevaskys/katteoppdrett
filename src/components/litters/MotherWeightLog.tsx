@@ -10,6 +10,8 @@ import { cn } from '@/lib/utils';
 import { motherWeightDayLabel } from '@/lib/motherWeightDates';
 
 interface MotherWeightLogProps {
+  /** False for a foster home: saved weighings can be added and kept, not removed. */
+  canDelete?: boolean;
   entries: MotherWeightEntry[];
   onChange: (entries: MotherWeightEntry[]) => void;
   readOnly?: boolean;
@@ -17,7 +19,7 @@ interface MotherWeightLogProps {
   birthDate?: string | null;
 }
 
-export function MotherWeightLog({ entries, onChange, readOnly = false, matingDate, birthDate }: MotherWeightLogProps) {
+export function MotherWeightLog({ entries, onChange, readOnly = false, canDelete = true, matingDate, birthDate }: MotherWeightLogProps) {
   const [newDate, setNewDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [newWeight, setNewWeight] = useState('');
   const [newNotes, setNewNotes] = useState('');
@@ -159,7 +161,7 @@ export function MotherWeightLog({ entries, onChange, readOnly = false, matingDat
                     <p className="basis-full text-xs text-muted-foreground">{motherWeightDayLabel(entry.date, matingDate, birthDate)}</p>
                   )}
                 </div>
-                {!readOnly && (
+                {!readOnly && canDelete && (
                   <Button
                     type="button"
                     variant="ghost"

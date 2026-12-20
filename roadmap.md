@@ -1,5 +1,6 @@
 # Arbeidsliste
 
+- [x] Legg «© 2026 NevaSky's» diskret nederst på forsiden og innloggingssiden.
 - [x] Innlogging: «Meld interesse» som egen knapp like tydelig som «Logg inn», kontrollert på mobil og med lenke til forsiden.
 - [x] Vurder nytten av copyright-merking og forklar forskjellen mellom merking og automatisk vern; ingen merking legges inn uten eiers valg.
 

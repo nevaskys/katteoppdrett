@@ -358,6 +358,7 @@ export default function Auth() {
             Personvern
           </Link>
         </p>
+        <p className="text-center text-xs text-muted-foreground">© 2026 NevaSky's</p>
       </div>
     </div>
   );

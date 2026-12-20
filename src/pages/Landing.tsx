@@ -209,6 +209,7 @@ export default function Landing() {
         <Link to="/personvern" className="underline hover:text-foreground">
           Personvern
         </Link>
+        <p className="mt-3 text-xs">© 2026 NevaSky's</p>
       </footer>
     </div>
   );

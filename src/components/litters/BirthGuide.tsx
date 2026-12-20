@@ -43,7 +43,8 @@ export function BirthGuide({
   onVetPhoneChange
 }: BirthGuideProps) {
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
-    preparation: true,
+    pregnancy: true,
+    preparation: false,
     signs: false,
     phases: false,
     afterBirth: false,
@@ -89,6 +90,9 @@ export function BirthGuide({
             h3 { font-size: 14px; margin-top: 16px; margin-bottom: 8px; }
             ul { padding-left: 20px; margin: 8px 0; }
             li { margin: 4px 0; }
+            table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+            th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; font-size: 13px; }
+            th { white-space: nowrap; }
             .section { margin-bottom: 20px; page-break-inside: avoid; }
             .alert { background: #fff3cd; padding: 12px; border-radius: 4px; margin: 12px 0; border-left: 4px solid #ffc107; }
             .emergency { background: #f8d7da; padding: 12px; border-radius: 4px; margin: 12px 0; border-left: 4px solid #dc3545; }
@@ -106,18 +110,38 @@ export function BirthGuide({
           <h1>🐾 Fødselsguide – Katt</h1>
           
           <div class="section">
-            <h2>1. Før fødsel (forberedelser)</h2>
-            <h3>📅 Tidslinje</h3>
-            <ul>
-              <li>Normal drektighet: 63–70 dager</li>
-              <li>Start tett overvåkning: dag 60</li>
-              <li>Fødekasse klar senest uke 7</li>
-            </ul>
-            
+            <h2>1. Drektighet og tidslinje</h2>
+            <p>Gjennomsnittlig drektighet er ca. 65 dager. Beregnet termin er veiledende, særlig ved paring over flere dager.</p>
+            <table>
+              <tr><th>Uke 1–2</th><td>Befruktning og tidlig embryoutvikling.</td></tr>
+              <tr><th>Uke 3</th><td>Pattene kan bli større og rosa. Drektighet kan undersøkes med ultralyd.</td></tr>
+              <tr><th>Uke 4–5</th><td>Økende bukomfang og endret appetitt.</td></tr>
+              <tr><th>Uke 6</th><td>Økende ernæringsbehov.</td></tr>
+              <tr><th>Uke 7</th><td>Fødekasse og fødselsutstyr klargjøres.</td></tr>
+              <tr><th>Uke 8</th><td>Fosterbevegelser kan være synlige. Røntgen kan vurderes for å fastslå antall fostre.</td></tr>
+              <tr><th>Fra dag 60</th><td>Tettere oppfølging av hunnkatten.</td></tr>
+              <tr><th>Dag 65–66</th><td>Omtrentlig forventet termin.</td></tr>
+              <tr><th>Over dag 70</th><td>Kontakt veterinær for vurdering.</td></tr>
+            </table>
+            <h3>Fôring under drektighet og diegivning</h3>
+            <p>Behovet for næring øker gradvis utover i drektigheten og er størst mens hun gir die. Gi et fullverdig fôr som er beregnet for reproduksjon og vekst (ofte merket for kattunger), og la henne spise etter appetitt.</p>
+            <h3>Ikke ekstra kalsium uten veterinærens anbefaling</h3>
+            <p>Et fullverdig fôr dekker behovet. Ekstra kalsium kan forstyrre kroppens egen regulering og gi problemer rundt fødsel og diegivning.</p>
+            <h3>Ultralyd og røntgen</h3>
+            <p>Ultralyd kan bekrefte drektighet tidlig og vise om fostrene lever, men er lite egnet til å telle dem. Røntgen brukes sent i drektigheten, når skjelettene er synlige, for å fastslå antall fostre.</p>
+            <h3>Tegn på abort, fosterresorpsjon og komplikasjoner</h3>
+            <p>Kontakt veterinær ved blodig eller illeluktende utflod, feber, sløvhet, dårlig matlyst, eller dersom buken blir mindre. Tidlig tap av fostre kan også skje uten synlige tegn.</p>
+            <h3>Blodtype hos foreldredyrene</h3>
+            <p>Får en hunnkatt med blodtype B kattunger med type A eller AB, kan råmelken hennes bryte ned kattungenes røde blodceller (neonatal isoerytrolyse). Blodtypen til begge foreldredyrene bør derfor være kjent før paring. Rådfør deg med veterinær ved risikokombinasjoner.</p>
+          </div>
+
+          <div class="section">
+            <h2>2. Før fødsel (forberedelser)</h2>
             <h3>🧺 Fødekasse</h3>
             <ul>
               <li>Rolig, lunt, trekkfritt sted</li>
-              <li>Romtemperatur ca. 23°C</li>
+              <li>Romtemperatur ca. 23 °C</li>
+              <li>Kattungenes liggeområde må være varmere enn rommet – nyfødte klarer ikke å holde varmen selv</li>
               <li>Høye nok kanter slik at mor føler seg trygg</li>
               <li>Flere lag engangsunderlag/håndklær/fleece</li>
             </ul>
@@ -127,31 +151,44 @@ export function BirthGuide({
               <li>☐ Engangsunderlag</li>
               <li>☐ Rene håndklær</li>
               <li>☐ Saks (renset)</li>
+              <li>☐ Ren tråd til avbinding av navlestreng</li>
               <li>☐ Bomull / papir</li>
               <li>☐ Kjøkkenvekt (gram)</li>
               <li>☐ Desinfeksjon (mild)</li>
               <li>☐ Termometer</li>
               <li>☐ Notatark / logg</li>
-              <li>☐ Morsmelkerstatning + 1 ml sprøyte</li>
+              <li>☐ Morsmelkerstatning + tåteflaske for kattunger (evt. 1 ml sprøyte)</li>
               <li>☐ Veterinærens telefonnummer</li>
             </ul>
           </div>
           
           <div class="section">
-            <h2>2. Tegn på at fødselen nærmer seg</h2>
+            <h2>3. Tegn på at fødselen nærmer seg</h2>
+            <h3>Tidlige tegn</h3>
             <ul>
-              <li>Rastløs, graver/reder</li>
-              <li>Mindre matlyst</li>
-              <li>Fall i kroppstemperatur (ofte < 37,8°C)</li>
-              <li>Melk i jur</li>
-              <li>Slim / klar utflod</li>
+              <li>Økt kontaktbehov</li>
               <li>Trekker seg unna</li>
+              <li>Graving og redebygging</li>
+              <li>Endret appetitt</li>
+              <li>Hyppig vasking bak</li>
+              <li>Melk i jurene</li>
+              <li>Uro og pesing</li>
             </ul>
-            <p><em>👉 Dette kan vare fra timer til 1–2 døgn</em></p>
+            <p><em>👉 Dette kan vare fra timer til 1–2 døgn. Fall i kroppstemperatur kan forekomme (ofte < 37,8 °C), men er ikke et pålitelig tegn hos alle hunnkatter.</em></p>
+            <h3>Tegn på at fødselen er i gang</h3>
+            <ul>
+              <li>Regelmessige sammentrekninger</li>
+              <li>Synlige pressveer</li>
+              <li>Fostervann eller fosterblære</li>
+              <li>Økende intensitet i riene</li>
+              <li>Kattunge synlig i fødselsåpningen</li>
+              <li>Aktiv pressing</li>
+            </ul>
+            <p>Ikke alle hunnkatter viser tydelige tegn før fødselen. Enkelte spiser og oppfører seg normalt helt frem til de første riene.</p>
           </div>
           
           <div class="section">
-            <h2>3. Fødselens faser</h2>
+            <h2>4. Fødselens faser</h2>
             <h3>🔹 Åpningsfase</h3>
             <ul>
               <li>Uro, pesing, hyppige stillingsbytter</li>
@@ -168,15 +205,15 @@ export function BirthGuide({
             
             <h3>🔹 Etterbyrdsfase</h3>
             <ul>
-              <li>Morkaken følger hver kattunge</li>
-              <li>Antall morkaker = antall kattunger</li>
+              <li>Morkaken kommer vanligvis etter hver kattunge, men kan komme senere – også etter neste kattunge</li>
+              <li>Tell morkakene: til slutt skal antallet stemme med antall kattunger</li>
             </ul>
             
             <div class="emergency">
               <strong>⚠️ Kontakt veterinær hvis:</strong>
               <ul>
                 <li>Kraftige rier > 30 min uten kattunge</li>
-                <li>2 timer mellom kattunger</li>
+                <li>Lang pause mellom kattunger (rundt 2 timer eller mer). Lengre pauser kan forekomme ved normale fødsler, men be veterinær vurdere det – særlig når du vet at flere kattunger gjenstår</li>
                 <li>Sterk lukt / grønn utflod før første kattunge</li>
                 <li>Mor virker sløv eller har sterke smerter</li>
               </ul>
@@ -184,13 +221,13 @@ export function BirthGuide({
           </div>
           
           <div class="section">
-            <h2>4. Når kattungen er født</h2>
+            <h2>5. Når kattungen er født</h2>
             <h3>🐱 Kattunge</h3>
             <ul>
               <li>Fjern fosterhinner hvis mor ikke gjør det</li>
               <li>Gni forsiktig til den puster</li>
               <li>Sjekk munn/nese</li>
-              <li>Klipp navlestreng hvis nødvendig (ca. 2–3 cm)</li>
+              <li>Mor biter vanligvis over navlestrengen selv. Må du gjøre det: bruk rene hender og ren, desinfisert saks, klipp ca. 2–3 cm fra magen, og bind eventuelt av med ren tråd først hvis det blør</li>
               <li>Vei og noter fødselsvekt</li>
               <li>Legg til patten så raskt som mulig</li>
             </ul>
@@ -204,7 +241,7 @@ export function BirthGuide({
           </div>
           
           <div class="section">
-            <h2>5. Rett etter fødsel</h2>
+            <h2>6. Rett etter fødsel</h2>
             <h3>Sjekk at alle kattunger:</h3>
             <ul>
               <li>☐ Suger</li>
@@ -223,7 +260,7 @@ export function BirthGuide({
           </div>
           
           <div class="section">
-            <h2>6. Normal fødselsvekt og vektøkning</h2>
+            <h2>7. Normal fødselsvekt og vektøkning</h2>
             <ul>
               <li>Fødselsvekt: 90–120 g (Sibir / Neva)</li>
               <li>Økning: min. 8–10 g/døgn</li>
@@ -232,7 +269,7 @@ export function BirthGuide({
           </div>
           
           <div class="section">
-            <h2>7. Vanlige utfordringer</h2>
+            <h2>8. Vanlige utfordringer</h2>
             <ul>
               <li>Kattunge finner ikke patten</li>
               <li>En henger etter i vekt</li>
@@ -240,17 +277,36 @@ export function BirthGuide({
               <li>Urolig mor</li>
               <li>Store kull / små kattunger</li>
             </ul>
-            <p><strong>👉 Tiltak:</strong> ekstra oppfølging, bytte på patter, evt. støttefôring tidlig</p>
+            <p><strong>👉 Tiltak:</strong> ekstra oppfølging og bytte på patter</p>
+            <h3>Støttefôring</h3>
+            <ul>
+              <li>Nødvendig når en kattunge ikke legger på seg eller går ned i vekt, ikke får tak i patten, eller mor har for lite melk</li>
+              <li>En nedkjølt kattunge skal ikke mates før den er varmet opp</li>
+              <li>Bruk helst tåteflaske. Ved sprøytemating kan melk havne i luftveiene (aspirasjon) – gi svært små mengder om gangen, med kattungen liggende på magen</li>
+            </ul>
           </div>
           
           <div class="section emergency">
-            <h2>8. Når må veterinær kontaktes?</h2>
+            <h2>9. Når må veterinær kontaktes?</h2>
             <ul>
               <li>Fødsel stopper opp</li>
               <li>Kattunge sitter fast</li>
               <li>Sterk blødning</li>
               <li>Mor ignorerer kattungene</li>
-              <li>Kattunge puster ikke / er kald</li>
+              <li>Kattunge puster ikke</li>
+              <li>Kattunge er kald</li>
+            </ul>
+            <h3>Kattunge puster ikke</h3>
+            <ul>
+              <li>Fjern hinner og slim fra nese og munn</li>
+              <li>Gni kattungen bestemt, men forsiktig, med et tørt håndkle</li>
+              <li>Ring veterinær med en gang</li>
+            </ul>
+            <h3>Kattunge er kald</h3>
+            <ul>
+              <li>Varm den opp gradvis – mot huden din eller med en varmekilde pakket inn i håndkle</li>
+              <li>Ikke gi mat før den er varm igjen</li>
+              <li>Ring veterinær hvis den ikke kvikner til</li>
             </ul>
           </div>
           
@@ -269,16 +325,37 @@ export function BirthGuide({
     printWindow.print();
   };
 
+  const pregnancyTimeline = [
+    { when: 'Uke 1–2', what: 'Befruktning og tidlig embryoutvikling.' },
+    { when: 'Uke 3', what: 'Pattene kan bli større og rosa. Drektighet kan undersøkes med ultralyd.' },
+    { when: 'Uke 4–5', what: 'Økende bukomfang og endret appetitt.' },
+    { when: 'Uke 6', what: 'Økende ernæringsbehov.' },
+    { when: 'Uke 7', what: 'Fødekasse og fødselsutstyr klargjøres.' },
+    { when: 'Uke 8', what: 'Fosterbevegelser kan være synlige. Røntgen kan vurderes for å fastslå antall fostre.' },
+    { when: 'Fra dag 60', what: 'Tettere oppfølging av hunnkatten.' },
+    { when: 'Dag 65–66', what: 'Omtrentlig forventet termin.' },
+    { when: 'Over dag 70', what: 'Kontakt veterinær for vurdering.' },
+  ];
+
+  const pregnancyTopics = [
+    { title: 'Fôring under drektighet og diegivning', text: 'Behovet for næring øker gradvis utover i drektigheten og er størst mens hun gir die. Gi et fullverdig fôr som er beregnet for reproduksjon og vekst (ofte merket for kattunger), og la henne spise etter appetitt.' },
+    { title: 'Ikke ekstra kalsium uten veterinærens anbefaling', text: 'Et fullverdig fôr dekker behovet. Ekstra kalsium kan forstyrre kroppens egen regulering og gi problemer rundt fødsel og diegivning.' },
+    { title: 'Ultralyd og røntgen', text: 'Ultralyd kan bekrefte drektighet tidlig og vise om fostrene lever, men er lite egnet til å telle dem. Røntgen brukes sent i drektigheten, når skjelettene er synlige, for å fastslå antall fostre.' },
+    { title: 'Tegn på abort, fosterresorpsjon og komplikasjoner', text: 'Kontakt veterinær ved blodig eller illeluktende utflod, feber, sløvhet, dårlig matlyst, eller dersom buken blir mindre. Tidlig tap av fostre kan også skje uten synlige tegn.' },
+    { title: 'Blodtype hos foreldredyrene', text: 'Får en hunnkatt med blodtype B kattunger med type A eller AB, kan råmelken hennes bryte ned kattungenes røde blodceller (neonatal isoerytrolyse). Blodtypen til begge foreldredyrene bør derfor være kjent før paring. Rådfør deg med veterinær ved risikokombinasjoner.' },
+  ];
+
   const equipmentChecklist = [
     { key: 'pads', label: 'Engangsunderlag' },
     { key: 'towels', label: 'Rene håndklær' },
     { key: 'scissors', label: 'Saks (renset)' },
+    { key: 'thread', label: 'Ren tråd til avbinding av navlestreng' },
     { key: 'cotton', label: 'Bomull / papir' },
     { key: 'scale', label: 'Kjøkkenvekt (gram)' },
     { key: 'disinfectant', label: 'Desinfeksjon (mild)' },
     { key: 'thermometer', label: 'Termometer' },
     { key: 'notepad', label: 'Notatark / logg' },
-    { key: 'formula', label: 'Morsmelkerstatning + 1 ml sprøyte' },
+    { key: 'formula', label: 'Morsmelkerstatning + tåteflaske for kattunger (evt. 1 ml sprøyte)' },
     { key: 'vetphone', label: 'Veterinærens telefonnummer' },
   ];
 
@@ -338,28 +415,42 @@ export function BirthGuide({
         Komplett guide for drektighet og fødsel. Klikk på seksjonene for å utvide.
       </p>
 
-      {/* Section 1: Preparation */}
+      {/* Section 1: Pregnancy and timeline */}
+      <Collapsible open={openSections.pregnancy}>
+        <SectionHeader icon={Calendar} title="1. Drektighet og tidslinje" sectionKey="pregnancy" />
+        <CollapsibleContent className="px-4 pb-4 space-y-4">
+          <p className="text-sm text-muted-foreground mt-4">
+            Gjennomsnittlig drektighet er ca. 65 dager. Beregnet termin er veiledende, særlig ved paring over flere dager.
+          </p>
+          <dl className="divide-y rounded-lg border text-sm">
+            {pregnancyTimeline.map(row => (
+              <div key={row.when} className="grid grid-cols-[6.5rem_1fr] gap-3 p-3">
+                <dt className="font-medium">{row.when}</dt>
+                <dd className="text-muted-foreground">{row.what}</dd>
+              </div>
+            ))}
+          </dl>
+          {pregnancyTopics.map(topic => (
+            <div key={topic.title}>
+              <h4 className="font-medium mb-1">{topic.title}</h4>
+              <p className="text-sm text-muted-foreground">{topic.text}</p>
+            </div>
+          ))}
+        </CollapsibleContent>
+      </Collapsible>
+
+      {/* Section 2: Preparation */}
       <Collapsible open={openSections.preparation}>
-        <SectionHeader icon={Calendar} title="1. Før fødsel (forberedelser)" sectionKey="preparation" />
+        <SectionHeader icon={Calendar} title="2. Før fødsel (forberedelser)" sectionKey="preparation" />
         <CollapsibleContent className="px-4 pb-4 space-y-4">
           <div className="mt-4">
-            <h4 className="font-medium flex items-center gap-2 mb-2">
-              <Calendar className="h-4 w-4" /> Tidslinje
-            </h4>
-            <ul className="space-y-1 text-sm text-muted-foreground ml-6">
-              <li>• Normal drektighet: 63–70 dager</li>
-              <li>• Start tett overvåkning: dag 60</li>
-              <li>• Fødekasse klar senest uke 7</li>
-            </ul>
-          </div>
-
-          <div>
             <h4 className="font-medium flex items-center gap-2 mb-2">
               🧺 Fødekasse
             </h4>
             <ul className="space-y-1 text-sm text-muted-foreground ml-6">
               <li>• Rolig, lunt, trekkfritt sted</li>
-              <li>• Romtemperatur ca. 23°C</li>
+              <li>• Romtemperatur ca. 23 °C</li>
+              <li>• Kattungenes liggeområde må være varmere enn rommet – nyfødte klarer ikke å holde varmen selv</li>
               <li>• Høye nok kanter slik at mor føler seg trygg</li>
               <li>• Flere lag engangsunderlag/håndklær/fleece, men ikke altfor mykt</li>
             </ul>
@@ -406,27 +497,47 @@ export function BirthGuide({
         </CollapsibleContent>
       </Collapsible>
 
-      {/* Section 2: Signs of birth */}
+      {/* Section 3: Signs of birth */}
       <Collapsible open={openSections.signs}>
-        <SectionHeader icon={Thermometer} title="2. Tegn på at fødselen nærmer seg" sectionKey="signs" />
+        <SectionHeader icon={Thermometer} title="3. Tegn på at fødselen nærmer seg" sectionKey="signs" />
         <CollapsibleContent className="px-4 pb-4">
-          <ul className="space-y-2 text-sm text-muted-foreground mt-4 ml-6">
-            <li>• Rastløs, graver/reder</li>
-            <li>• Mindre matlyst</li>
-            <li>• Fall i kroppstemperatur (ofte &lt; 37,8°C)</li>
-            <li>• Melk i jur</li>
-            <li>• Slim / klar utflod</li>
-            <li>• Trekker seg unna</li>
-          </ul>
-          <p className="text-sm text-muted-foreground mt-3 ml-6 italic">
-            👉 Dette kan vare fra timer til 1–2 døgn
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="bg-accent/30 p-3 rounded-lg">
+              <h4 className="font-medium mb-2">Tidlige tegn</h4>
+              <ul className="space-y-1 text-sm text-muted-foreground ml-4">
+                <li>• Økt kontaktbehov</li>
+                <li>• Trekker seg unna</li>
+                <li>• Graving og redebygging</li>
+                <li>• Endret appetitt</li>
+                <li>• Hyppig vasking bak</li>
+                <li>• Melk i jurene</li>
+                <li>• Uro og pesing</li>
+              </ul>
+            </div>
+            <div className="bg-blue-500/10 p-3 rounded-lg">
+              <h4 className="font-medium mb-2">Tegn på at fødselen er i gang</h4>
+              <ul className="space-y-1 text-sm text-muted-foreground ml-4">
+                <li>• Regelmessige sammentrekninger</li>
+                <li>• Synlige pressveer</li>
+                <li>• Fostervann eller fosterblære</li>
+                <li>• Økende intensitet i riene</li>
+                <li>• Kattunge synlig i fødselsåpningen</li>
+                <li>• Aktiv pressing</li>
+              </ul>
+            </div>
+          </div>
+          <p className="text-sm text-muted-foreground mt-3 italic">
+            👉 De tidlige tegnene kan vare fra timer til 1–2 døgn. Fall i kroppstemperatur kan forekomme (ofte &lt; 37,8 °C), men er ikke et pålitelig tegn hos alle hunnkatter.
+          </p>
+          <p className="text-sm font-medium bg-accent/50 p-3 rounded-lg mt-3">
+            Ikke alle hunnkatter viser tydelige tegn før fødselen. Enkelte spiser og oppfører seg normalt helt frem til de første riene.
           </p>
         </CollapsibleContent>
       </Collapsible>
 
-      {/* Section 3: Birth phases */}
+      {/* Section 4: Birth phases */}
       <Collapsible open={openSections.phases}>
-        <SectionHeader icon={Clock} title="3. Fødselens faser" sectionKey="phases" />
+        <SectionHeader icon={Clock} title="4. Fødselens faser" sectionKey="phases" />
         <CollapsibleContent className="px-4 pb-4 space-y-4 mt-4">
           <div className="bg-blue-500/10 p-3 rounded-lg">
             <h4 className="font-medium mb-2">🔹 Åpningsfase</h4>
@@ -449,8 +560,8 @@ export function BirthGuide({
           <div className="bg-blue-500/10 p-3 rounded-lg">
             <h4 className="font-medium mb-2">🔹 Etterbyrdsfase</h4>
             <ul className="space-y-1 text-sm text-muted-foreground ml-4">
-              <li>• Morkaken følger hver kattunge</li>
-              <li>• Antall morkaker = antall kattunger</li>
+              <li>• Morkaken kommer vanligvis etter hver kattunge, men kan komme senere – også etter neste kattunge</li>
+              <li>• Tell morkakene: til slutt skal antallet stemme med antall kattunger</li>
             </ul>
           </div>
 
@@ -460,7 +571,7 @@ export function BirthGuide({
             </h4>
             <ul className="space-y-1 text-sm ml-4">
               <li>• Kraftige rier &gt; 30 min uten kattunge</li>
-              <li>• 2 timer mellom kattunger</li>
+              <li>• Lang pause mellom kattunger (rundt 2 timer eller mer). Lengre pauser kan forekomme ved normale fødsler, men be veterinær vurdere det – særlig når du vet at flere kattunger gjenstår</li>
               <li>• Sterk lukt / grønn utflod før første kattunge</li>
               <li>• Mor virker sløv eller har sterke smerter</li>
             </ul>
@@ -468,9 +579,9 @@ export function BirthGuide({
         </CollapsibleContent>
       </Collapsible>
 
-      {/* Section 4: When kitten is born */}
+      {/* Section 5: When kitten is born */}
       <Collapsible open={openSections.afterBirth}>
-        <SectionHeader icon={Baby} title="4. Når kattungen er født" sectionKey="afterBirth" />
+        <SectionHeader icon={Baby} title="5. Når kattungen er født" sectionKey="afterBirth" />
         <CollapsibleContent className="px-4 pb-4 space-y-4 mt-4">
           <div>
             <h4 className="font-medium mb-2">🐱 Kattunge</h4>
@@ -478,8 +589,7 @@ export function BirthGuide({
               <li>• Fjern fosterhinner hvis mor ikke gjør det</li>
               <li>• Gni forsiktig til den puster</li>
               <li>• Sjekk munn/nese</li>
-              <li>• Klipp navlestreng hvis nødvendig (ca. 2–3 cm)</li>
-              <li className="text-xs italic">Kan også bruke rene negler – hold på strengen mot kattungen for å stoppe blødning</li>
+              <li>• Mor biter vanligvis over navlestrengen selv. Må du gjøre det: bruk rene hender og ren, desinfisert saks, klipp ca. 2–3 cm fra magen, og bind eventuelt av med ren tråd først hvis det blør</li>
               <li>• Vei og noter fødselsvekt om mulig</li>
               <li>• Legg til patten så raskt som mulig</li>
             </ul>
@@ -496,9 +606,9 @@ export function BirthGuide({
         </CollapsibleContent>
       </Collapsible>
 
-      {/* Section 5: Right after birth */}
+      {/* Section 6: Right after birth */}
       <Collapsible open={openSections.postBirth}>
-        <SectionHeader icon={Heart} title="5. Rett etter fødsel" sectionKey="postBirth" />
+        <SectionHeader icon={Heart} title="6. Rett etter fødsel" sectionKey="postBirth" />
         <CollapsibleContent className="px-4 pb-4 space-y-4 mt-4">
           <div>
             <h4 className="font-medium mb-2">Sjekk at alle kattunger:</h4>
@@ -524,9 +634,9 @@ export function BirthGuide({
         </CollapsibleContent>
       </Collapsible>
 
-      {/* Section 6: Weight */}
+      {/* Section 7: Weight */}
       <Collapsible open={openSections.weight}>
-        <SectionHeader icon={Scale} title="6. Normal fødselsvekt og vektøkning" sectionKey="weight" />
+        <SectionHeader icon={Scale} title="7. Normal fødselsvekt og vektøkning" sectionKey="weight" />
         <CollapsibleContent className="px-4 pb-4 mt-4">
           <div className="bg-accent/30 p-4 rounded-lg space-y-2">
             <p className="text-sm"><strong>Fødselsvekt:</strong> 90–120 g (Sibir / Neva)</p>
@@ -536,9 +646,9 @@ export function BirthGuide({
         </CollapsibleContent>
       </Collapsible>
 
-      {/* Section 7: Challenges */}
+      {/* Section 8: Challenges */}
       <Collapsible open={openSections.challenges}>
-        <SectionHeader icon={AlertTriangle} title="7. Vanlige utfordringer" sectionKey="challenges" variant="warning" />
+        <SectionHeader icon={AlertTriangle} title="8. Vanlige utfordringer" sectionKey="challenges" variant="warning" />
         <CollapsibleContent className="px-4 pb-4 mt-4">
           <ul className="space-y-1 text-sm text-muted-foreground ml-6 mb-4">
             <li>• Kattunge finner ikke patten</li>
@@ -548,14 +658,22 @@ export function BirthGuide({
             <li>• Store kull / små kattunger</li>
           </ul>
           <p className="text-sm font-medium">
-            👉 <strong>Tiltak:</strong> ekstra oppfølging, bytte på patter, evt. støttefôring tidlig
+            👉 <strong>Tiltak:</strong> ekstra oppfølging og bytte på patter
           </p>
+          <div className="mt-4">
+            <h4 className="font-medium mb-2">Støttefôring</h4>
+            <ul className="space-y-1 text-sm text-muted-foreground ml-6">
+              <li>• Nødvendig når en kattunge ikke legger på seg eller går ned i vekt, ikke får tak i patten, eller mor har for lite melk</li>
+              <li>• En nedkjølt kattunge skal ikke mates før den er varmet opp</li>
+              <li>• Bruk helst tåteflaske. Ved sprøytemating kan melk havne i luftveiene (aspirasjon) – gi svært små mengder om gangen, med kattungen liggende på magen</li>
+            </ul>
+          </div>
         </CollapsibleContent>
       </Collapsible>
 
-      {/* Section 8: Emergency */}
+      {/* Section 9: Emergency */}
       <Collapsible open={openSections.emergency}>
-        <SectionHeader icon={Stethoscope} title="8. Når må veterinær kontaktes?" sectionKey="emergency" variant="emergency" />
+        <SectionHeader icon={Stethoscope} title="9. Når må veterinær kontaktes?" sectionKey="emergency" variant="emergency" />
         <CollapsibleContent className="px-4 pb-4 mt-4">
           <div className="bg-destructive/10 border border-destructive/20 p-4 rounded-lg">
             <ul className="space-y-2 text-sm">
@@ -577,16 +695,36 @@ export function BirthGuide({
               </li>
               <li className="flex items-start gap-2">
                 <AlertTriangle className="h-4 w-4 text-destructive mt-0.5 shrink-0" />
-                <span>Kattunge puster ikke / er kald</span>
+                <span>Kattunge puster ikke</span>
               </li>
+              <li className="flex items-start gap-2">
+                <AlertTriangle className="h-4 w-4 text-destructive mt-0.5 shrink-0" />
+                <span>Kattunge er kald</span>
+              </li>
+            </ul>
+          </div>
+          <div className="mt-4">
+            <h4 className="font-medium mb-2">Kattunge puster ikke</h4>
+            <ul className="space-y-1 text-sm text-muted-foreground ml-6">
+              <li>• Fjern hinner og slim fra nese og munn</li>
+              <li>• Gni kattungen bestemt, men forsiktig, med et tørt håndkle</li>
+              <li>• Ring veterinær med en gang</li>
+            </ul>
+          </div>
+          <div className="mt-4">
+            <h4 className="font-medium mb-2">Kattunge er kald</h4>
+            <ul className="space-y-1 text-sm text-muted-foreground ml-6">
+              <li>• Varm den opp gradvis – mot huden din eller med en varmekilde pakket inn i håndkle</li>
+              <li>• Ikke gi mat før den er varm igjen</li>
+              <li>• Ring veterinær hvis den ikke kvikner til</li>
             </ul>
           </div>
         </CollapsibleContent>
       </Collapsible>
 
-      {/* Section 9: Notes */}
+      {/* Section 10: Notes */}
       <Collapsible open={openSections.notes}>
-        <SectionHeader icon={FileText} title="9. Mine notater" sectionKey="notes" />
+        <SectionHeader icon={FileText} title="10. Mine notater" sectionKey="notes" />
         <CollapsibleContent className="px-4 pb-4 mt-4">
           <Textarea
             value={notes}

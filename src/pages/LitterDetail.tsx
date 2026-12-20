@@ -207,6 +207,12 @@ export default function LitterDetail() {
       {(litter.status === 'pending' || nextStatus) && (
         <div className="bg-card border rounded-lg p-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
+            {litter.status === 'pending' && <Button size="sm" className="min-h-11" asChild>
+              <Link to={`/litters/${litter.id}/birth`}>
+                <Baby className="h-4 w-4 mr-2" />
+                Fødselsmodus
+              </Link>
+            </Button>}
             {litter.status === 'pending' && <Dialog>
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm">
@@ -256,6 +262,14 @@ export default function LitterDetail() {
                 Kattunger
               </Link>
             </Button>
+            {(litter.birthLog?.kittens.length ?? 0) > 0 && (
+              <Button variant="outline" size="sm" asChild>
+                <Link to={`/litters/${litter.id}/birth`}>
+                  <Baby className="h-4 w-4 mr-2" />
+                  Fødselslogg
+                </Link>
+              </Button>
+            )}
             {litter.status === 'active' && <>
             <KittenWeightEditor litterId={litter.id} birthDate={litter.birthDate} />
             <KittenNoteImport litterId={litter.id} litterName={litter.name} birthDate={litter.birthDate} />

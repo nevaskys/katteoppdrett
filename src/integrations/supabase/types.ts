@@ -540,6 +540,7 @@ export type Database = {
         Row: {
           alternative_combinations: string | null
           birth_date: string | null
+          birth_log: NonNullable<Json>
           birth_notes: string | null
           blood_type_notes: string | null
           buyers_info: string | null
@@ -576,6 +577,7 @@ export type Database = {
         Insert: {
           alternative_combinations?: string | null
           birth_date?: string | null
+          birth_log?: NonNullable<Json>
           birth_notes?: string | null
           blood_type_notes?: string | null
           buyers_info?: string | null
@@ -611,6 +613,7 @@ export type Database = {
         Update: {
           alternative_combinations?: string | null
           birth_date?: string | null
+          birth_log?: NonNullable<Json>
           birth_notes?: string | null
           blood_type_notes?: string | null
           buyers_info?: string | null
@@ -1036,6 +1039,10 @@ export type Database = {
           unlimited: boolean
           used: number
         }[]
+      }
+      complete_birth_log: {
+        Args: { _birth_date: string; _litter_id: string }
+        Returns: undefined
       }
       consume_ai_reading: {
         Args: { _kind: string; _user_id: string }

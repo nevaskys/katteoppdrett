@@ -1,3 +1,4 @@
+import type { BirthLog } from '@/lib/birthLog';
 export type LitterStatus = 'planned' | 'pending' | 'active' | 'completed';
 
 export interface MotherWeightEntry {
@@ -58,6 +59,8 @@ export interface Litter {
   deadlineDates: Record<string, string>;
   /** Handover checklist ticks (item id -> done) */
   handoverChecklist: Record<string, boolean>;
+  /** Timeline registered in Fødselsmodus; written only by the birth mode. */
+  birthLog: BirthLog;
   
   // General
   notes: string | null;

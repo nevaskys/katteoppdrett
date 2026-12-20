@@ -169,6 +169,13 @@
       "when": 1797725677355,
       "tag": "0023_add_vet_phone_to_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797725911751,
+      "tag": "0024_add_birth_log_to_litters",
+      "breakpoints": true
     }
   ]
 }

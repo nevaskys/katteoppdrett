@@ -10,4 +10,4 @@
 - [x] Fødselsguide: «Faglig kvalitetssikring» med dato og status; kildefelt nederst i fagdelene.
 - [ ] Fødselsguide: kilder for de øvrige fagdelene og veterinærfaglig gjennomgang – venter på eier.
 - [ ] Fødselsguide: utvidet tekst per tilstand i del 13 (hva, symptomer, årsaker, gjør, ikke gjør, veterinær) – venter på tekst fra eier.
-- [ ] Fødselsmodus i ventende kull: tidslinje for fødselen (første tegn, fostervann, pressveer, hver kattunge med tidspunkt, fosterstilling, fødselsvekt, morkake, første diegivning, komplikasjoner, avsluttet fødsel) som overføres til kullet og kattungene.
+- [x] Fødselsmodus i ventende kull: tidslinje for fødselen (første tegn, fostervann, pressveer, hver kattunge med tidspunkt, fosterstilling, fødselsvekt, morkake, første diegivning, komplikasjoner, avsluttet fødsel) som overføres til kullet og kattungene.

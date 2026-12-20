@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Litter, LitterStatus, MotherWeightEntry, PregnancyNoteEntry } from '@/types/litter';
 import { Json } from '@/integrations/supabase/types';
+import { parseBirthLog } from '@/lib/birthLog';
 
 interface DbLitter {
   id: string;
@@ -32,6 +33,7 @@ interface DbLitter {
   buyers_info: string | null;
   deadline_dates?: Json;
   handover_checklist?: Json;
+  birth_log?: Json;
   notes: string | null;
   images: string[] | null;
   created_at: string;
@@ -80,6 +82,7 @@ function dbToLitter(db: DbLitter): Litter {
     buyersInfo: db.buyers_info,
     deadlineDates: isPlainObject(db.deadline_dates) ? (db.deadline_dates as Record<string, string>) : {},
     handoverChecklist: isPlainObject(db.handover_checklist) ? (db.handover_checklist as Record<string, boolean>) : {},
+    birthLog: parseBirthLog(db.birth_log),
     notes: db.notes,
     images: db.images || [],
     createdAt: db.created_at,

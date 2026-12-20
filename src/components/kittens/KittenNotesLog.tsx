@@ -68,7 +68,7 @@ export function KittenNotesLog({ kittenId, compact = false }: { kittenId: string
         <p className="text-sm text-muted-foreground">{compact ? 'Ingen ormkur, vaksine eller notater registrert.' : 'Registrer ormkur, vaksine eller andre daterte notater om kattungen.'}</p>
       ) : (
         <ul className="divide-y divide-border">
-          {(compact ? rows.filter((r, i, all) => all.findIndex((n) => n.category === r.category) === i) : rows).map((r) => (
+          {(compact ? rows.filter((r, i, all) => r.category === 'vaccination' || all.findIndex((n) => n.category === r.category) === i) : rows).map((r) => (
             <li key={r.id} className="flex items-start gap-1 py-3">
               <div className="min-w-0 flex-1">
                 <p className="text-sm"><strong>{categories[categoryOf(r.category)]}</strong> · <time className="text-muted-foreground" dateTime={r.note_date}>{format(new Date(`${r.note_date}T12:00:00`), 'dd.MM.yyyy')}</time></p>

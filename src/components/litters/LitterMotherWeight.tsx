@@ -12,6 +12,7 @@ import { Litter, MotherWeightEntry } from '@/types/litter';
 import { motherWeightDayLabel } from '@/lib/motherWeightDates';
 import { deleteCatWeight, useCatWeightEntries, useRefreshCatWeights, writeCatWeight } from '@/hooks/useCatWeightEntries';
 import { SharedCatWeight } from '@/lib/sharedCatWeights';
+import { MotherWeightCurve } from './MotherWeightCurve';
 
 export function LitterMotherWeight({ litter }: { litter: Litter }) {
   return litter.motherId ? <SharedMotherWeight litter={litter} /> : <LegacyMotherWeight litter={litter} />;
@@ -50,6 +51,7 @@ function SharedMotherWeight({ litter }: { litter: Litter }) {
           <p className="text-xs text-muted-foreground mt-1">{entries.length} {entries.length === 1 ? 'registrering' : 'registreringer'}</p>
         </div>
       ) : <p className="my-3 text-sm text-muted-foreground">Ingen vektregistreringer ennå</p>}
+      {!isLoading && !isError && <MotherWeightCurve motherId={litter.motherId!} litter={{ id: litter.id, name: litter.name, matingDate: litter.matingDateFrom || litter.matingDate, birthDate: litter.birthDate }} weights={entries} />}
       <Button variant="outline" className="min-h-11" disabled={isLoading || isError} onClick={() => setDraft({ original: rows, entries })}>Registrer vekt på mor</Button>
       <Dialog open={draft !== null} onOpenChange={open => { if (!open && !save.isPending) setDraft(null); }}>
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">

@@ -30,3 +30,7 @@
 - [x] Fødselsmodus i ventende kull: tidslinje for fødselen (første tegn, fostervann, pressveer, hver kattunge med tidspunkt, fosterstilling, fødselsvekt, morkake, første diegivning, komplikasjoner, avsluttet fødsel) som overføres til kullet og kattungene.
 - [x] Fargekalkulator under Test paring: farge på mor og far gir hva kattungene kan og ikke kan bli, på norsk.
 - [x] Utvid fargekalkulatoren med klassisk (22), makrell (23), spottet (24) og ticket (25), også for MCO; test arvegang og kontroller mobil/stor skjerm. Spottet forklares uten sikre prosenter eller utelukkelser.
+
+- [x] Katt: helserapporter (DNA fra MyCatDNA, Felome o.l.) med vedlegg, HD-røntgen med venstre og høyre hofte, og fri registrering av flere vaksiner uten foreslåtte datoer.
+- [x] Vekt på mor: kurve på kullet med sammenlikning mot tidligere kull.
+- [x] Kattungeoversikt: vis alle registrerte vaksiner, ikke bare den siste.

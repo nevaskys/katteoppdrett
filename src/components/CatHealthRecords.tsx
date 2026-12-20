@@ -1,0 +1,190 @@
+import { useRef, useState } from 'react';
+import { format } from 'date-fns';
+import { FileText, HeartPulse, Paperclip, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { PrivacyHint } from '@/components/PrivacyHint';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  DNA_LABS, HD_GRADES, HEALTH_GROUP_TITLES, HEALTH_KIND_ORDER, HEALTH_KINDS, HealthForm, HealthKind,
+  hdSummary, healthFileLabel, healthFormError, healthKindOf,
+} from '@/lib/catHealth';
+import { CatHealthRecord, useCatHealthFileUrls, useCatHealthRecords, useDeleteCatHealthRecord, useSaveCatHealthRecord } from '@/hooks/useCatHealth';
+
+const MAX_FILE_BYTES = 20 * 1024 * 1024;
+interface Draft { form: HealthForm; keptFiles: string[]; removedFiles: string[]; newFiles: File[] }
+
+const emptyDraft = (kind: HealthKind): Draft => ({
+  form: { kind, date: format(new Date(), 'yyyy-MM-dd'), title: '', result: '', hdLeft: '', hdRight: '', notes: '' },
+  keptFiles: [], removedFiles: [], newFiles: [],
+});
+const draftOf = (r: CatHealthRecord): Draft => ({
+  form: { id: r.id, kind: healthKindOf(r.kind), date: r.record_date ?? '', title: r.title, result: r.result ?? '', hdLeft: r.hd_left ?? '', hdRight: r.hd_right ?? '', notes: r.notes ?? '' },
+  keptFiles: r.files, removedFiles: [], newFiles: [],
+});
+
+/** DNA reports, HD x-rays (left and right hip), vaccinations and other health records for one cat. */
+export function CatHealthRecords({ catId }: { catId: string }) {
+  const { data: records = [], isLoading, isError, refetch } = useCatHealthRecords(catId);
+  const { data: urls = {} } = useCatHealthFileUrls(records);
+  const save = useSaveCatHealthRecord(catId);
+  const remove = useDeleteCatHealthRecord(catId);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const form = draft?.form;
+  const set = (patch: Partial<HealthForm>) => setDraft((d) => (d ? { ...d, form: { ...d.form, ...patch } } : d));
+
+  const addFiles = (list: FileList | null) => {
+    const picked = Array.from(list ?? []);
+    if (fileRef.current) fileRef.current.value = '';
+    const ok = picked.filter((f) => (f.type === 'application/pdf' || f.type.startsWith('image/')) && f.size <= MAX_FILE_BYTES);
+    if (ok.length < picked.length) toast.error('Bare PDF og bilder opptil 20 MB kan legges ved.');
+    if (ok.length) setDraft((d) => (d ? { ...d, newFiles: [...d.newFiles, ...ok] } : d));
+  };
+
+  const submit = () => {
+    if (!draft) return;
+    const problem = healthFormError(draft.form);
+    if (problem) { toast.error(problem); return; }
+    save.mutate(draft, {
+      onSuccess: () => { setDraft(null); toast.success('Helseregistreringen er lagret'); },
+      onError: () => toast.error('Kunne ikke lagre registreringen. Prøv igjen.'),
+    });
+  };
+
+  return (
+    <section className="stat-card" aria-label="Helserapporter og vaksiner">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-lg font-semibold"><HeartPulse className="h-5 w-5 text-muted-foreground" />Helserapporter og vaksiner</h2>
+        <Button variant="outline" size="sm" className="min-h-11" onClick={() => setDraft(emptyDraft('dna'))}><Plus className="mr-1 h-4 w-4" />Ny registrering</Button>
+      </div>
+      {isLoading ? <p role="status" className="text-sm text-muted-foreground">Henter registreringer…</p> : isError ? (
+        <div className="flex flex-wrap items-center gap-2"><p className="text-sm text-destructive">Kunne ikke hente helseregistreringene.</p><Button variant="outline" onClick={() => refetch()}>Prøv igjen</Button></div>
+      ) : records.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Legg inn DNA-rapporter (for eksempel MyCatDNA eller Felome), HD-røntgen for venstre og høyre hofte, og vaksiner.</p>
+      ) : (
+        <div className="space-y-4">
+          {HEALTH_KIND_ORDER.map((kind) => {
+            const group = records.filter((r) => healthKindOf(r.kind) === kind);
+            if (!group.length) return null;
+            return (
+              <div key={kind} data-testid={`health-${kind}`}>
+                <h3 className="text-sm font-semibold text-muted-foreground">{HEALTH_GROUP_TITLES[kind]}</h3>
+                <ul className="divide-y divide-border">
+                  {group.map((r) => (
+                    <li key={r.id} className="flex items-start gap-1 py-3">
+                      <div className="min-w-0 flex-1 text-sm">
+                        <p><strong className="break-words">{r.title}</strong>{r.record_date && <> · <time className="text-muted-foreground" dateTime={r.record_date}>{format(new Date(`${r.record_date}T12:00:00`), 'dd.MM.yyyy')}</time></>}</p>
+                        {kind === 'hd' && <p className="mt-1 font-medium">{hdSummary(r.hd_left, r.hd_right)}</p>}
+                        {r.result && <p className="mt-1 whitespace-pre-wrap break-words">{r.result}</p>}
+                        {r.notes && <p className="mt-1 whitespace-pre-wrap break-words text-muted-foreground">{r.notes}</p>}
+                        {r.files.length > 0 && (
+                          <ul className="mt-2 flex flex-wrap gap-2">
+                            {r.files.map((path) => (
+                              <li key={path}>
+                                {urls[path]
+                                  ? <a href={urls[path]} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-md border px-2 text-xs underline-offset-2 hover:underline"><FileText className="h-3.5 w-3.5 shrink-0" /><span className="break-all">{healthFileLabel(path)}</span></a>
+                                  : <span className="inline-flex min-h-9 items-center gap-1 rounded-md border px-2 text-xs text-muted-foreground"><FileText className="h-3.5 w-3.5 shrink-0" /><span className="break-all">{healthFileLabel(path)}</span></span>}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                      <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label={`Rediger ${r.title}`} onClick={() => setDraft(draftOf(r))}><Pencil className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label={`Slett ${r.title}`} disabled={remove.isPending}
+                        onClick={() => { if (window.confirm('Slette denne registreringen og vedleggene?')) remove.mutate(r, { onSuccess: () => toast.success('Registreringen er slettet'), onError: () => toast.error('Kunne ikke slette registreringen.') }); }}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <Dialog open={draft !== null} onOpenChange={(open) => { if (!open && !save.isPending) setDraft(null); }}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{form?.id ? 'Rediger helseregistrering' : 'Ny helseregistrering'}</DialogTitle>
+            <DialogDescription>Du registrerer fritt det som faktisk er gjort. Appen foreslår ingen datoer.</DialogDescription>
+          </DialogHeader>
+          {draft && form && (
+            <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+              <div className="space-y-1">
+                <Label htmlFor="health-kind">Type</Label>
+                <Select value={form.kind} onValueChange={(v: HealthKind) => set({ kind: v })}>
+                  <SelectTrigger id="health-kind"><SelectValue /></SelectTrigger>
+                  <SelectContent>{HEALTH_KIND_ORDER.map((k) => <SelectItem key={k} value={k}>{HEALTH_KINDS[k]}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+              {form.kind !== 'hd' && (
+                <div className="space-y-1">
+                  <Label htmlFor="health-title">{form.kind === 'dna' ? 'Laboratorium / test' : form.kind === 'vaccination' ? 'Vaksine' : 'Hva gjelder det?'}</Label>
+                  <Input id="health-title" maxLength={200} list={form.kind === 'dna' ? 'health-labs' : undefined} value={form.title} onChange={(e) => set({ title: e.target.value })}
+                    placeholder={form.kind === 'dna' ? 'For eksempel MyCatDNA eller Felome' : form.kind === 'vaccination' ? 'Navn på vaksinen' : 'For eksempel HCM-ultralyd'} />
+                  <datalist id="health-labs">{DNA_LABS.map((lab) => <option key={lab} value={lab} />)}</datalist>
+                </div>
+              )}
+              <div className="space-y-1">
+                <Label htmlFor="health-date">{form.kind === 'vaccination' ? 'Dato gitt' : 'Dato'}</Label>
+                <Input id="health-date" type="date" value={form.date} onChange={(e) => set({ date: e.target.value })} />
+              </div>
+              {form.kind === 'hd' && (
+                <div className="grid grid-cols-2 gap-3">
+                  {([['hdLeft', 'Venstre hofte'], ['hdRight', 'Høyre hofte']] as const).map(([field, label]) => (
+                    <div key={field} className="space-y-1">
+                      <Label htmlFor={`health-${field}`}>{label}</Label>
+                      <Select value={form[field] || undefined} onValueChange={(v) => set({ [field]: v })}>
+                        <SelectTrigger id={`health-${field}`}><SelectValue placeholder="Velg" /></SelectTrigger>
+                        <SelectContent>{Object.entries(HD_GRADES).map(([value, text]) => <SelectItem key={value} value={value}>{text}</SelectItem>)}</SelectContent>
+                      </Select>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {(form.kind === 'dna' || form.kind === 'other') && (
+                <div className="space-y-1">
+                  <Label htmlFor="health-result">Resultat</Label>
+                  <Textarea id="health-result" rows={4} maxLength={4000} value={form.result} onChange={(e) => set({ result: e.target.value })} placeholder={form.kind === 'dna' ? 'For eksempel PKDef N/N, blodtype A' : ''} />
+                </div>
+              )}
+              <div className="space-y-1">
+                <Label htmlFor="health-notes">Notat (valgfritt)</Label>
+                <Textarea id="health-notes" rows={2} maxLength={4000} value={form.notes} onChange={(e) => set({ notes: e.target.value })}
+                  placeholder={form.kind === 'hd' ? 'For eksempel hvem som leste av bildene' : form.kind === 'vaccination' ? 'For eksempel veterinær eller batchnummer' : ''} />
+              </div>
+              <div className="space-y-2">
+                <Label>Vedlegg (PDF eller bilde)</Label>
+                {(draft.keptFiles.length > 0 || draft.newFiles.length > 0) && (
+                  <ul className="space-y-1 text-sm">
+                    {draft.keptFiles.map((path) => (
+                      <li key={path} className="flex items-center gap-2"><Paperclip className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="min-w-0 flex-1 break-all">{healthFileLabel(path)}</span>
+                        <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0" aria-label={`Fjern ${healthFileLabel(path)}`} onClick={() => setDraft({ ...draft, keptFiles: draft.keptFiles.filter((p) => p !== path), removedFiles: [...draft.removedFiles, path] })}><X className="h-4 w-4" /></Button></li>
+                    ))}
+                    {draft.newFiles.map((file, i) => (
+                      <li key={`${file.name}-${i}`} className="flex items-center gap-2"><Paperclip className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="min-w-0 flex-1 break-all">{file.name}</span>
+                        <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0" aria-label={`Fjern ${file.name}`} onClick={() => setDraft({ ...draft, newFiles: draft.newFiles.filter((_, n) => n !== i) })}><X className="h-4 w-4" /></Button></li>
+                    ))}
+                  </ul>
+                )}
+                <Button type="button" variant="outline" className="min-h-11" onClick={() => fileRef.current?.click()}><Paperclip className="mr-2 h-4 w-4" />Legg ved rapport</Button>
+                <input ref={fileRef} type="file" accept="application/pdf,image/*" multiple className="hidden" aria-label="Legg ved rapport" onChange={(e) => addFiles(e.target.files)} />
+              </div>
+              <PrivacyHint />
+              <DialogFooter>
+                <Button type="button" variant="outline" disabled={save.isPending} onClick={() => setDraft(null)}>Avbryt</Button>
+                <Button type="submit" disabled={save.isPending}>{save.isPending ? 'Lagrer…' : 'Lagre'}</Button>
+              </DialogFooter>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+}

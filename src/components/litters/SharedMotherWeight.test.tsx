@@ -10,6 +10,7 @@ vi.mock('@/hooks/useCatWeightEntries', () => ({
   useCatWeightEntries: () => ({ data: [{ id: 'litter:l1:w1', entry_date: '2026-11-01', weight_kg: 4.2, notes: 'Drektighet', sourceLitterId: 'l1', sourceEntryId: 'w1' }], isLoading: false, isError: false }),
   writeCatWeight: mocks.write, deleteCatWeight: mocks.remove, useRefreshCatWeights: () => mocks.refresh,
 }));
+vi.mock('./MotherWeightCurve', () => ({ MotherWeightCurve: () => null }));
 const litter = { id: 'l1', motherId: 'm1', matingDateFrom: '2026-09-22', birthDate: '2026-11-25' } as Litter;
 beforeEach(() => vi.clearAllMocks());
 const renderLog = () => render(<MemoryRouter><QueryClientProvider client={new QueryClient()}><LitterMotherWeight litter={litter} /></QueryClientProvider></MemoryRouter>);

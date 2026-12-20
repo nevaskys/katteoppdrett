@@ -430,6 +430,7 @@ export type Database = {
       }
       kitten_notes: {
         Row: {
+          category: string
           created_at: string
           id: string
           kitten_id: string
@@ -439,6 +440,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          category?: string
           created_at?: string
           id?: string
           kitten_id: string
@@ -447,6 +449,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          category?: string
           created_at?: string
           id?: string
           kitten_id?: string

@@ -1,5 +1,7 @@
 # Arbeidsliste
 
+- [x] Kattungeoversikt: synlige vektvarsler og daterte registreringer av ormkur, vaksine og annen oppfølging; lagring, enkeltkattunge og mobil/stor skjerm kontrollert med midlertidig testkull.
+
 - [x] Kattunger: fødselsdato, antall, fødselsvekt og fargekode samlet under «Kattunger»; «Fødselsdato & antall» fjernet fra kullsiden; fargekoden styrer fargen i vektutvikling.
 - [x] Vektregistrering: utelat døde og dødfødte i begge registreringsvinduer, tabell, felles diagram og varsler; behold historikk og kontroller 3B på mobil.
 

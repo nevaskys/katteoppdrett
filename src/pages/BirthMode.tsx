@@ -19,7 +19,7 @@ import { BirthGuide } from '@/components/litters/BirthGuide';
 import { PrivacyHint } from '@/components/PrivacyHint';
 import { useLitterById } from '@/hooks/useLittersNew';
 import { useProfile } from '@/hooks/useProfile';
-import { useCompleteBirth, useSaveBirthLog } from '@/hooks/useBirthLog';
+import { useCompleteBirth, useSaveBirthLog, whenBirthLogSaved } from '@/hooks/useBirthLog';
 import type { Litter } from '@/types/litter';
 import {
   BIRTH_COMPLICATION_LABELS, PRESENTATION_LABELS, birthDateOf, birthSummary, clockTime, formatClock,
@@ -76,6 +76,7 @@ function KittenDialog({ kitten, number, onSave, onDelete, onClose }: {
   kitten: BirthKitten; number: number; onSave: (kitten: BirthKitten) => void; onDelete?: () => void; onClose: () => void;
 }) {
   const [draft, setDraft] = useState(kitten);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const set = (patch: Partial<BirthKitten>) => setDraft(prev => ({ ...prev, ...patch }));
   return (
     <Dialog open onOpenChange={open => !open && onClose()}>
@@ -145,8 +146,9 @@ function KittenDialog({ kitten, number, onSave, onDelete, onClose }: {
         </div>
         <DialogFooter className="gap-2 sm:justify-between">
           {onDelete ? (
-            <Button type="button" variant="ghost" className="min-h-11 text-destructive" onClick={onDelete}>
-              <Trash2 className="h-4 w-4 mr-2" /> Fjern kattungen
+            <Button type="button" variant="ghost" className="min-h-11 text-destructive" 
+              onClick={() => (confirmDelete ? onDelete() : setConfirmDelete(true))}>
+              <Trash2 className="h-4 w-4 mr-2" /> {confirmDelete ? 'Trykk igjen for å fjerne' : 'Fjern kattungen'}
             </Button>
           ) : <span />}
           <Button type="button" className="min-h-11" onClick={() => onSave(draft.complicationType ? draft : { ...draft, complicationNotes: null })}>
@@ -169,7 +171,12 @@ function BirthModeEditor({ litter }: { litter: Litter }) {
 
   const summary = birthSummary(log, now);
   const readOnly = !!log.endedAt || litter.status !== 'pending';
-  const day = gestationDay(litter.matingDateFrom || litter.matingDate, now);
+  const birthDate = birthDateOf(log);
+  // Once the birth is over the day is the one the first kitten was born on, not today's.
+  const day = gestationDay(
+    litter.matingDateFrom || litter.matingDate,
+    readOnly && birthDate ? new Date(`${birthDate}T12:00:00`) : now,
+  );
   const vetPhone = profile?.vet_phone?.trim() || '';
 
   useEffect(() => {
@@ -203,7 +210,6 @@ function BirthModeEditor({ litter }: { litter: Litter }) {
   };
 
   const missingPlacenta = log.kittens.some(k => !k.placentaAt);
-  const birthDate = birthDateOf(log);
 
   return (
     <div className="space-y-4 max-w-2xl mx-auto">
@@ -221,6 +227,19 @@ function BirthModeEditor({ litter }: { litter: Litter }) {
           {STATUS_LABEL[summary.status]}
         </Badge>
       </div>
+
+      {!readOnly && (save.isError || save.isPaused) && (
+        <div role="alert" className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 space-y-2">
+          <p className="text-sm font-medium">
+            {save.isPaused
+              ? 'Ingen nettforbindelse. Registreringene lagres når forbindelsen er tilbake – ikke lukk siden.'
+              : 'Siste endring er ikke lagret. Registreringene står på skjermen – ikke lukk siden før de er lagret.'}
+          </p>
+          {!save.isPaused && (
+            <Button type="button" variant="outline" className="min-h-11" onClick={() => commit(log)}>Lagre nå</Button>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-3">
         <Stat value={day === null ? '–' : String(day)} label="Drektighetsdag" />
@@ -427,12 +446,35 @@ function BirthModeEditor({ litter }: { litter: Litter }) {
 
 export default function BirthMode() {
   const { id } = useParams<{ id: string }>();
-  const { data: litter, isLoading, isError } = useLitterById(id);
+  const { data: litter, isLoading, isFetching, isError, refetch } = useLitterById(id);
+  // The editor starts from what is saved: wait for any save still on its way from an earlier visit, read the litter
+  // again, and mount only when no read is in flight (a save that just landed restarts the read).
+  const [waitedFor, setWaitedFor] = useState<string | null>(null);
+  const [readyFor, setReadyFor] = useState<string | null>(null);
 
-  if (isLoading) {
+  useEffect(() => {
+    if (!id) return;
+    let active = true;
+    whenBirthLogSaved(id).then(() => refetch()).finally(() => active && setWaitedFor(id));
+    return () => { active = false; };
+  }, [id, refetch]);
+
+  useEffect(() => {
+    if (id && waitedFor === id && !isFetching) setReadyFor(id);
+  }, [id, waitedFor, isFetching]);
+
+  if (id && (isLoading || readyFor !== id)) {
     return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   }
-  if (isError || !litter) {
+  if (isError) {
+    return (
+      <div className="text-center py-12 space-y-3">
+        <p className="text-muted-foreground">Kunne ikke hente kullet. Sjekk nettforbindelsen.</p>
+        <Button variant="outline" className="min-h-11" onClick={() => refetch()}>Prøv igjen</Button>
+      </div>
+    );
+  }
+  if (!litter) {
     return (
       <div className="text-center py-12 space-y-3">
         <p className="text-muted-foreground">Fant ikke kullet.</p>
@@ -440,6 +482,5 @@ export default function BirthMode() {
       </div>
     );
   }
-  // Mounted only once the litter has loaded, so the log starts from what is saved.
   return <BirthModeEditor key={litter.id} litter={litter} />;
 }

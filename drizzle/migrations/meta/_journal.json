@@ -176,6 +176,13 @@
       "when": 1797725911751,
       "tag": "0024_add_birth_log_to_litters",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797726779715,
+      "tag": "0025_birth_log_kittens_in_birth_order",
+      "breakpoints": true
     }
   ]
 }

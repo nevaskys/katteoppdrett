@@ -24,3 +24,4 @@
 - [ ] Fødselsguide: utvidet tekst per tilstand i del 13 (hva, symptomer, årsaker, gjør, ikke gjør, veterinær) – venter på tekst fra eier.
 - [x] Fødselsmodus i ventende kull: tidslinje for fødselen (første tegn, fostervann, pressveer, hver kattunge med tidspunkt, fosterstilling, fødselsvekt, morkake, første diegivning, komplikasjoner, avsluttet fødsel) som overføres til kullet og kattungene.
 - [x] Fargekalkulator under Test paring: farge på mor og far gir hva kattungene kan og ikke kan bli, på norsk.
+- [x] Utvid fargekalkulatoren med klassisk (22), makrell (23), spottet (24) og ticket (25), også for MCO; test arvegang og kontroller mobil/stor skjerm. Spottet forklares uten sikre prosenter eller utelukkelser.

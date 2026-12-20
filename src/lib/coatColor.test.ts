@@ -6,6 +6,32 @@ const keys = (l: { key: string }[]) => l.map((o) => o.key).sort();
 const trait = (r: ReturnType<typeof calculateColors>, label: string) => r.traits.find((t) => t.label === label)!;
 
 describe('fargekalkulator', () => {
+  it('to klassisk tabby gir bare klassisk mønster blant agouti-kattungene', () => {
+    const p = cat({ tabby: true, tabbyPattern: 'classic', carriesSolid: 'no' });
+    const r = calculateColors(p, p);
+    expect(possible(trait(r, 'Tabbymønster').options).map(o => o.key)).toEqual(['classic']);
+    expect(trait(r, 'Tabbymønster').options[0].probability).toBe(1);
+  });
+  it('to makrellbærere gir 25 prosent klassisk og 75 prosent makrell', () => {
+    const p = cat({ tabby: true, tabbyPattern: 'mackerel', carriesClassic: 'yes', carriesSolid: 'no' });
+    const r = trait(calculateColors(p, p), 'Tabbymønster').options;
+    expect(r[0].probability).toBe(0.25);
+    expect(r[1].probability).toBe(0.75);
+    expect(r[2].probability).toBe(0);
+  });
+  it('makrell uten klassisk anlegg utelukker klassisk, også med klassisk partner', () => {
+    const r = calculateColors(cat({ tabby: true, tabbyPattern: 'mackerel', carriesClassic: 'no', carriesSolid: 'no' }), cat({ tabby: true, tabbyPattern: 'classic' }));
+    expect(impossible(trait(r, 'Tabbymønster').options).map(o => o.key)).toContain('classic');
+  });
+  it('ticket homozygot forelder gir bare ticket blant agouti-kattungene', () => {
+    const r = calculateColors(cat({ tabby: true, tabbyPattern: 'ticked', carriesNonTicked: 'no', carriesSolid: 'no' }), cat({ tabby: true, tabbyPattern: 'classic' }));
+    expect(possible(trait(r, 'Tabbymønster').options).map(o => o.key)).toEqual(['ticked']);
+  });
+  it('spottet og ukjent mønster gir ikke falsk utelukkelse av klassisk eller ticket', () => {
+    const r = calculateColors(cat({ tabby: true, tabbyPattern: 'spotted' }), cat({ tabby: true, tabbyPattern: 'unknown' }));
+    expect(possible(trait(r, 'Tabbymønster').options).map(o => o.key)).toEqual(['classic', 'mackerel', 'ticked']);
+    expect(r.estimated).toBe(true);
+  });
   it('sort mor og rød far gir sorte hanner og skilpaddefargede hunner', () => {
     const r = calculateColors(cat({ base: 'black', carriesDilute: 'no' }), cat({ base: 'red', carriesDilute: 'no' }));
     expect(keys(possible(r.males))).toEqual(['black']);

@@ -3,10 +3,18 @@
 
 export type BaseColor = 'black' | 'blue' | 'red' | 'cream' | 'tortie' | 'bluetortie';
 export type Carrier = 'yes' | 'no' | 'unknown';
+export type TabbyPattern = 'unknown' | 'classic' | 'mackerel' | 'spotted' | 'ticked';
+export const TABBY_LABELS: Record<TabbyPattern, string> = {
+  unknown: 'Tabby – ukjent mønster', classic: 'Klassisk tabby / blotched (22)',
+  mackerel: 'Makrelltabby / tigret (23)', spotted: 'Spottet tabby (24)', ticked: 'Ticket tabby (25)',
+};
 
 export interface ParentColor {
   base: BaseColor;
   tabby: boolean;
+  tabbyPattern?: TabbyPattern;
+  carriesClassic?: Carrier;
+  carriesNonTicked?: Carrier;
   silver: boolean;
   white: boolean;
   point: boolean;
@@ -35,6 +43,7 @@ export const defaultParent = (): ParentColor => ({
   base: 'black', tabby: false, silver: false, white: false, point: false,
   carriesDilute: 'unknown', carriesSolid: 'unknown', carriesPoint: 'unknown',
   carriesNonSilver: 'unknown', carriesNonWhite: 'unknown',
+  tabbyPattern: 'unknown', carriesClassic: 'unknown', carriesNonTicked: 'unknown',
 });
 
 export interface Outcome { key: string; label: string; probability: number }
@@ -46,6 +55,7 @@ export interface ColorResult {
   traits: TraitOutcome[];
   /** Sant når minst ett «Vet ikke» påvirker prosentene. */
   estimated: boolean;
+  patternNote: string;
 }
 
 const isDilute = (b: BaseColor) => b === 'blue' || b === 'cream' || b === 'bluetortie';
@@ -128,7 +138,37 @@ export function calculateColors(mother: ParentColor, father: ParentColor): Color
       passRecessive(mother.point, mother.carriesPoint), passRecessive(father.point, father.carriesPoint)),
   ];
 
-  return { females, males, traits, estimated };
+  // Classic is recessive to mackerel; ticked is a separate dominant locus.
+  // Solid, ticked and unspecified parents can hide the underlying tabby pattern.
+  const pattern = (p: ParentColor) => p.tabby ? p.tabbyPattern ?? 'unknown' : 'unknown';
+  const classicPass = (p: ParentColor): Pass => {
+    const t = pattern(p);
+    if (t === 'classic') return { p: 1, guessed: false };
+    if (t === 'mackerel') return passRecessive(false, p.carriesClassic ?? 'unknown');
+    return { p: 0.5, guessed: true };
+  };
+  const tickedPass = (p: ParentColor): Pass => {
+    const t = pattern(p);
+    if (t === 'ticked') return passDominant(true, p.carriesNonTicked ?? 'unknown');
+    if (t === 'unknown') return { p: 0.5, guessed: true };
+    return { p: 0, guessed: false };
+  };
+  const cM = classicPass(mother), cF = classicPass(father);
+  const tM = tickedPass(mother), tF = tickedPass(father);
+  const ticked = 1 - (1 - tM.p) * (1 - tF.p);
+  const classic = cM.p * cF.p;
+  const tabby = traits[0].options[1].probability;
+  const uncertain = cM.guessed || cF.guessed || tM.guessed || tF.guessed;
+  const patternOptions = [
+    { key: 'classic', label: TABBY_LABELS.classic, probability: tabby * (1 - ticked) * classic },
+    { key: 'mackerel', label: TABBY_LABELS.mackerel, probability: tabby * (1 - ticked) * (1 - classic) },
+    { key: 'ticked', label: TABBY_LABELS.ticked, probability: tabby * ticked },
+  ];
+  if (tabby > 0 && uncertain) estimated = true;
+  traits.push({ label: 'Tabbymønster', options: patternOptions });
+  return { females, males, traits, estimated,
+    patternNote: 'Spottet tabby (24) kan ikke beregnes eller utelukkes sikkert fra synlig mønster alene. Modifiserende gener påvirker flekkene. Makrellutfallet kan derfor også omfatte spottet mønster. På ticket og ensfarget katt kan grunnmønsteret være skjult. Røde og creme katter kan vise mønster også når de er genetisk ensfarget; mønsterprosentene gjelder agouti-kattunger.',
+  };
 }
 
 const EPS = 1e-9;

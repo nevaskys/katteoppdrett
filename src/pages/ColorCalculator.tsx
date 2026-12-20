@@ -7,7 +7,7 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   BASE_COLOR_LABELS, BaseColor, Carrier, FEMALE_COLORS, MALE_COLORS, Outcome, ParentColor,
-  calculateColors, defaultParent, impossible, percent, possible,
+  calculateColors, defaultParent, impossible, percent, possible, TABBY_LABELS, TabbyPattern,
 } from '@/lib/coatColor';
 
 const CARRIER_LABELS: Record<Carrier, string> = { unknown: 'Vet ikke', yes: 'Ja', no: 'Nei' };
@@ -53,11 +53,11 @@ function ParentCard({ who, title, symbol, symbolClass, colors, value, onChange }
 
       <div className="space-y-2">
         <Label htmlFor={`${who}-pattern`}>Mønster</Label>
-        <Select value={value.tabby ? 'tabby' : 'solid'} onValueChange={(v) => set({ tabby: v === 'tabby' })}>
+        <Select value={value.tabby ? value.tabbyPattern ?? 'unknown' : 'solid'} onValueChange={(v) => set({ tabby: v !== 'solid', tabbyPattern: v === 'solid' ? 'unknown' : v as TabbyPattern })}>
           <SelectTrigger id={`${who}-pattern`} className="h-11"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="solid">Ensfarget (solid)</SelectItem>
-            <SelectItem value="tabby">Tabby</SelectItem>
+            {Object.entries(TABBY_LABELS).map(([key, label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
@@ -78,6 +78,8 @@ function ParentCard({ who, title, symbol, symbolClass, colors, value, onChange }
         </div>
         {!dilute && <CarrierSelect id={`${who}-c-dilute`} label="Bærer fortynning (blå / creme)" value={value.carriesDilute} onChange={(v) => set({ carriesDilute: v })} />}
         {value.tabby && <CarrierSelect id={`${who}-c-solid`} label="Bærer ensfarget (solid)" value={value.carriesSolid} onChange={(v) => set({ carriesSolid: v })} />}
+        {value.tabby && value.tabbyPattern === 'mackerel' && <CarrierSelect id={`${who}-c-classic`} label="Bærer klassisk tabby (22)" value={value.carriesClassic ?? 'unknown'} onChange={(v) => set({ carriesClassic: v })} />}
+        {value.tabby && value.tabbyPattern === 'ticked' && <CarrierSelect id={`${who}-c-nonticked`} label="Bærer også uten ticket mønster" value={value.carriesNonTicked ?? 'unknown'} onChange={(v) => set({ carriesNonTicked: v })} />}
         {!value.point && <CarrierSelect id={`${who}-c-point`} label="Bærer maske (colourpoint)" value={value.carriesPoint} onChange={(v) => set({ carriesPoint: v })} />}
         {value.silver && <CarrierSelect id={`${who}-c-nonsilver`} label="Bærer også uten sølv" value={value.carriesNonSilver} onChange={(v) => set({ carriesNonSilver: v })} />}
         {value.white && <CarrierSelect id={`${who}-c-nonwhite`} label="Bærer også uten hvitt" value={value.carriesNonWhite} onChange={(v) => set({ carriesNonWhite: v })} />}
@@ -136,6 +138,8 @@ export default function ColorCalculator() {
         </p>
       </div>
 
+      <p className="text-sm text-muted-foreground">Mønstrene inkluderer klassisk, makrell, spottet og ticket tabby, også for Maine Coon (MCO). EMS-kodene beskriver mønster, ikke hvilke varianter som er godkjent i hver rase.</p>
+
       <ol className="stat-card list-decimal space-y-1 pl-9 text-sm text-muted-foreground">
         <li>Velg morens synlige farge, mønster, sølv, hvitt og maske.</li>
         <li>Oppgi skjulte anlegg du kjenner til hos mor.</li>
@@ -153,7 +157,7 @@ export default function ColorCalculator() {
         <h2 className="flex items-center gap-2 text-xl font-semibold"><Check className="h-5 w-5 text-primary" aria-hidden />Kattungene kan bli</h2>
         {est && (
           <p className="text-sm text-muted-foreground">
-            Prosentene er anslag fordi minst ett skjult anlegg står som «Vet ikke». Hva som er mulig og umulig, gjelder uansett.
+            Prosentene er anslag når anlegg eller grunnmønster er ukjent. «Kan ikke bli» gjelder bare innenfor egenskapene og arvegangen kalkulatoren beregner.
           </p>
         )}
         <div className="grid gap-6 md:grid-cols-2">
@@ -166,6 +170,7 @@ export default function ColorCalculator() {
             <Bars items={possible(result.males)} estimated={est} />
           </div>
         </div>
+        <p className="text-sm text-muted-foreground">{result.patternNote}</p>
         <div className="stat-card grid gap-5 sm:grid-cols-2" data-testid="result-traits">
           {result.traits.map((t) => (
             <div key={t.label} className="space-y-2">
@@ -203,6 +208,7 @@ export default function ColorCalculator() {
           <li>Golden, sunshine (corin), sjokolade, lilla, cinnamon og fawn er ikke med.</li>
           <li>Resultatet er veiledende. Sjeldne unntak og feil oppgitt farge på foreldrene kan gi andre utfall.</li>
         </ul>
+        <p>Kilder: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8252059/" target="_blank" rel="noopener noreferrer" className="underline">Forskning på tabby og ticket mønster</a> · <a href="https://vgl.ucdavis.edu/test/agouti-cat" target="_blank" rel="noopener noreferrer" className="underline">UC Davis: agouti</a>.</p>
       </div>
     </div>
   );

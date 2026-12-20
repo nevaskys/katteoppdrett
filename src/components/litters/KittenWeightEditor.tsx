@@ -20,6 +20,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { DbKitten, useKittensByLitter, WeightEntry } from '@/hooks/useKittens';
+import { kittenColors } from '@/lib/kittenColor';
 import { useUpdateKittenWeights } from '@/hooks/useKittenWeights';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -179,7 +180,10 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
           <div className="space-y-3">
             {kittens.map((kitten, index) => (
               <div key={kitten.id} className="flex items-center gap-3">
-                <div className="flex items-center justify-center h-8 w-8 rounded-full bg-muted text-sm font-medium shrink-0">
+                <div
+                  className="flex items-center justify-center h-8 w-8 rounded-full text-sm font-medium text-white shrink-0"
+                  style={{ backgroundColor: kittenColors(kittens)[index] }}
+                >
                   {index + 1}
                 </div>
                 <div className="flex-1 min-w-0">

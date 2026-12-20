@@ -183,6 +183,13 @@
       "when": 1797726779715,
       "tag": "0025_birth_log_kittens_in_birth_order",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797766982080,
+      "tag": "0026_add_color_code_to_kittens",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,1 @@
+ALTER TABLE public.kittens ADD COLUMN IF NOT EXISTS color_code text;

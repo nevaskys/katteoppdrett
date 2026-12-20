@@ -9,19 +9,22 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DbKitten, useUpdateKitten } from '@/hooks/useKittens';
 import { KittenBuyerPicker } from './KittenBuyerPicker';
+import { ColorCodeSelect } from './ColorCodeSelect';
 import { KITTEN_STATUSES, KITTEN_STATUS_LABEL, KittenStatus, canKeepKitten, kittenStatus } from '@/lib/kittenStatus';
 
 const formOf = (k: DbKitten) => ({
   name: k.name ?? '',
   gender: (k.gender ?? '') as '' | 'male' | 'female',
   color: k.color ?? '',
+  colorCode: k.color_code ?? null,
+  birthWeight: k.birth_weight != null ? String(k.birth_weight) : '',
   emsCode: k.ems_code ?? '',
   status: kittenStatus(k.status),
   reservedBy: k.reserved_by ?? '',
   notes: k.notes ?? '',
 });
 
-/** Edits one kitten's name, sex, colour, status, buyer and notes. */
+/** Edits one kitten's name, sex, colour code, birth weight, coat colour, status, buyer and notes. */
 export function KittenDetailsEditor({ kitten }: { kitten: DbKitten }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(() => formOf(kitten));
@@ -41,6 +44,8 @@ export function KittenDetailsEditor({ kitten }: { kitten: DbKitten }) {
         name: form.name.trim(),
         gender: form.gender || null,
         color: form.color.trim(),
+        colorCode: form.colorCode,
+        birthWeight: form.birthWeight === '' ? null : parseInt(form.birthWeight),
         emsCode: form.emsCode.trim(),
         status: form.status,
         reservedBy: form.reservedBy.trim(),
@@ -91,7 +96,15 @@ export function KittenDetailsEditor({ kitten }: { kitten: DbKitten }) {
             <p className="text-xs text-muted-foreground sm:col-span-2">Kattungen legges automatisk til blant dine katter.</p>
           )}
           <div className="space-y-2">
-            <Label htmlFor="kitten-color">Farge</Label>
+            <Label htmlFor="kitten-color-code">Fargekode</Label>
+            <ColorCodeSelect id="kitten-color-code" value={form.colorCode} onChange={(colorCode) => set({ colorCode })} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="kitten-birth-weight">Fødselsvekt (gram)</Label>
+            <Input id="kitten-birth-weight" type="number" inputMode="numeric" value={form.birthWeight} onChange={(e) => set({ birthWeight: e.target.value })} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="kitten-color">Pelsfarge</Label>
             <Input id="kitten-color" value={form.color} onChange={(e) => set({ color: e.target.value })} />
           </div>
           <div className="space-y-2">

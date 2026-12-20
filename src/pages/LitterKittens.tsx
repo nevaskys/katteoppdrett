@@ -7,7 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { useLitterById } from '@/hooks/useLittersNew';
 import { useKittensByLitter } from '@/hooks/useKittens';
 import { useKittenPhotos } from '@/hooks/useKittenPhotos';
-import { kittenColors } from '@/lib/kittenColor';
+import { colorCodeLabel, kittenColors } from '@/lib/kittenColor';
+import { ColorCodeDot } from '@/components/kittens/ColorCodeSelect';
 import { kittenWeightSeries } from '@/lib/kittenWeightSeries';
 import { cn } from '@/lib/utils';
 import { KittenDetailsEditor } from '@/components/kittens/KittenDetailsEditor';
@@ -72,11 +73,22 @@ export default function LitterKittens() {
       {kittens.length === 0 ? (
         <div className="rounded-lg border border-dashed bg-card py-10 text-center">
           <Cat className="mx-auto h-10 w-10 text-muted-foreground/50" />
-          <p className="mt-2 mb-4 text-sm text-muted-foreground">Ingen kattunger registrert ennå</p>
-          <QuickKittenEditor litterId={litter.id} />
+          <p className="mt-2 mb-4 text-sm text-muted-foreground">Ingen kattunger registrert ennå. Legg inn fødselsdato og antall her.</p>
+          <QuickKittenEditor litterId={litter.id} birthDate={litter.birthDate} primary />
         </div>
       ) : (
         <>
+          {!selected && (
+            <section className="rounded-lg border bg-card p-4" aria-label="Hele kullet">
+              <div className="flex flex-wrap gap-2">
+                <QuickKittenEditor litterId={litter.id} birthDate={litter.birthDate} primary />
+                <KittenWeightEditor litterId={litter.id} birthDate={litter.birthDate} />
+                <KittenWeightTracker litterId={litter.id} birthDate={litter.birthDate} />
+                <KittenNoteImport litterId={litter.id} litterName={litter.name} birthDate={litter.birthDate} />
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">Under «Kattunger» legger du inn fødselsdato, antall, fødselsvekt og fargekode.</p>
+            </section>
+          )}
           {!selected && (
             <>
               <p className="text-sm text-muted-foreground">Trykk på en kattunge for å se bilder og vekt, og skrive notater.</p>
@@ -98,9 +110,10 @@ export default function LitterKittens() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="break-words font-medium">{nameOf(i)}</p>
-                          <p className="text-sm text-muted-foreground">
-                            {genderLabel(kitten.gender)}{latest ? ` · ${latest.weight} g` : ''}
+                          <p className="break-words font-medium" style={{ color: colors[i] }}>{nameOf(i)}</p>
+                          <p className="flex flex-wrap items-center gap-x-1 text-sm text-muted-foreground">
+                            {kitten.color_code && <><ColorCodeDot value={kitten.color_code} />{colorCodeLabel(kitten.color_code)} ·</>}
+                            <span>{genderLabel(kitten.gender)}{latest ? ` · ${latest.weight} g` : ''}</span>
                           </p>
                         </div>
                         <div className="ml-1 flex shrink-0 items-center gap-1">
@@ -130,7 +143,8 @@ export default function LitterKittens() {
                   <KittenComplicationEditor key={`complication-${selected.id}`} kitten={selected} />
                 </div>
                 <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-                  {selected.color && <div><dt className="text-muted-foreground">Farge</dt><dd>{selected.color}</dd></div>}
+                  {selected.color_code && <div><dt className="text-muted-foreground">Fargekode</dt><dd className="flex items-center gap-1.5"><ColorCodeDot value={selected.color_code} />{colorCodeLabel(selected.color_code)}</dd></div>}
+                  {selected.color && <div><dt className="text-muted-foreground">Pelsfarge</dt><dd>{selected.color}</dd></div>}
                   {selected.ems_code && <div><dt className="text-muted-foreground">EMS-kode</dt><dd>{selected.ems_code}</dd></div>}
                   {selected.birth_weight && <div><dt className="text-muted-foreground">Fødselsvekt</dt><dd>{selected.birth_weight} g</dd></div>}
                   {selected.reserved_by && <div><dt className="text-muted-foreground">Interessert / kjøper</dt><dd>{selected.reserved_by}</dd></div>}
@@ -165,15 +179,6 @@ export default function LitterKittens() {
             </div>
           )}
 
-          {!selected && <section className="rounded-lg border bg-card p-4">
-            <h2 className="mb-3 text-lg font-semibold">Hele kullet</h2>
-            <div className="flex flex-wrap gap-2">
-              <QuickKittenEditor litterId={litter.id} />
-              <KittenWeightEditor litterId={litter.id} birthDate={litter.birthDate} />
-              <KittenNoteImport litterId={litter.id} litterName={litter.name} birthDate={litter.birthDate} />
-              <KittenWeightTracker litterId={litter.id} birthDate={litter.birthDate} />
-            </div>
-          </section>}
         </>
       )}
     </div>

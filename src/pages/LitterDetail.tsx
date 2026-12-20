@@ -28,7 +28,6 @@ import { ParentImages } from '@/components/litters/ParentImages';
 import { LitterMotherWeight } from '@/components/litters/LitterMotherWeight';
 import { MatingDatesEditor } from '@/components/litters/MatingDatesEditor';
 import { InlineMatingDates } from '@/components/litters/InlineMatingDates';
-import { ActiveLitterEditor } from '@/components/litters/ActiveLitterEditor';
 import { BirthGuide } from '@/components/litters/BirthGuide';
 import { NewbornWeightGuide } from '@/components/resources/NewbornWeightGuide';
 import { PrintableWeightForm } from '@/components/litters/PrintableWeightForm';
@@ -255,7 +254,6 @@ export default function LitterDetail() {
       {(litter.status === 'active' || litter.status === 'completed') && (
         <div className="bg-card border rounded-lg p-4">
           <div className="flex flex-wrap gap-2">
-            {litter.status === 'active' && <ActiveLitterEditor litter={litter} />}
             <Button variant="outline" size="sm" asChild>
               <Link to={`/litters/${litter.id}/kittens`}>
                 <Cat className="h-4 w-4 mr-2" />

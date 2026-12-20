@@ -10,6 +10,7 @@ export interface KittenPayloadInput {
   name?: string;
   gender?: 'male' | 'female' | null;
   color?: string;
+  colorCode?: string | null;
   emsCode?: string;
   status?: KittenStatus;
   reservedBy?: string;
@@ -24,6 +25,7 @@ export interface KittenRowPayload {
   name?: string | null;
   gender?: string | null;
   color?: string | null;
+  color_code?: string | null;
   ems_code?: string | null;
   status?: string;
   reserved_by?: string | null;
@@ -39,6 +41,7 @@ export function kittenToDb(kitten: KittenPayloadInput): KittenRowPayload {
   if (kitten.name !== undefined) row.name = kitten.name || null;
   if (kitten.gender !== undefined) row.gender = kitten.gender || null;
   if (kitten.color !== undefined) row.color = kitten.color || null;
+  if (kitten.colorCode !== undefined) row.color_code = kitten.colorCode || null;
   if (kitten.emsCode !== undefined) row.ems_code = kitten.emsCode || null;
   if (kitten.status !== undefined) row.status = kitten.status || 'available';
   if (kitten.status === 'keeping') row.in_breeding = true;

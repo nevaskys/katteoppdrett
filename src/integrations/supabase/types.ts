@@ -468,6 +468,7 @@ export type Database = {
         Row: {
           birth_weight: number | null
           color: string | null
+          color_code: string | null
           complication_notes: string | null
           complication_type: string | null
           created_at: string
@@ -489,6 +490,7 @@ export type Database = {
         Insert: {
           birth_weight?: number | null
           color?: string | null
+          color_code?: string | null
           complication_notes?: string | null
           complication_type?: string | null
           created_at?: string
@@ -509,6 +511,7 @@ export type Database = {
         Update: {
           birth_weight?: number | null
           color?: string | null
+          color_code?: string | null
           complication_notes?: string | null
           complication_type?: string | null
           created_at?: string

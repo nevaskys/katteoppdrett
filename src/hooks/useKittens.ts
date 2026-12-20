@@ -18,6 +18,7 @@ export interface DbKitten {
   name: string | null;
   gender: string | null;
   color: string | null;
+  color_code?: string | null;
   ems_code: string | null;
   status: string | null;
   reserved_by: string | null;
@@ -37,6 +38,7 @@ export interface KittenInput {
   name: string;
   gender: 'male' | 'female' | null;
   color: string;
+  colorCode?: string | null;
   emsCode?: string;
   status?: KittenStatus;
   reservedBy?: string;

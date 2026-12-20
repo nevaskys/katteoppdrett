@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Scale, Loader2, Cat, CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { nb } from 'date-fns/locale';
@@ -23,6 +23,7 @@ import { DbKitten, useKittensByLitter, WeightEntry } from '@/hooks/useKittens';
 import { useUpdateKittenWeights } from '@/hooks/useKittenWeights';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { isDeadKitten } from '@/lib/kittenCounts';
 
 interface KittenWeightEditorProps {
   litterId: string;
@@ -32,7 +33,8 @@ interface KittenWeightEditorProps {
 export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorProps) {
   const [open, setOpen] = useState(false);
   const [weightDate, setWeightDate] = useState<Date>(new Date());
-  const { data: kittens = [], isLoading } = useKittensByLitter(litterId);
+  const { data: allKittens, isLoading } = useKittensByLitter(litterId);
+  const kittens = useMemo(() => (allKittens ?? []).filter(k => !isDeadKitten(k)), [allKittens]);
   const [weights, setWeights] = useState<Record<string, number | ''>>({});
   const updateWeights = useUpdateKittenWeights();
 
@@ -171,8 +173,7 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
         ) : kittens.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">
             <Cat className="h-10 w-10 mx-auto mb-2 opacity-50" />
-            <p>Ingen kattunger registrert ennå</p>
-            <p className="text-sm mt-1">Gå til Rediger for å legge til kattunger</p>
+            <p>Ingen levende kattunger å registrere vekt på</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -194,6 +195,7 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
                 </div>
                 <div className="w-24 shrink-0">
                   <Input
+                    aria-label={`Vekt for ${kitten.name || `Kattunge ${index + 1}`}`}
                     type="number"
                     value={weights[kitten.id] ?? ''}
                     onChange={(e) => setWeights(prev => ({

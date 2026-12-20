@@ -1,5 +1,7 @@
 # Arbeidsliste
 
+- [x] Vektregistrering: utelat døde og dødfødte i begge registreringsvinduer, tabell, felles diagram og varsler; behold historikk og kontroller 3B på mobil.
+
 - [x] Legg «© 2026 NevaSky's» diskret nederst på forsiden og innloggingssiden.
 - [x] Vis samme copyright-merking nederst på alle sider i appens felles ramme.
 - [x] Innlogging: «Meld interesse» som egen knapp like tydelig som «Logg inn», kontrollert på mobil og med lenke til forsiden.

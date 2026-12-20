@@ -27,6 +27,7 @@ import { toast } from 'sonner';
 import { format, parseISO, addDays } from 'date-fns';
 import { nb } from 'date-fns/locale';
 import { kittenColors } from '@/lib/kittenColor';
+import { isDeadKitten } from '@/lib/kittenCounts';
 import {
   LineChart,
   Line,
@@ -46,7 +47,8 @@ interface KittenWeightTrackerProps {
 
 export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTrackerProps) {
   const [open, setOpen] = useState(false);
-  const { data: kittens = [], isLoading } = useKittensByLitter(litterId);
+  const { data: allKittens, isLoading } = useKittensByLitter(litterId);
+  const kittens = useMemo(() => (allKittens ?? []).filter(k => !isDeadKitten(k)), [allKittens]);
   const colors = useMemo(() => kittenColors(kittens), [kittens]);
   const updateWeights = useUpdateKittenWeights();
   const [selectedDate, setSelectedDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
@@ -621,6 +623,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                                   } : undefined}
                                 >
                                   <Input
+                                    aria-label={`Vekt for ${getKittenLabel(kitten, index)} ${formatDateLabel(date)}`}
                                     type="number"
                                     value={value}
                                     onChange={(e) => handleTableWeightChange(date, kitten.id, e.target.value)}
@@ -701,6 +704,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                     </div>
                     <div className="flex items-center gap-2">
                       <Input
+                        aria-label={`Vekt for ${getKittenLabel(kitten, index)}`}
                         type="number"
                         placeholder="Vekt i gram"
                         value={weights[kitten.id] ?? ''}

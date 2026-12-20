@@ -24,6 +24,7 @@ import { QuickKittenEditor } from '@/components/litters/QuickKittenEditor';
 import { KittenWeightEditor } from '@/components/litters/KittenWeightEditor';
 import { KittenWeightTracker } from '@/components/litters/KittenWeightTracker';
 import { KittenNoteImport } from '@/components/litters/KittenNoteImport';
+import { OwnerSummaryButton } from '@/components/summary/OwnerSummaryButton';
 
 const genderLabel = (gender: string | null) => (gender === 'male' ? '♂ Hann' : gender === 'female' ? '♀ Hunn' : 'Kjønn ukjent');
 
@@ -85,6 +86,7 @@ export default function LitterKittens() {
                 <KittenWeightEditor litterId={litter.id} birthDate={litter.birthDate} />
                 <KittenWeightTracker litterId={litter.id} birthDate={litter.birthDate} />
                 <KittenNoteImport litterId={litter.id} litterName={litter.name} birthDate={litter.birthDate} />
+                <OwnerSummaryButton litter={litter} kittens={kittens} />
               </div>
               <p className="mt-2 text-xs text-muted-foreground">Under «Kattunger» legger du inn fødselsdato, antall, fødselsvekt og fargekode.</p>
             </section>
@@ -155,6 +157,7 @@ export default function LitterKittens() {
                   {!selected.complication_type && (
                     <KeepKittenControl id={selected.id} name={selected.name} gender={selected.gender} status={selected.status} />
                   )}
+                  {!isDeadKitten(selected) && <OwnerSummaryButton litter={litter} kittens={kittens} kittenId={selected.id} />}
                 </div>
               </section>
 

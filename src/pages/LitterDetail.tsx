@@ -1,3 +1,5 @@
+import { useKittensByLitter } from '@/hooks/useKittens';
+import { OwnerSummaryButton } from '@/components/summary/OwnerSummaryButton';
 import { useKittenDeaths } from '@/hooks/useKittenDeaths';
 import { kittenCountLabel } from '@/lib/kittenCounts';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -33,7 +35,7 @@ import { NewbornWeightGuide } from '@/components/resources/NewbornWeightGuide';
 import { PrintableWeightForm } from '@/components/litters/PrintableWeightForm';
 import { LitterDeadlines } from '@/components/litters/LitterDeadlines';
 import { LitterCosts } from '@/components/LitterCosts';
-import { LitterStatus, LITTER_STATUS_CONFIG } from '@/types/litter';
+import { Litter, LitterStatus, LITTER_STATUS_CONFIG } from '@/types/litter';
 import { format, differenceInDays, addDays } from 'date-fns';
 import { nb } from 'date-fns/locale';
 import { useState } from 'react';
@@ -47,6 +49,12 @@ import {
 
 const STATUS_FLOW: LitterStatus[] = ['planned', 'pending', 'active', 'completed'];
 const GESTATION_DAYS = 65;
+
+/** Loads the litter's kittens only for the summary button; the litter page shows no kitten list. */
+function LitterSummaryButton({ litter }: { litter: Litter }) {
+  const { data: kittens = [] } = useKittensByLitter(litter.id);
+  return <OwnerSummaryButton litter={litter} kittens={kittens} />;
+}
 
 export default function LitterDetail() {
   const { data: deaths, isError: deathsError } = useKittenDeaths();
@@ -260,6 +268,7 @@ export default function LitterDetail() {
                 Kattunger
               </Link>
             </Button>
+            <LitterSummaryButton litter={litter} />
             {(litter.birthLog?.kittens.length ?? 0) > 0 && (
               <Button variant="outline" size="sm" asChild>
                 <Link to={`/litters/${litter.id}/birth`}>

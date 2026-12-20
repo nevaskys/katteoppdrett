@@ -1,5 +1,7 @@
 # Arbeidsliste
 
+- [x] Samle status og komplikasjon/død i kattungens statusmeny; Solgt avl, dødsmerking, fjerning av merking og bevaring av historikk kontrollert på mobil og stor skjerm.
+
 - [x] Kattungeoversikt: synlige vektvarsler og daterte registreringer av ormkur, vaksine og annen oppfølging; lagring, enkeltkattunge og mobil/stor skjerm kontrollert med midlertidig testkull.
 
 - [x] Kattunger: fødselsdato, antall, fødselsvekt og fargekode samlet under «Kattunger»; «Fødselsdato & antall» fjernet fra kullsiden; fargekoden styrer fargen i vektutvikling.

@@ -1,5 +1,5 @@
 /** The statuses a kitten can have, in the order they are offered. */
-export const KITTEN_STATUSES = ['available', 'observing', 'reserved', 'sold', 'delivered', 'keeping'] as const;
+export const KITTEN_STATUSES = ['available', 'observing', 'reserved', 'sold', 'sold_breeding', 'delivered', 'keeping'] as const;
 export type KittenStatus = (typeof KITTEN_STATUSES)[number];
 
 export const KITTEN_STATUS_LABEL: Record<KittenStatus, string> = {
@@ -7,6 +7,7 @@ export const KITTEN_STATUS_LABEL: Record<KittenStatus, string> = {
   observing: 'Under observasjon',
   reserved: 'Reservert',
   sold: 'Solgt',
+  sold_breeding: 'Solgt avl',
   delivered: 'Levert',
   keeping: 'Beholder selv',
 };
@@ -17,6 +18,7 @@ export const KITTEN_STATUS_CLASS: Record<KittenStatus, string> = {
   observing: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300',
   reserved: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300',
   sold: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
+  sold_breeding: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300',
   delivered: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300',
   keeping: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300',
 };

@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DbKitten, useUpdateKitten } from '@/hooks/useKittens';
 import { KittenBuyerPicker } from './KittenBuyerPicker';
 import { ColorCodeSelect } from './ColorCodeSelect';
-import { KITTEN_STATUSES, KITTEN_STATUS_LABEL, KittenStatus, canKeepKitten, kittenStatus } from '@/lib/kittenStatus';
+import { canKeepKitten } from '@/lib/kittenStatus';
+import { KITTEN_STATUS_CHOICES, CHOICE_LABEL, KittenStatusChoice, statusChoice, statusChoicePayload } from '@/lib/kittenStatusChoice';
 
 const formOf = (k: DbKitten) => ({
   name: k.name ?? '',
@@ -19,7 +20,7 @@ const formOf = (k: DbKitten) => ({
   colorCode: k.color_code ?? null,
   birthWeight: k.birth_weight != null ? String(k.birth_weight) : '',
   emsCode: k.ems_code ?? '',
-  status: kittenStatus(k.status),
+  status: statusChoice(k),
   reservedBy: k.reserved_by ?? '',
   notes: k.notes ?? '',
 });
@@ -47,7 +48,7 @@ export function KittenDetailsEditor({ kitten }: { kitten: DbKitten }) {
         colorCode: form.colorCode,
         birthWeight: form.birthWeight === '' ? null : parseInt(form.birthWeight),
         emsCode: form.emsCode.trim(),
-        status: form.status,
+        ...statusChoicePayload(form.status, kitten.status),
         reservedBy: form.reservedBy.trim(),
         notes: form.notes.trim(),
       },
@@ -83,11 +84,11 @@ export function KittenDetailsEditor({ kitten }: { kitten: DbKitten }) {
           </div>
           <div className="space-y-2">
             <Label htmlFor="kitten-status">Status</Label>
-            <Select value={form.status} onValueChange={(v) => set({ status: v as KittenStatus })}>
+            <Select value={form.status} onValueChange={(v) => set({ status: v as KittenStatusChoice })}>
               <SelectTrigger id="kitten-status"><SelectValue /></SelectTrigger>
               <SelectContent>
-                {KITTEN_STATUSES.map((s) => (
-                  <SelectItem key={s} value={s} disabled={s === 'keeping' && !canKeep}>{KITTEN_STATUS_LABEL[s]}</SelectItem>
+                {KITTEN_STATUS_CHOICES.map((s) => (
+                  <SelectItem key={s} value={s} disabled={s === 'keeping' && !canKeep}>{CHOICE_LABEL[s]}</SelectItem>
                 ))}
               </SelectContent>
             </Select>

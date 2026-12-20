@@ -19,7 +19,6 @@ import { KittenWeightNotice } from '@/components/kittens/KittenWeightNotice';
 import { KittenPhotos } from '@/components/kittens/KittenPhotos';
 import { KittenWeightChart } from '@/components/kittens/KittenWeightChart';
 import { KittenComplicationTag } from '@/components/litters/KittenComplicationTag';
-import { KittenComplicationEditor } from '@/components/kittens/KittenComplicationEditor';
 import { KeepKittenControl } from '@/components/litters/KeepKittenControl';
 import { QuickKittenEditor } from '@/components/litters/QuickKittenEditor';
 import { KittenWeightEditor } from '@/components/litters/KittenWeightEditor';
@@ -140,10 +139,7 @@ export default function LitterKittens() {
               <section className="rounded-lg border bg-card p-4 sm:p-6">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm text-muted-foreground">{genderLabel(selected.gender)}</span>
-                  {!selected.complication_type && (
-                    <KittenStatusEditor key={`status-${selected.id}`} kitten={selected} />
-                  )}
-                  <KittenComplicationEditor key={`complication-${selected.id}`} kitten={selected} />
+                  <KittenStatusEditor key={`status-${selected.id}`} kitten={selected} />
                 </div>
                 <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
                   {selected.color_code && <div><dt className="text-muted-foreground">Fargekode</dt><dd className="flex items-center gap-1.5"><ColorCodeDot value={selected.color_code} />{colorCodeLabel(selected.color_code)}</dd></div>}

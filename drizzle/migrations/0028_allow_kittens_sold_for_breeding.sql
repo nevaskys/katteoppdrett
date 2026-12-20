@@ -1,0 +1,2 @@
+ALTER TABLE public.kittens DROP CONSTRAINT kittens_status_check;
+ALTER TABLE public.kittens ADD CONSTRAINT kittens_status_check CHECK (status IN ('available', 'observing', 'reserved', 'sold', 'sold_breeding', 'delivered', 'keeping'));

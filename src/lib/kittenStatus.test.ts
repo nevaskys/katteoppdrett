@@ -4,7 +4,7 @@ import { KITTEN_STATUS_LABEL, canKeepKitten, kittenStatus } from './kittenStatus
 describe('kitten status', () => {
   it('offers available, observing, reserved, sold, delivered and keeping', () => {
     expect(Object.values(KITTEN_STATUS_LABEL)).toEqual([
-      'Ledig', 'Under observasjon', 'Reservert', 'Solgt', 'Levert', 'Beholder selv',
+      'Ledig', 'Under observasjon', 'Reservert', 'Solgt', 'Solgt avl', 'Levert', 'Beholder selv',
     ]);
   });
   it('treats a missing or unknown status as available', () => {

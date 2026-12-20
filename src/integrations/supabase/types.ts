@@ -96,6 +96,7 @@ export type Database = {
         Row: {
           cat_id: string
           created_at: string
+          created_by: string | null
           end_date: string | null
           id: string
           kind: string
@@ -110,6 +111,7 @@ export type Database = {
         Insert: {
           cat_id: string
           created_at?: string
+          created_by?: string | null
           end_date?: string | null
           id?: string
           kind?: string
@@ -123,6 +125,7 @@ export type Database = {
         Update: {
           cat_id?: string
           created_at?: string
+          created_by?: string | null
           end_date?: string | null
           id?: string
           kind?: string
@@ -204,6 +207,7 @@ export type Database = {
         Row: {
           cat_id: string
           created_at: string
+          created_by: string | null
           entry_date: string
           id: string
           notes: string | null
@@ -214,6 +218,7 @@ export type Database = {
         Insert: {
           cat_id: string
           created_at?: string
+          created_by?: string | null
           entry_date: string
           id?: string
           notes?: string | null
@@ -223,6 +228,7 @@ export type Database = {
         Update: {
           cat_id?: string
           created_at?: string
+          created_by?: string | null
           entry_date?: string
           id?: string
           notes?: string | null
@@ -374,6 +380,61 @@ export type Database = {
             columns: ["litter_id"]
             isOneToOne: false
             referencedRelation: "litters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      foster_accounts: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      foster_shares: {
+        Row: {
+          cat_id: string
+          created_at: string
+          foster_email: string
+          foster_name: string
+          foster_user_id: string
+          id: string
+          owner_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cat_id: string
+          created_at?: string
+          foster_email: string
+          foster_name: string
+          foster_user_id: string
+          id?: string
+          owner_id: string
+        }
+        Update: {
+          cat_id?: string
+          created_at?: string
+          foster_email?: string
+          foster_name?: string
+          foster_user_id?: string
+          id?: string
+          owner_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "foster_shares_cat_id_fkey"
+            columns: ["cat_id"]
+            isOneToOne: false
+            referencedRelation: "cats"
             referencedColumns: ["id"]
           },
         ]
@@ -540,6 +601,7 @@ export type Database = {
         Row: {
           category: string
           created_at: string
+          created_by: string | null
           id: string
           kitten_id: string
           note: string
@@ -550,6 +612,7 @@ export type Database = {
         Insert: {
           category?: string
           created_at?: string
+          created_by?: string | null
           id?: string
           kitten_id: string
           note: string
@@ -559,6 +622,7 @@ export type Database = {
         Update: {
           category?: string
           created_at?: string
+          created_by?: string | null
           id?: string
           kitten_id?: string
           note?: string
@@ -570,6 +634,36 @@ export type Database = {
             foreignKeyName: "kitten_notes_kitten_id_fkey"
             columns: ["kitten_id"]
             isOneToOne: false
+            referencedRelation: "kittens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kitten_private: {
+        Row: {
+          kitten_id: string
+          reserved_by: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          kitten_id: string
+          reserved_by?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          kitten_id?: string
+          reserved_by?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kitten_private_kitten_id_fkey"
+            columns: ["kitten_id"]
+            isOneToOne: true
             referencedRelation: "kittens"
             referencedColumns: ["id"]
           },
@@ -594,6 +688,7 @@ export type Database = {
           reserved_by: string | null
           status: string | null
           updated_at: string
+          updated_by: string | null
           user_id: string
           weight_log: Json | null
         }
@@ -616,6 +711,7 @@ export type Database = {
           reserved_by?: string | null
           status?: string | null
           updated_at?: string
+          updated_by?: string | null
           user_id: string
           weight_log?: Json | null
         }
@@ -637,6 +733,7 @@ export type Database = {
           reserved_by?: string | null
           status?: string | null
           updated_at?: string
+          updated_by?: string | null
           user_id?: string
           weight_log?: Json | null
         }
@@ -645,6 +742,36 @@ export type Database = {
             foreignKeyName: "kittens_litter_id_fkey"
             columns: ["litter_id"]
             isOneToOne: false
+            referencedRelation: "litters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      litter_private: {
+        Row: {
+          buyers_info: string | null
+          litter_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          buyers_info?: string | null
+          litter_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          buyers_info?: string | null
+          litter_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "litter_private_litter_id_fkey"
+            columns: ["litter_id"]
+            isOneToOne: true
             referencedRelation: "litters"
             referencedColumns: ["id"]
           },
@@ -685,6 +812,7 @@ export type Database = {
           reasoning: string | null
           status: string
           updated_at: string
+          updated_by: string | null
           user_id: string
         }
         ComputedFields: never
@@ -722,6 +850,7 @@ export type Database = {
           reasoning?: string | null
           status?: string
           updated_at?: string
+          updated_by?: string | null
           user_id: string
         }
         Update: {
@@ -758,6 +887,7 @@ export type Database = {
           reasoning?: string | null
           status?: string
           updated_at?: string
+          updated_by?: string | null
           user_id?: string
         }
         Relationships: [
@@ -1154,6 +1284,7 @@ export type Database = {
           used: number
         }[]
       }
+      can_edit_litter: { Args: { _litter_id: string }; Returns: boolean }
       complete_birth_log: {
         Args: { _birth_date: string; _litter_id: string }
         Returns: undefined
@@ -1198,6 +1329,17 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      shared_cat_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      shared_kitten_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      shared_litter_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      sharing_people: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          name: string
+          user_id: string
+        }[]
+      }
+      user_id_by_email: { Args: { _email: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "user"

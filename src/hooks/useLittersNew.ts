@@ -1,3 +1,4 @@
+import { litterBuyersInfo } from './buyerInfo';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Litter, LitterStatus, MotherWeightEntry, PregnancyNoteEntry } from '@/types/litter';
@@ -150,7 +151,7 @@ function litterToDbPartial(litter: Partial<Litter>): Record<string, unknown> {
   if (litter.birthNotes !== undefined) result.birth_notes = litter.birthNotes;
   if (litter.nrrRegistered !== undefined) result.nrr_registered = litter.nrrRegistered;
   if (litter.evaluation !== undefined) result.evaluation = litter.evaluation;
-  if (litter.buyersInfo !== undefined) result.buyers_info = litter.buyersInfo;
+  if (litter.buyersInfo !== undefined) result.buyers_info = litter.buyersInfo ?? ''; // '' clears it
   if (litter.deadlineDates !== undefined) result.deadline_dates = litter.deadlineDates as unknown as Json;
   if (litter.handoverChecklist !== undefined) result.handover_checklist = litter.handoverChecklist as unknown as Json;
   if (litter.notes !== undefined) result.notes = litter.notes;
@@ -198,7 +199,7 @@ export function useLitterById(id: string | undefined) {
       if (error) throw error;
       if (!data) return null;
       
-      return dbToLitter(data as DbLitter);
+      return { ...dbToLitter(data as DbLitter), buyersInfo: await litterBuyersInfo(id) };
     },
     enabled: !!id,
   });
@@ -245,7 +246,8 @@ export function useUpdateLitterNew() {
         .single();
       
       if (error) throw error;
-      return dbToLitter(data as DbLitter);
+      // The saved row no longer carries the buyers; they are kept in the owner-only table.
+      return { ...dbToLitter(data as DbLitter), buyersInfo: await litterBuyersInfo(id) };
     },
     onSuccess: (savedLitter, litter) => {
       queryClient.invalidateQueries({ queryKey: ['cat-weight-entries'] });

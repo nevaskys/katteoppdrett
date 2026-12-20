@@ -225,6 +225,20 @@
       "when": 1797803254345,
       "tag": "0031_cat_behaviour_entries",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797803769202,
+      "tag": "0032_foster_sharing",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797803830691,
+      "tag": "0033_foster_sharing_photos_and_keeping",
+      "breakpoints": true
     }
   ]
 }

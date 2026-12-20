@@ -45,7 +45,7 @@ export function kittenToDb(kitten: KittenPayloadInput): KittenRowPayload {
   if (kitten.emsCode !== undefined) row.ems_code = kitten.emsCode || null;
   if (kitten.status !== undefined) row.status = kitten.status || 'available';
   if (kitten.status === 'keeping') row.in_breeding = true;
-  if (kitten.reservedBy !== undefined) row.reserved_by = kitten.reservedBy || null;
+  if (kitten.reservedBy !== undefined) row.reserved_by = kitten.reservedBy.trim(); // '' clears it; the database moves the value to the owner-only table
   if (kitten.notes !== undefined) row.notes = kitten.notes || null;
   if (kitten.birthWeight !== undefined) row.birth_weight = kitten.birthWeight || null;
   if (kitten.complicationType !== undefined) row.complication_type = kitten.complicationType || null;

@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { ComplicationType } from '@/components/litters/KittenComplicationTag';
 import { kittenToDb, KittenPayloadInput } from '@/lib/kittenPayload';
 import type { KittenStatus } from '@/lib/kittenStatus';
+import { attachKittenBuyers } from './buyerInfo';
 
 export interface WeightEntry {
   date: string;
@@ -68,11 +69,12 @@ export function useKittensByLitter(litterId: string | undefined, options?: { pre
         .order('id', { ascending: true });
       
       if (error) throw error;
-      return (data || []).map(k => ({
+      const kittens = (data || []).map(k => ({
         ...k,
         weight_log: (k.weight_log as unknown as WeightEntry[]) || [],
         complication_type: (k.complication_type as ComplicationType) || null,
       })) as DbKitten[];
+      return attachKittenBuyers(kittens);
     },
     enabled: !!litterId,
   });

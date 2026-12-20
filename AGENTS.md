@@ -25,3 +25,5 @@
 - `litters.birth_log` is written only by `/litters/:id/birth`; `complete_birth_log` creates the kittens once. Why: no duplicate kittens.
 - Per-kitten colours come from `src/lib/kittenColor.ts`; litter birth date and count are edited only in `QuickKittenEditor`. Why: one colour and one entry per kitten.
 - Cat health records: `cat_health_records`, files in private `cat-health-files` under `<user id>/`. Why: the cat form resaves `health_tests` whole.
+- Buyer details are read from owner-only `kitten_private` / `litter_private` (`src/hooks/buyerInfo.ts`); `kittens.reserved_by` and `litters.buyers_info` are write-only (a trigger moves the value, `''` clears it, NULL means untouched). Why: a foster home reads shared kittens and litters but must never get buyers.
+- Foster sharing: `foster_shares` (cat -> foster user) and `foster_accounts` are written only by service role; fosters get select/insert/update policies (never delete) on the shared cat's litters, kittens, notes, weights and behaviour, and `set_shared_owner` keeps `user_id` as the breeder. Why: shared rows stay the breeder's and survive revoking access.

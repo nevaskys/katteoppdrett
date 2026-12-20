@@ -22,6 +22,6 @@
 - Kitten statuses, their labels and badge colours come from `src/lib/kittenStatus.ts` and must match the `kittens_status_check` constraint; single-kitten edits go through `useUpdateKitten`. Why: one list for every picker and badge, and editing one kitten never resaves the whole litter.
 - Every AI photo-reading edge function calls `consumeReading` from `supabase/functions/_shared/quota.ts` before the AI call; the allowance lives in `ai_quota`/`ai_usage` and is decided by `consume_ai_reading` (admins exempt). A used-up month answers 200 with `success: false`. Why: one monthly allowance per breeder that no reading can bypass.
 - Owner-notifying forms (`request-access`, `submit-suggestion`) insert from an edge function that verifies the caller, then calls `notifyOwner` with an idempotency key naming the row id. Why: a browser-side insert sends no e-mail, and a retry must not notify twice.
-- `litters.birth_log` is written only by `/litters/:id/birth`; `complete_birth_log` creates the kittens once. Why: no overwritten births, no duplicate kittens.
+- `litters.birth_log` is written only by `/litters/:id/birth`; `complete_birth_log` creates the kittens once. Why: no duplicate kittens.
 - Per-kitten colours come from `src/lib/kittenColor.ts`; litter birth date and count are edited only in `QuickKittenEditor`. Why: one colour and one entry per kitten.
 - Cat health records: `cat_health_records`, files in private `cat-health-files` under `<user id>/`. Why: the cat form resaves `health_tests` whole.

@@ -94,11 +94,10 @@ function ParentCard({ who, title, symbol, symbolClass, colors, value, onChange, 
         </p>
       )}
 
-      <div className="space-y-3 border-t pt-4">
-        <div>
-          <h3 className="text-sm font-semibold">Skjulte anlegg</h3>
-          <p className="text-xs text-muted-foreground">Fra DNA-test, foreldre eller tidligere kull. La stå «Vet ikke» hvis du er usikker.</p>
-        </div>
+      <details className="border-t pt-3">
+        <summary className="cursor-pointer py-2 text-sm font-semibold">Skjulte anlegg (valgfritt)</summary>
+        <div className="space-y-3 pt-2">
+        <p className="text-xs text-muted-foreground">Fra DNA-test, foreldre eller tidligere kull. La stå «Vet ikke» hvis du er usikker.</p>
         {!dilute && <CarrierSelect id={`${who}-c-dilute`} label="Bærer fortynning (blå / creme)" value={value.carriesDilute} onChange={(v) => set({ carriesDilute: v })} />}
         {rule.chocolate && brown !== 'b' && brown !== 'l' && <CarrierSelect id={`${who}-c-chocolate`} label="Bærer sjokolade" value={value.carriesChocolate} onChange={(v) => set({ carriesChocolate: v })} />}
         {rule.cinnamon && brown !== 'l' && (brown === 'b' || value.carriesChocolate !== 'yes') && <CarrierSelect id={`${who}-c-cinnamon`} label="Bærer cinnamon" value={value.carriesCinnamon} onChange={(v) => set({ carriesCinnamon: v })} />}
@@ -110,7 +109,8 @@ function ParentCard({ who, title, symbol, symbolClass, colors, value, onChange, 
         {value.white && <CarrierSelect id={`${who}-c-nonwhite`} label="Bærer også uten hvitt" value={value.carriesNonWhite} onChange={(v) => set({ carriesNonWhite: v })} />}
         {value.hair === 'short' && <CarrierSelect id={`${who}-c-longhair`} label="Bærer langhår" value={value.carriesLonghair} onChange={(v) => set({ carriesLonghair: v })} />}
         {value.dominantWhite && <CarrierSelect id={`${who}-c-nondominantwhite`} label="Bærer også ikke-hvit" value={value.carriesNonDominantWhite} onChange={(v) => set({ carriesNonDominantWhite: v })} />}
-      </div>
+        </div>
+      </details>
     </section>
   );
 }
@@ -169,20 +169,19 @@ export default function ColorCalculator() {
   ].filter(Boolean);
 
   return (
-    <div className="space-y-6 max-w-4xl">
-      <div className="page-header">
-        <Button asChild variant="ghost" size="sm" className="-ml-2 mb-2">
+    <div className="max-w-4xl space-y-5">
+      <header className="space-y-2">
+        <Button asChild variant="ghost" size="sm" className="-ml-2">
           <Link to="/test-mating"><ArrowLeft className="mr-1 h-4 w-4" />Testparring</Link>
         </Button>
         <h1 className="page-title">Fargekalkulator</h1>
-        <p className="text-muted-foreground">
-          Velg farge på mor og far, og se hvilke farger kattungene kan få – og hvilke de ikke kan få.
+        <p className="text-sm text-muted-foreground">
+          Velg rase og foreldrenes farger. Se hva kattungene kan og ikke kan bli.
         </p>
-      </div>
+      </header>
 
-      <p className="text-sm text-muted-foreground">Mønstrene inkluderer klassisk, makrell, spottet og ticket tabby, også for Maine Coon (MCO). EMS-kodene beskriver mønster, ikke hvilke varianter som er godkjent i hver rase.</p>
-
-      <section className="stat-card space-y-2" data-testid="breed">
+      <section className="stat-card space-y-3" data-testid="breed">
+        <div className="space-y-2">
         <Label htmlFor="breed">Rase</Label>
         <Select value={breed} onValueChange={(v) => setParams((prev) => { const next = new URLSearchParams(prev); if (v === 'any') next.delete('rase'); else next.set('rase', v); return next; }, { replace: true })}>
           <SelectTrigger id="breed" className="h-11"><SelectValue /></SelectTrigger>
@@ -190,22 +189,31 @@ export default function ColorCalculator() {
             {BREED_IDS.map((b) => <SelectItem key={b} value={b}>{BREEDS[b].label}</SelectItem>)}
           </SelectContent>
         </Select>
-        <p className="text-sm text-muted-foreground" data-testid="breed-facts">
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {breed === 'any' ? 'Alle farger og tegninger kan velges.' : 'Valgene under er tilpasset rasen etter FIFes standard.'}
+        </p>
+        <details className="border-t pt-1">
+          <summary className="cursor-pointer py-2 text-sm font-medium">Veiledning og raseregler</summary>
+          <div className="space-y-3 pb-1 text-sm text-muted-foreground">
+        <p data-testid="breed-facts">
           {breed === 'any'
             ? 'Alle farger og tegninger kan velges. Velg rase for å vise bare det som er godkjent for den.'
             : `Etter FIFes standard: ${breedFacts.join(', ')}. Bare godkjente valg vises under.`}
         </p>
-      </section>
-
-      <ol className="stat-card list-decimal space-y-1 pl-9 text-sm text-muted-foreground">
+      <ol className="list-decimal space-y-1 pl-5">
         <li>Velg morens synlige farge, mønster, hårlengde, sølv, hvitt og maske.</li>
         <li>Oppgi skjulte anlegg du kjenner til hos mor.</li>
         <li>Gjør det samme for far.</li>
         <li>Resultatet under oppdateres med en gang, delt på hunner og hanner.</li>
         <li>Har du DNA-test, velger du «Ja» eller «Nei» på skjulte anlegg for nøyaktige prosenter.</li>
       </ol>
+      <p>Mønstrene inkluderer klassisk, makrell, spottet og ticket tabby, også for Maine Coon (MCO). EMS-kodene beskriver mønster, ikke hvilke varianter som er godkjent i hver rase.</p>
+          </div>
+        </details>
+      </section>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid items-start gap-4 md:grid-cols-2">
         <ParentCard who="mother" title="Mor" symbol="♀" symbolClass="text-pink-500" colors={FEMALE_COLORS} value={mother} onChange={setMother} breed={breed} />
         <ParentCard who="father" title="Far" symbol="♂" symbolClass="text-blue-500" colors={MALE_COLORS} value={father} onChange={setFather} breed={breed} />
       </div>
@@ -272,8 +280,9 @@ export default function ColorCalculator() {
         </div>
       </section>
 
-      <div className="stat-card space-y-2 text-sm text-muted-foreground">
-        <h2 className="font-semibold text-foreground">Godt å vite</h2>
+      <details className="stat-card text-sm text-muted-foreground">
+        <summary className="cursor-pointer py-1 font-semibold text-foreground">Godt å vite og kilder</summary>
+        <div className="space-y-3 pt-3">
         <ul className="list-disc space-y-1 pl-5">
           <li>Kalkulatoren følger vanlig arvegang for rødt (kjønnsbundet), sjokolade og cinnamon, fortynning, tabby/ensfarget, sølv, hvitt, dominant hvit, maske og hårlengde.</li>
           <li>Sort dominerer over sjokolade, som dominerer over cinnamon. Med fortynning blir sjokolade til lilla og cinnamon til fawn.</li>
@@ -287,7 +296,8 @@ export default function ColorCalculator() {
         </ul>
         <p>Rasevalget følger FIFes standarder og endrer ikke arvegangen, bare hvilke valg som vises og hva som merkes som ikke godkjent. Andre forbund kan ha andre regler.</p>
         <p>Kilder: <a href="https://fifeweb.org/wp-content/uploads/2023/10/CAT-2.pdf" target="_blank" rel="noopener noreferrer" className="underline">FIFe: rasestandarder</a> · <a href="https://labgenvet.ca/en/cat-genetics-2-0-colours/" target="_blank" rel="noopener noreferrer" className="underline">Labgenvet: Cat Genetics 2.0 – Colours</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8252059/" target="_blank" rel="noopener noreferrer" className="underline">Forskning på tabby og ticket mønster</a> · <a href="https://vgl.ucdavis.edu/test/agouti-cat" target="_blank" rel="noopener noreferrer" className="underline">UC Davis: agouti</a>.</p>
-      </div>
+        </div>
+      </details>
     </div>
   );
 }

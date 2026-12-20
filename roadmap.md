@@ -1,5 +1,7 @@
 # Arbeidsliste
 
+- [x] Rydd fargekalkulatoren: tydelig overskrift, kort innledning, veiledning/raseregler og skjulte anlegg som kan åpnes ved behov; kontroller mobil og stor skjerm uten å endre beregningene.
+
 - [x] Fargekalkulator: sjokolade, cinnamon, lilla, fawn, hårlengde og dominant hvit; nyttig innhold fra Labgenvet.
 - [x] Fargekalkulator: rasevalg som viser bare godkjente farger og tegninger (FIFe) og merker utfall som ikke er godkjent.
 

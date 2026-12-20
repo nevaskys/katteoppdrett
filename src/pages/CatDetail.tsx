@@ -7,6 +7,7 @@ import { CatJudgingResults } from '@/components/CatJudgingResults';
 import { CatLitters } from '@/components/CatLitters';
 import { CatMatingLog } from '@/components/CatMatingLog';
 import { CatWeightLog } from '@/components/CatWeightLog';
+import { CatBehaviourLog } from '@/components/CatBehaviourLog';
 import { CatHealthRecords } from '@/components/CatHealthRecords';
 import {
   AlertDialog,
@@ -172,6 +173,7 @@ export default function CatDetail() {
 
           <CatHealthRecords catId={cat.id} />
           <CatWeightLog catId={cat.id} />
+          <CatBehaviourLog catId={cat.id} isMale={cat.gender === 'male'} />
           <CatLitters catId={cat.id} isMale={cat.gender === 'male'} />
           <CatMatingLog catId={cat.id} isMale={cat.gender === 'male'} />
           {/* Judging Results Section */}

@@ -92,6 +92,57 @@ export type Database = {
         }
         Relationships: []
       }
+      cat_behaviour_entries: {
+        Row: {
+          cat_id: string
+          created_at: string
+          end_date: string | null
+          id: string
+          kind: string
+          notes: string | null
+          observed_time: string | null
+          signs: string[]
+          start_date: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cat_id: string
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          kind?: string
+          notes?: string | null
+          observed_time?: string | null
+          signs?: string[]
+          start_date: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          cat_id?: string
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          kind?: string
+          notes?: string | null
+          observed_time?: string | null
+          signs?: string[]
+          start_date?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cat_behaviour_entries_cat_id_fkey"
+            columns: ["cat_id"]
+            isOneToOne: false
+            referencedRelation: "cats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cat_health_records: {
         Row: {
           cat_id: string

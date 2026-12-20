@@ -35,10 +35,9 @@ export function useFosterShares() {
   });
 }
 
-/** Returns the "Lagt inn av …" line for something another person entered, or null. */
-export function useEnteredBy() {
-  const { isFoster, userId } = useFosterAccount();
-  const { data: people = {} } = useQuery({
+/** Names of the people I share with (or, for a foster home, the breeders who share with me), by user id. */
+export function useSharingPeople() {
+  return useQuery({
     queryKey: ['sharing-people'],
     staleTime: 60 * 1000,
     queryFn: async () => {
@@ -47,6 +46,12 @@ export function useEnteredBy() {
       return Object.fromEntries((data ?? []).map((p) => [p.user_id, p.name])) as Record<string, string>;
     },
   });
+}
+
+/** Returns the "Lagt inn av …" line for something another person entered, or null. */
+export function useEnteredBy() {
+  const { isFoster, userId } = useFosterAccount();
+  const { data: people = {} } = useSharingPeople();
   return (createdBy: string | null | undefined, verb: 'Lagt inn' | 'Sist endret' = 'Lagt inn') =>
     enteredByLabel(createdBy, userId, people, isFoster, verb);
 }

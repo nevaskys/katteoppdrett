@@ -246,6 +246,13 @@
       "when": 1797804987351,
       "tag": "0034_kitten_photos_read_bound_to_caller",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797805451082,
+      "tag": "0035_foster_activity",
+      "breakpoints": true
     }
   ]
 }

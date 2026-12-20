@@ -1,3 +1,4 @@
+import { FosterActivityNotice } from '@/components/FosterActivityNotice';
 import { useKittenDeaths } from '@/hooks/useKittenDeaths';
 import { kittenCountLabel } from '@/lib/kittenCounts';
 import { useState } from 'react';
@@ -57,6 +58,8 @@ export default function Dashboard() {
       <div className="page-header flex items-center justify-between">
         <h1 className="page-title flex items-center gap-3"><OverviewCatIcon className="h-14 w-14" />{t('dashboard.title')}</h1>
       </div>
+
+      <FosterActivityNotice />
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         {stats.map(stat => {

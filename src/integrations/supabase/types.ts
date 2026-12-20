@@ -400,6 +400,52 @@ export type Database = {
         }
         Relationships: []
       }
+      foster_activity: {
+        Row: {
+          action: string
+          actor_id: string
+          cat_id: string | null
+          created_at: string
+          id: string
+          kitten_id: string | null
+          litter_id: string | null
+          litter_name: string | null
+          owner_id: string
+          target_id: string
+          title: string | null
+          what: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: string
+          cat_id?: string | null
+          created_at?: string
+          id?: string
+          kitten_id?: string | null
+          litter_id?: string | null
+          litter_name?: string | null
+          owner_id: string
+          target_id: string
+          title?: string | null
+          what: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          cat_id?: string | null
+          created_at?: string
+          id?: string
+          kitten_id?: string | null
+          litter_id?: string | null
+          litter_name?: string | null
+          owner_id?: string
+          target_id?: string
+          title?: string | null
+          what?: string
+        }
+        Relationships: []
+      }
       foster_shares: {
         Row: {
           cat_id: string

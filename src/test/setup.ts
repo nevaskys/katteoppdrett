@@ -19,6 +19,7 @@ vi.mock('@/hooks/useFoster', () => ({
   useFosterAccount: () => ({ isFoster: false, userId: 'user', isLoading: false }),
   useFosterShares: () => ({ data: [], isLoading: false, isError: false }),
   useEnteredBy: () => () => null,
+  useSharingPeople: () => ({ data: {} }),
   useInviteFoster: () => ({ mutate: () => undefined, isPending: false }),
   useRevokeFoster: () => ({ mutate: () => undefined, isPending: false }),
 }));

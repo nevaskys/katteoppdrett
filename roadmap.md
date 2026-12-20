@@ -3,4 +3,11 @@
 - [x] Skill døde/dødfødte fra antallet i kulloversikt, kullside, kattungeoversikt, kattens oversikt og statistikk uten å slette historikk eller endre fødselsantall.
 - [x] Kontroller dødsmerking, fjerning av merking og statistikk med tester og i appen.
 - [x] Fødselsguide: rettelser fra dokumentet, ny del 1 «Drektighet og tidslinje» og del 3 med tidlige tegn og tegn på aktiv fødsel.
-- [ ] Fødselsguide: resten av de 15 delene – venter på teksten fra eier (del 2 og 4–15 mangler).
+- [x] Fødselsguide: del 4–8 (faser, pause/risvekkelse, fosterstilling, mottak, gjenoppliving med akuttknapp).
+- [ ] Fødselsguide: del 2 fra dokumentet – venter på teksten fra eier.
+- [x] Fødselsguide: del 9–12 (temperatur hos nyfødte, råmelk/diegivning/blodtype, fødselsvekt og vektutvikling, støttefôring).
+- [x] Fødselsguide: riktig/feil stilling ved støttefôring, del 13 (komplikasjoner hos kattungene), del 14 (komplikasjoner hos mor), del 15 øverst og nederst med akutte faresignaler og oppringing til veterinær.
+- [x] Fødselsguide: «Faglig kvalitetssikring» med dato og status; kildefelt nederst i fagdelene.
+- [ ] Fødselsguide: kilder for de øvrige fagdelene og veterinærfaglig gjennomgang – venter på eier.
+- [ ] Fødselsguide: utvidet tekst per tilstand i del 13 (hva, symptomer, årsaker, gjør, ikke gjør, veterinær) – venter på tekst fra eier.
+- [ ] Fødselsmodus i ventende kull: tidslinje for fødselen (første tegn, fostervann, pressveer, hver kattunge med tidspunkt, fosterstilling, fødselsvekt, morkake, første diegivning, komplikasjoner, avsluttet fødsel) som overføres til kullet og kattungene.

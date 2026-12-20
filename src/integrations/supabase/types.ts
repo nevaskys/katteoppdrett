@@ -729,6 +729,7 @@ export type Database = {
           id: string
           updated_at: string
           user_id: string
+          vet_phone: string | null
           website: string | null
         }
         ComputedFields: never
@@ -742,6 +743,7 @@ export type Database = {
           id?: string
           updated_at?: string
           user_id: string
+          vet_phone?: string | null
           website?: string | null
         }
         Update: {
@@ -754,6 +756,7 @@ export type Database = {
           id?: string
           updated_at?: string
           user_id?: string
+          vet_phone?: string | null
           website?: string | null
         }
         Relationships: []

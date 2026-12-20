@@ -225,6 +225,7 @@ export default function LitterDetail() {
                   onChecklistChange={setBirthGuideChecklist}
                   vetPhone={vetPhone}
                   onVetPhoneChange={setVetPhone}
+                  weightHref={`/litters/${id}/kittens`}
                 />
               </DialogContent>
             </Dialog>}

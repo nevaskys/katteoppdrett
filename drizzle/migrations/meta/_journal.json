@@ -162,6 +162,13 @@
       "when": 1797706981483,
       "tag": "0022_edit_shared_mother_weight_entry",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797725677355,
+      "tag": "0023_add_vet_phone_to_profiles",
+      "breakpoints": true
     }
   ]
 }

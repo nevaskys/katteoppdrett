@@ -11,6 +11,7 @@ export interface Profile {
   contact_phone: string | null;
   address: string | null;
   website: string | null;
+  vet_phone: string | null;
   created_at: string;
   updated_at: string;
 }

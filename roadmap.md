@@ -1,5 +1,8 @@
 # Arbeidsliste
 
+- [x] Innlogging: «Meld interesse» som egen knapp like tydelig som «Logg inn», kontrollert på mobil og med lenke til forsiden.
+- [x] Vurder nytten av copyright-merking og forklar forskjellen mellom merking og automatisk vern; ingen merking legges inn uten eiers valg.
+
 - [x] Skill døde/dødfødte fra antallet i kulloversikt, kullside, kattungeoversikt, kattens oversikt og statistikk uten å slette historikk eller endre fødselsantall.
 - [x] Kontroller dødsmerking, fjerning av merking og statistikk med tester og i appen.
 - [x] Fødselsguide: rettelser fra dokumentet, ny del 1 «Drektighet og tidslinje» og del 3 med tidlige tegn og tegn på aktiv fødsel.

@@ -345,12 +345,14 @@ export default function Auth() {
           </button>
         </div>
 
-        <p className="text-center text-sm text-muted-foreground">
-          Nye kontoer opprettes med invitasjon.{' '}
-          <Link to="/" className="text-primary underline hover:text-primary/80">
-            Meld interesse
-          </Link>
-        </p>
+        <div className="space-y-3">
+          <p className="text-center text-sm text-muted-foreground">
+            Nye kontoer opprettes med invitasjon.
+          </p>
+          <Button asChild className="w-full">
+            <Link to="/">Meld interesse</Link>
+          </Button>
+        </div>
         <p className="text-center text-sm">
           <Link to="/personvern" className="text-muted-foreground underline hover:text-foreground">
             Personvern

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -8,7 +8,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import {
   BASE_COLOR_LABELS, BaseColor, Carrier, FEMALE_COLORS, MALE_COLORS, Outcome, ParentColor,
   calculateColors, defaultParent, impossible, percent, possible, TABBY_LABELS, TabbyPattern,
+  HairLength, brownOf, isDiluteColor,
 } from '@/lib/coatColor';
+
+import { BREEDS, BREED_IDS, BreedId, applyBreed, colorAllowed, isBreedId, notRecognised, traitHidden } from '@/lib/coatBreeds';
 
 const CARRIER_LABELS: Record<Carrier, string> = { unknown: 'Vet ikke', yes: 'Ja', no: 'Nei' };
 
@@ -26,17 +29,20 @@ function CarrierSelect({ id, label, value, onChange }: { id: string; label: stri
   );
 }
 
-function ParentCard({ who, title, symbol, symbolClass, colors, value, onChange }: {
-  who: string; title: string; symbol: string; symbolClass: string; colors: BaseColor[];
+function ParentCard({ who, title, symbol, symbolClass, colors, value, onChange, breed }: {
+  breed: BreedId; who: string; title: string; symbol: string; symbolClass: string; colors: BaseColor[];
   value: ParentColor; onChange: (v: ParentColor) => void;
 }) {
   const set = (patch: Partial<ParentColor>) => onChange({ ...value, ...patch });
-  const dilute = value.base === 'blue' || value.base === 'cream' || value.base === 'bluetortie';
-  const toggles: { key: 'silver' | 'white' | 'point'; label: string }[] = [
+  const rule = BREEDS[breed];
+  const dilute = isDiluteColor(value.base);
+  const brown = brownOf(value.base);
+  const toggles = [
     { key: 'silver', label: 'Sølv / smoke' },
     { key: 'white', label: 'Med hvitt' },
     { key: 'point', label: 'Maske (colourpoint)' },
-  ];
+    { key: 'dominantWhite', label: 'Dominant hvit (helhvit)' },
+  ].filter((t) => (t.key === 'silver' ? rule.silver : t.key === 'point' ? rule.point === 'any' : t.key === 'dominantWhite' ? rule.dominantWhite : true)) as { key: 'silver' | 'white' | 'point' | 'dominantWhite'; label: string }[];
   return (
     <section className="stat-card space-y-4" data-testid={`parent-${who}`}>
       <h2 className="text-lg font-semibold flex items-center gap-2"><span className={symbolClass}>{symbol}</span> {title}</h2>
@@ -46,7 +52,7 @@ function ParentCard({ who, title, symbol, symbolClass, colors, value, onChange }
         <Select value={value.base} onValueChange={(v) => set({ base: v as BaseColor })}>
           <SelectTrigger id={`${who}-base`} className="h-11"><SelectValue /></SelectTrigger>
           <SelectContent>
-            {colors.map((c) => <SelectItem key={c} value={c}>{BASE_COLOR_LABELS[c]}</SelectItem>)}
+            {colors.filter((c) => colorAllowed(breed, c)).map((c) => <SelectItem key={c} value={c}>{BASE_COLOR_LABELS[c]}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
@@ -62,6 +68,17 @@ function ParentCard({ who, title, symbol, symbolClass, colors, value, onChange }
         </Select>
       </div>
 
+      {rule.hair === 'any' && <div className="space-y-2">
+        <Label htmlFor={`${who}-hair`}>Hårlengde</Label>
+        <Select value={value.hair} onValueChange={(v) => set({ hair: v as HairLength })}>
+          <SelectTrigger id={`${who}-hair`} className="h-11"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="long">Langhår</SelectItem>
+            <SelectItem value="short">Korthår</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>}
+
       <div className="space-y-3">
         {toggles.map((t) => (
           <div key={t.key} className="flex items-center justify-between gap-3">
@@ -71,21 +88,28 @@ function ParentCard({ who, title, symbol, symbolClass, colors, value, onChange }
         ))}
       </div>
 
+      {value.dominantWhite && (
+        <p className="text-xs text-muted-foreground" data-testid={`${who}-white-hint`}>
+          Det hvite skjuler kattens egentlige farge, mønster, sølv og maske. Velg det katten har under det hvite, for eksempel fra DNA-test eller foreldrene. Vet du ikke dette, kan ingen farger utelukkes sikkert.
+        </p>
+      )}
+
       <div className="space-y-3 border-t pt-4">
         <div>
           <h3 className="text-sm font-semibold">Skjulte anlegg</h3>
           <p className="text-xs text-muted-foreground">Fra DNA-test, foreldre eller tidligere kull. La stå «Vet ikke» hvis du er usikker.</p>
         </div>
         {!dilute && <CarrierSelect id={`${who}-c-dilute`} label="Bærer fortynning (blå / creme)" value={value.carriesDilute} onChange={(v) => set({ carriesDilute: v })} />}
+        {rule.chocolate && brown !== 'b' && brown !== 'l' && <CarrierSelect id={`${who}-c-chocolate`} label="Bærer sjokolade" value={value.carriesChocolate} onChange={(v) => set({ carriesChocolate: v })} />}
+        {rule.cinnamon && brown !== 'l' && (brown === 'b' || value.carriesChocolate !== 'yes') && <CarrierSelect id={`${who}-c-cinnamon`} label="Bærer cinnamon" value={value.carriesCinnamon} onChange={(v) => set({ carriesCinnamon: v })} />}
         {value.tabby && <CarrierSelect id={`${who}-c-solid`} label="Bærer ensfarget (solid)" value={value.carriesSolid} onChange={(v) => set({ carriesSolid: v })} />}
         {value.tabby && value.tabbyPattern === 'mackerel' && <CarrierSelect id={`${who}-c-classic`} label="Bærer klassisk tabby (22)" value={value.carriesClassic ?? 'unknown'} onChange={(v) => set({ carriesClassic: v })} />}
         {value.tabby && value.tabbyPattern === 'ticked' && <CarrierSelect id={`${who}-c-nonticked`} label="Bærer også uten ticket mønster" value={value.carriesNonTicked ?? 'unknown'} onChange={(v) => set({ carriesNonTicked: v })} />}
         {!value.point && <CarrierSelect id={`${who}-c-point`} label="Bærer maske (colourpoint)" value={value.carriesPoint} onChange={(v) => set({ carriesPoint: v })} />}
         {value.silver && <CarrierSelect id={`${who}-c-nonsilver`} label="Bærer også uten sølv" value={value.carriesNonSilver} onChange={(v) => set({ carriesNonSilver: v })} />}
         {value.white && <CarrierSelect id={`${who}-c-nonwhite`} label="Bærer også uten hvitt" value={value.carriesNonWhite} onChange={(v) => set({ carriesNonWhite: v })} />}
-        {dilute && !value.tabby && value.point && !value.silver && !value.white && (
-          <p className="text-xs text-muted-foreground">Ingen skjulte anlegg å oppgi for denne katten.</p>
-        )}
+        {value.hair === 'short' && <CarrierSelect id={`${who}-c-longhair`} label="Bærer langhår" value={value.carriesLonghair} onChange={(v) => set({ carriesLonghair: v })} />}
+        {value.dominantWhite && <CarrierSelect id={`${who}-c-nondominantwhite`} label="Bærer også ikke-hvit" value={value.carriesNonDominantWhite} onChange={(v) => set({ carriesNonDominantWhite: v })} />}
       </div>
     </section>
   );
@@ -121,10 +145,28 @@ function NotPossible({ items }: { items: string[] }) {
 }
 
 export default function ColorCalculator() {
-  const [mother, setMother] = useState<ParentColor>(defaultParent);
-  const [father, setFather] = useState<ParentColor>(defaultParent);
+  const [params, setParams] = useSearchParams();
+  const raw = params.get('rase');
+  const breed: BreedId = isBreedId(raw) ? raw : 'any';
+  const rule = BREEDS[breed];
+  const [motherRaw, setMother] = useState<ParentColor>(defaultParent);
+  const [fatherRaw, setFather] = useState<ParentColor>(defaultParent);
+  // Rasen bestemmer hvilke valg som gjelder; det brukeren valgte blir liggende hvis rasen byttes tilbake.
+  const mother = useMemo(() => applyBreed(motherRaw, breed), [motherRaw, breed]);
+  const father = useMemo(() => applyBreed(fatherRaw, breed), [fatherRaw, breed]);
   const result = useMemo(() => calculateColors(mother, father), [mother, father]);
   const est = result.estimated;
+  const unrecognised = notRecognised(result, breed);
+  const traits = result.traits.filter((t) => !traitHidden(result, breed, t.label));
+  const colorsOnly = (list: Outcome[]) => list.filter((o) => colorAllowed(breed, o.key as BaseColor));
+  const breedFacts = [
+    rule.point === 'always' ? 'alltid maske' : rule.point === 'never' ? 'maske er ikke godkjent' : '',
+    !rule.chocolate ? 'sjokolade og lilla er ikke godkjent' : '',
+    !rule.cinnamon ? 'cinnamon og fawn er ikke godkjent' : '',
+    !rule.silver ? 'sølv / smoke er ikke godkjent' : '',
+    !rule.dominantWhite ? 'helhvit er ikke godkjent' : '',
+    rule.hair === 'long' ? 'bare langhår' : rule.hair === 'short' ? 'bare korthår' : '',
+  ].filter(Boolean);
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -140,8 +182,23 @@ export default function ColorCalculator() {
 
       <p className="text-sm text-muted-foreground">Mønstrene inkluderer klassisk, makrell, spottet og ticket tabby, også for Maine Coon (MCO). EMS-kodene beskriver mønster, ikke hvilke varianter som er godkjent i hver rase.</p>
 
+      <section className="stat-card space-y-2" data-testid="breed">
+        <Label htmlFor="breed">Rase</Label>
+        <Select value={breed} onValueChange={(v) => setParams((prev) => { const next = new URLSearchParams(prev); if (v === 'any') next.delete('rase'); else next.set('rase', v); return next; }, { replace: true })}>
+          <SelectTrigger id="breed" className="h-11"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {BREED_IDS.map((b) => <SelectItem key={b} value={b}>{BREEDS[b].label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <p className="text-sm text-muted-foreground" data-testid="breed-facts">
+          {breed === 'any'
+            ? 'Alle farger og tegninger kan velges. Velg rase for å vise bare det som er godkjent for den.'
+            : `Etter FIFes standard: ${breedFacts.join(', ')}. Bare godkjente valg vises under.`}
+        </p>
+      </section>
+
       <ol className="stat-card list-decimal space-y-1 pl-9 text-sm text-muted-foreground">
-        <li>Velg morens synlige farge, mønster, sølv, hvitt og maske.</li>
+        <li>Velg morens synlige farge, mønster, hårlengde, sølv, hvitt og maske.</li>
         <li>Oppgi skjulte anlegg du kjenner til hos mor.</li>
         <li>Gjør det samme for far.</li>
         <li>Resultatet under oppdateres med en gang, delt på hunner og hanner.</li>
@@ -149,8 +206,8 @@ export default function ColorCalculator() {
       </ol>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <ParentCard who="mother" title="Mor" symbol="♀" symbolClass="text-pink-500" colors={FEMALE_COLORS} value={mother} onChange={setMother} />
-        <ParentCard who="father" title="Far" symbol="♂" symbolClass="text-blue-500" colors={MALE_COLORS} value={father} onChange={setFather} />
+        <ParentCard who="mother" title="Mor" symbol="♀" symbolClass="text-pink-500" colors={FEMALE_COLORS} value={mother} onChange={setMother} breed={breed} />
+        <ParentCard who="father" title="Far" symbol="♂" symbolClass="text-blue-500" colors={MALE_COLORS} value={father} onChange={setFather} breed={breed} />
       </div>
 
       <section className="space-y-4" aria-label="Resultat">
@@ -158,6 +215,16 @@ export default function ColorCalculator() {
         {est && (
           <p className="text-sm text-muted-foreground">
             Prosentene er anslag når anlegg eller grunnmønster er ukjent. «Kan ikke bli» gjelder bare innenfor egenskapene og arvegangen kalkulatoren beregner.
+          </p>
+        )}
+        {result.whiteParent && (
+          <p className="text-sm text-muted-foreground" data-testid="white-note">
+            Fargene under gjelder kattungene som ikke blir helhvite, og fargen de helhvite skjuler. De bygger på fargen du har valgt under det hvite hos den hvite forelderen.
+          </p>
+        )}
+        {result.bothWhite && (
+          <p className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm" data-testid="white-warning">
+            Begge foreldrene er dominant hvite. Dominant hvit kan være forbundet med døvhet, særlig hos katter med to kopier av anlegget. Sjekk reglene i forbundet ditt før en slik paring.
           </p>
         )}
         <div className="grid gap-6 md:grid-cols-2">
@@ -170,9 +237,15 @@ export default function ColorCalculator() {
             <Bars items={possible(result.males)} estimated={est} />
           </div>
         </div>
+        {unrecognised.length > 0 && (
+          <div className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm" data-testid="breed-warning">
+            <p className="font-semibold">Mulig, men ikke godkjent for {rule.label}</p>
+            <p>{unrecognised.join(', ')}.{breed === 'SIB' && unrecognised.includes('Med maske') ? ' Kattunger med maske etter Sibirkatt hører til Neva Masquerade.' : ''}</p>
+          </div>
+        )}
         <p className="text-sm text-muted-foreground">{result.patternNote}</p>
         <div className="stat-card grid gap-5 sm:grid-cols-2" data-testid="result-traits">
-          {result.traits.map((t) => (
+          {traits.map((t) => (
             <div key={t.label} className="space-y-2">
               <h3 className="font-semibold">{t.label}</h3>
               <Bars items={possible(t.options)} estimated={est} />
@@ -186,15 +259,15 @@ export default function ColorCalculator() {
         <div className="stat-card grid gap-5 sm:grid-cols-3" data-testid="result-impossible">
           <div className="space-y-2">
             <h3 className="font-semibold"><span className="text-pink-500">♀</span> Hunner</h3>
-            <NotPossible items={impossible(result.females).map((o) => o.label)} />
+            <NotPossible items={colorsOnly(impossible(result.females)).map((o) => o.label)} />
           </div>
           <div className="space-y-2">
             <h3 className="font-semibold"><span className="text-blue-500">♂</span> Hanner</h3>
-            <NotPossible items={[...impossible(result.males).map((o) => o.label), 'Skilpadde (svært sjelden hos hanner)']} />
+            <NotPossible items={[...colorsOnly(impossible(result.males)).map((o) => o.label), 'Skilpadde (svært sjelden hos hanner)']} />
           </div>
           <div className="space-y-2">
             <h3 className="font-semibold">Mønster og tegninger</h3>
-            <NotPossible items={result.traits.flatMap((t) => impossible(t.options).map((o) => o.label))} />
+            <NotPossible items={traits.flatMap((t) => impossible(t.options).map((o) => o.label))} />
           </div>
         </div>
       </section>
@@ -202,13 +275,18 @@ export default function ColorCalculator() {
       <div className="stat-card space-y-2 text-sm text-muted-foreground">
         <h2 className="font-semibold text-foreground">Godt å vite</h2>
         <ul className="list-disc space-y-1 pl-5">
-          <li>Kalkulatoren følger vanlig arvegang for rødt (kjønnsbundet), fortynning, tabby/ensfarget, sølv, hvitt og maske.</li>
+          <li>Kalkulatoren følger vanlig arvegang for rødt (kjønnsbundet), sjokolade og cinnamon, fortynning, tabby/ensfarget, sølv, hvitt, dominant hvit, maske og hårlengde.</li>
+          <li>Sort dominerer over sjokolade, som dominerer over cinnamon. Med fortynning blir sjokolade til lilla og cinnamon til fawn.</li>
+          <li>«Bærer sjokolade» og «Bærer cinnamon» står som «Nei» til du endrer dem, fordi de fleste raser ikke har disse anleggene. Hos røde og creme katter er de skjult, og kalkulatoren regner da med høyst ett slikt anlegg.</li>
+          <li>Korthår dominerer over langhår. To langhårskatter får bare langhårede kattunger.</li>
+          <li>Dominant hvit gir helhvit katt med bare ett anlegg, og skjuler farge, mønster og maske. Den kan være forbundet med døvhet, særlig med to kopier.</li>
           <li>Røde og creme katter viser ofte tabbymønster selv om de er ensfarget genetisk.</li>
           <li>Sølv på en ensfarget katt kalles smoke. Mengden hvitt kan ikke beregnes.</li>
-          <li>Golden, sunshine (corin), sjokolade, lilla, cinnamon og fawn er ikke med.</li>
+          <li>Golden, sunshine (corin), amber, karamell og krøllet pels er ikke med.</li>
           <li>Resultatet er veiledende. Sjeldne unntak og feil oppgitt farge på foreldrene kan gi andre utfall.</li>
         </ul>
-        <p>Kilder: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8252059/" target="_blank" rel="noopener noreferrer" className="underline">Forskning på tabby og ticket mønster</a> · <a href="https://vgl.ucdavis.edu/test/agouti-cat" target="_blank" rel="noopener noreferrer" className="underline">UC Davis: agouti</a>.</p>
+        <p>Rasevalget følger FIFes standarder og endrer ikke arvegangen, bare hvilke valg som vises og hva som merkes som ikke godkjent. Andre forbund kan ha andre regler.</p>
+        <p>Kilder: <a href="https://fifeweb.org/wp-content/uploads/2023/10/CAT-2.pdf" target="_blank" rel="noopener noreferrer" className="underline">FIFe: rasestandarder</a> · <a href="https://labgenvet.ca/en/cat-genetics-2-0-colours/" target="_blank" rel="noopener noreferrer" className="underline">Labgenvet: Cat Genetics 2.0 – Colours</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8252059/" target="_blank" rel="noopener noreferrer" className="underline">Forskning på tabby og ticket mønster</a> · <a href="https://vgl.ucdavis.edu/test/agouti-cat" target="_blank" rel="noopener noreferrer" className="underline">UC Davis: agouti</a>.</p>
       </div>
     </div>
   );

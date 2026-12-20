@@ -32,6 +32,46 @@ describe('fargekalkulator', () => {
     expect(possible(trait(r, 'Tabbymønster').options).map(o => o.key)).toEqual(['classic', 'mackerel', 'ticked']);
     expect(r.estimated).toBe(true);
   });
+  it('to sorte som begge bærer sjokolade gir 25 % sjokolade og ingen cinnamon', () => {
+    const p = cat({ carriesChocolate: 'yes', carriesDilute: 'no' });
+    const r = calculateColors(p, p);
+    expect(r.males.find((o) => o.key === 'chocolate')!.probability).toBeCloseTo(0.25);
+    expect(r.males.find((o) => o.key === 'black')!.probability).toBeCloseTo(0.75);
+    expect(keys(impossible(r.males))).toEqual(expect.arrayContaining(['cinnamon', 'fawn', 'lilac']));
+  });
+  it('uten sjokolade- og cinnamonanlegg er sjokolade, lilla, cinnamon og fawn umulig', () => {
+    const r = calculateColors(cat({ base: 'blue' }), cat({ base: 'black' }));
+    expect(keys(impossible(r.males))).toEqual(expect.arrayContaining(['chocolate', 'lilac', 'cinnamon', 'fawn']));
+    expect(keys(impossible(r.females))).toEqual(expect.arrayContaining(['choctortie', 'lilactortie', 'cinntortie', 'fawntortie']));
+  });
+  it('sjokolade dominerer over cinnamon, og fortynning gir lilla og fawn', () => {
+    const r = calculateColors(cat({ base: 'chocolate', carriesCinnamon: 'no', carriesDilute: 'no' }), cat({ base: 'cinnamon', carriesDilute: 'no' }));
+    expect(keys(possible(r.males))).toEqual(['chocolate']);
+    const d = calculateColors(cat({ base: 'lilac', carriesCinnamon: 'yes' }), cat({ base: 'fawn' }));
+    expect(keys(possible(d.males))).toEqual(['fawn', 'lilac']);
+    expect(d.males.find((o) => o.key === 'fawn')!.probability).toBeCloseTo(0.5);
+  });
+  it('sjokolade mor og rød far gir sjokoladeskilpadde hunner når far bærer sjokolade', () => {
+    const r = calculateColors(cat({ base: 'chocolate', carriesCinnamon: 'no', carriesDilute: 'no' }), cat({ base: 'red', carriesChocolate: 'yes', carriesDilute: 'no' }));
+    expect(keys(possible(r.females))).toEqual(['choctortie', 'tortie']);
+    expect(keys(possible(r.males))).toEqual(['chocolate', 'black'].sort());
+  });
+  it('to langhår gir bare langhår, to korthårsbærere gir 25 % langhår', () => {
+    expect(keys(possible(trait(calculateColors(cat({}), cat({})), 'Hårlengde').options))).toEqual(['yes']);
+    const s = cat({ hair: 'short', carriesLonghair: 'yes' });
+    expect(trait(calculateColors(s, s), 'Hårlengde').options[0].probability).toBeCloseTo(0.25);
+    const n = calculateColors(cat({ hair: 'short', carriesLonghair: 'no' }), cat({}));
+    expect(keys(possible(trait(n, 'Hårlengde').options))).toEqual(['no']);
+  });
+  it('dominant hvit krever en hvit forelder, og én kopi gir 50 % helhvite', () => {
+    expect(keys(possible(trait(calculateColors(cat({}), cat({})), 'Dominant hvit').options))).toEqual(['no']);
+    const r = calculateColors(cat({ dominantWhite: true, carriesNonDominantWhite: 'yes' }), cat({}));
+    expect(trait(r, 'Dominant hvit').options[0].probability).toBeCloseTo(0.5);
+    expect(r.whiteParent).toBe(true);
+    expect(r.bothWhite).toBe(false);
+    const hom = calculateColors(cat({ dominantWhite: true, carriesNonDominantWhite: 'no' }), cat({}));
+    expect(keys(possible(trait(hom, 'Dominant hvit').options))).toEqual(['yes']);
+  });
   it('sort mor og rød far gir sorte hanner og skilpaddefargede hunner', () => {
     const r = calculateColors(cat({ base: 'black', carriesDilute: 'no' }), cat({ base: 'red', carriesDilute: 'no' }));
     expect(keys(possible(r.males))).toEqual(['black']);

@@ -1,5 +1,8 @@
 # Arbeidsliste
 
+- [x] Fargekalkulator: sjokolade, cinnamon, lilla, fawn, hårlengde og dominant hvit; nyttig innhold fra Labgenvet.
+- [x] Fargekalkulator: rasevalg som viser bare godkjente farger og tegninger (FIFe) og merker utfall som ikke er godkjent.
+
 - [x] Samle status og komplikasjon/død i kattungens statusmeny; Solgt avl, dødsmerking, fjerning av merking og bevaring av historikk kontrollert på mobil og stor skjerm.
 
 - [x] Kattungeoversikt: synlige vektvarsler og daterte registreringer av ormkur, vaksine og annen oppfølging; lagring, enkeltkattunge og mobil/stor skjerm kontrollert med midlertidig testkull.

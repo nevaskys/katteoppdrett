@@ -41,7 +41,7 @@ export function FosterSharing({ catId, catName }: { catId: string; catName: stri
         <ul className="mt-3 divide-y divide-border">
           {shares.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center gap-2 py-3">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-full sm:basis-0">
                 <p className="break-words font-medium">{s.foster_name}</p>
                 <p className="break-all text-sm text-muted-foreground">{s.foster_email} · delt {format(new Date(s.created_at), 'dd.MM.yyyy')}</p>
               </div>

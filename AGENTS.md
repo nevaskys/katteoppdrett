@@ -24,4 +24,4 @@
 - Owner-notifying forms (`request-access`, `submit-suggestion`) insert from an edge function that verifies the caller, then calls `notifyOwner` with an idempotency key naming the row id. Why: a browser-side insert sends no e-mail, and a retry must not notify twice.
 - `litters.birth_log` is written only by `/litters/:id/birth`; `complete_birth_log` creates the kittens once. Why: no overwritten births, no duplicate kittens.
 - Per-kitten colours come from `src/lib/kittenColor.ts`; litter birth date and count are edited only in `QuickKittenEditor`. Why: one colour and one entry per kitten.
-- Cat health records live in `cat_health_records`, files in private `cat-health-files` under `<user id>/<cat id>/`. Why: the cat form resaves `cats.health_tests` whole.
+- Cat health records: `cat_health_records`, files in private `cat-health-files` under `<user id>/`. Why: the cat form resaves `health_tests` whole.

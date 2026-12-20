@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest';
+import { parseAwards, remainingText, showCountry, titleSummary, type ShowEntry } from './showTitles';
+
+const e = (date: string, result: string, className: string, judge: string, show = 'NORAK'): ShowEntry =>
+  ({ date, result, className, judge, show });
+
+describe('sertifikater i resultatteksten', () => {
+  it('skiller CAC, CACIB, CAGCIB og CACS', () => {
+    expect([...parseAwards('EX1 CACIB BIV NOM BIS')]).toEqual(['CACIB', 'BIV', 'BIS']);
+    expect([...parseAwards('EX1, CACC, BIV')]).toEqual(['CACC', 'BIV']);
+    expect(parseAwards('EX1 CAGCIB').has('CAC')).toBe(false);
+  });
+  it('teller ikke «nominert BIS» som BIS', () => {
+    expect(parseAwards('NOMINERT BIS, EX 1, NOm').has('BIS')).toBe(false);
+  });
+  it('leser land fra utstillingsnavnet, ellers Norge', () => {
+    expect(showCountry('Spinneriet, SWEDEN')).toBe('Sverige');
+    expect(showCountry('Trønderkatten Lørdag')).toBe('Norge');
+  });
+});
+
+describe('vei til neste tittel', () => {
+  it('CH krever 3 CAC av 3 forskjellige dommere', () => {
+    const two = titleSummary([e('2022-04-02', 'EX1 CAC', '9 (Åpen)', 'A'), e('2022-04-09', 'EX1 CAC', '9 (Åpen)', 'B')]);
+    expect(two.current).toBeNull();
+    expect(two.next?.title).toBe('CH');
+    expect(two.next?.alternatives[0].remaining).toBe(1);
+
+    const sameJudge = titleSummary([
+      e('2022-04-02', 'EX1 CAC', '9', 'A'), e('2022-04-09', 'EX1 CAC', '9', 'B'), e('2022-04-10', 'EX1 CAC', '9', 'B'),
+    ]);
+    expect(sameJudge.next?.title).toBe('CH');
+    expect(sameJudge.next?.alternatives[0].remaining).toBe(1);
+
+    const done = titleSummary([
+      e('2022-04-02', 'EX1 CAC', '9', 'A'), e('2022-04-09', 'EX1 CAC', '9', 'B'), e('2022-04-10', 'EX1 CAC', '9', 'C'),
+    ]);
+    expect(done.current).toBe('CH');
+    expect(done.next?.title).toBe('IC');
+    expect(done.next?.alternatives[0].remaining).toBe(4);
+  });
+
+  it('IC krever 4 CACIB av minst 3 dommere', () => {
+    const s = titleSummary([
+      e('2022-05-21', 'EX1 CACIB', '7 (CH)', 'A'), e('2022-05-22', 'EX1 CACIB', '7 (CH)', 'B'), e('2022-06-11', 'EX1 CACIB', '7 (CH)', 'A'),
+    ]);
+    expect(s.current).toBe('CH');
+    expect(s.next?.title).toBe('IC');
+    expect(s.next?.alternatives[0].remaining).toBe(1);
+  });
+
+  it('GIC: 6 i minst 2 land eller 9 i ett land', () => {
+    const norway = ['A', 'B', 'C', 'A', 'B', 'C'].map((j, i) => e(`2022-0${i + 1}-01`, 'EX1 CAGCIB', '5 (IC)', j));
+    const one = titleSummary(norway);
+    expect(one.next?.title).toBe('GIC');
+    expect(one.next?.alternatives.map((a) => a.remaining)).toEqual([1, 3]);
+    expect(remainingText(one.next!)).toBe('Mangler 1 (6 utstillinger i minst 2 land) eller 3 (9 utstillinger i ett land) CAGCIB');
+
+    const two = titleSummary([...norway.slice(0, 5), e('2022-07-01', 'EX1 CAGCIB', '5 (IC)', 'C', 'Värmlands Kattklubb, SWEDEN')]);
+    expect(two.current).toBe('GIC');
+    expect(two.next?.title).toBe('SC');
+  });
+
+  it('SC: 9 i minst 2 land eller 12 i ett land, minst 5 dommere', () => {
+    const s = titleSummary([e('2023-09-24', 'EX1 CACS', '3 (GIC)', 'A'), e('2026-10-04', 'EX1 CACS', '', 'B')], { name: "GIC NO*NEVASKY'S UNA" });
+    expect(s.current).toBe('GIC');
+    expect(s.next?.title).toBe('SC');
+    expect(s.next?.alternatives.map((a) => a.remaining)).toEqual([7, 10]);
+    expect(s.next?.judges).toBe(2);
+  });
+
+  it('tittelen foran navnet viser hva katten har, også uten registrerte sertifikater', () => {
+    const s = titleSummary([], { name: 'IC NO*ANJAS BELOVED FIONA' });
+    expect(s.current).toBe('IC');
+    expect(s.next?.title).toBe('GIC');
+  });
+
+  it('klassen katten stiller i viser tittelen', () => {
+    const s = titleSummary([e('2022-07-30', 'EX2', '5 (IC)', 'A')]);
+    expect(s.current).toBe('IC');
+    expect(s.next?.title).toBe('GIC');
+    expect(titleSummary([e('2022-07-30', 'EX2', '9 (Åpen)', 'A')]).current).toBeNull();
+  });
+
+  it('kastrater følger premior-stigen', () => {
+    const s = titleSummary([e('2024-01-01', 'EX1 CAP', '10', 'A')]);
+    expect(s.ladder).toBe('neuter');
+    expect(s.next?.title).toBe('PR');
+    expect(s.next?.alternatives[0].remaining).toBe(2);
+  });
+
+  it('melder fra når sertifikatene har ulike EMS-koder', () => {
+    const s = titleSummary([
+      { ...e('2022-04-02', 'EX1 CAC', '9', 'A'), ems: 'NEM as 21' }, { ...e('2022-04-10', 'EX1 CAC', '9', 'B'), ems: 'NEM a 21' },
+    ]);
+    expect(s.next?.emsCodes).toEqual(['NEM AS 21', 'NEM A 21']);
+  });
+});
+
+describe('BIV og BIS', () => {
+  it('DVM: 10 BIV og minst 2 år og 1 dag mellom første og tiende', () => {
+    const six = titleSummary(Array.from({ length: 6 }, (_, i) => e(`2022-0${i + 1}-01`, 'EX1 BIV', '9', 'A')), {}, '2022-07-01');
+    expect(titleSummary([e('2022-01-01', 'EX1 BIV', '9', 'A')], {}, '2026-01-01').merits[0].earliest).toBeUndefined();
+    expect(six.merits[0]).toMatchObject({ title: 'DVM', count: 6, remaining: 4, earliest: '2024-01-02' });
+
+    const fast = titleSummary(Array.from({ length: 10 }, (_, i) => e(`2022-01-${10 + i}`, 'EX1 BIV', '9', 'A')), {}, '2022-02-01');
+    expect(fast.merits[0]).toMatchObject({ remaining: 1, done: false, earliest: '2024-01-11' });
+
+    const ok = titleSummary([
+      ...Array.from({ length: 9 }, (_, i) => e(`2022-01-${10 + i}`, 'EX1 BIV', '9', 'A')), e('2024-01-11', 'EX1 BIV', '9', 'A'),
+    ]);
+    expect(ok.merits[0].done).toBe(true);
+  });
+
+  it('BIS som kattunge teller til JW, BIS som voksen til DSM', () => {
+    const s = titleSummary([
+      e('2019-06-08', 'EX1 NOM BIS', '12 (Kattunger)', 'A'), e('2019-11-02', 'EX1 BIV NOM BIS', '11 (Ungdyr)', 'B'),
+      e('2022-08-27', 'EX1 CACIB BIV NOM BIS', '7 (CH)', 'C'), e('2022-07-02', 'Beste oppdrett BIS', '16 (Oppdrett)', 'D'),
+    ]);
+    expect(s.merits.find((m) => m.title === 'JW')).toMatchObject({ count: 2, remaining: 3 });
+    expect(s.merits.find((m) => m.title === 'DSM')).toMatchObject({ count: 1, remaining: 9 });
+  });
+
+  it('tittel i navnet vises som oppnådd', () => {
+    const s = titleSummary([e('2019-12-01', 'EX1 BIV', '11', 'A')], { name: 'IC NO*ANJAS BELOVED FILLIPHA JW DVM' });
+    expect(s.merits[0]).toMatchObject({ title: 'DVM', done: true, awarded: true, remaining: 0 });
+  });
+
+  it('DSW teller bare BIS etter fylte 7 år', () => {
+    const s = titleSummary(
+      [e('2022-08-27', 'EX1 CACIB BIS', '7', 'C'), e('2026-08-27', 'EX1 CACIB BIS', '7', 'C')],
+      { birthDate: '2019-02-01' }, '2026-12-20',
+    );
+    expect(s.merits.find((m) => m.title === 'DSW')).toMatchObject({ count: 1, remaining: 4 });
+  });
+});

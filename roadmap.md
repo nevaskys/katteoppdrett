@@ -1,5 +1,7 @@
 # Arbeidsliste
 
+- [x] Utstillingsresultater: oversikt over sertifikater, BIV og BIS og hva som mangler til neste tittel (UR 2026 nr. 2), på katten og under «Per katt».
+
 - [x] Rydd fargekalkulatoren: tydelig overskrift, kort innledning, veiledning/raseregler og skjulte anlegg som kan åpnes ved behov; kontroller mobil og stor skjerm uten å endre beregningene.
 
 - [x] Fargekalkulator: sjokolade, cinnamon, lilla, fawn, hårlengde og dominant hvit; nyttig innhold fra Labgenvet.

@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { ShowTitleProgress } from '@/components/ShowTitleProgress';
 import { ResultsCatIcon } from '@/components/CategoryCatIcons';
 import { Link } from 'react-router-dom';
 import { Plus, Loader2, Star, Filter, X, ChevronDown, ChevronRight, User, MapPin, Cat, Trophy, TrendingUp } from 'lucide-react';
@@ -465,6 +466,7 @@ export default function JudgingResultsList() {
                   </CollapsibleTrigger>
                   <CollapsibleContent>
                     <div className="mt-4 pt-4 border-t space-y-1">
+                      <ShowTitleProgress results={group.results} catName={group.catName} />
                       {group.results.map(renderResultRow)}
                     </div>
                   </CollapsibleContent>

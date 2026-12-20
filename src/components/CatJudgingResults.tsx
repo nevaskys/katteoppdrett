@@ -4,13 +4,15 @@ import { Button } from '@/components/ui/button';
 import { useJudgingResults } from '@/hooks/useJudgingResults';
 import { BulkResultsImport } from '@/components/BulkResultsImport';
 import { Badge } from '@/components/ui/badge';
+import { ShowTitleProgress } from '@/components/ShowTitleProgress';
 
 interface CatJudgingResultsProps {
   catId: string;
   catName?: string;
+  birthDate?: string;
 }
 
-export function CatJudgingResults({ catId, catName = 'Katt' }: CatJudgingResultsProps) {
+export function CatJudgingResults({ catId, catName = 'Katt', birthDate }: CatJudgingResultsProps) {
   const { data: results = [], isLoading } = useJudgingResults(catId);
 
   return (
@@ -35,6 +37,7 @@ export function CatJudgingResults({ catId, catName = 'Katt' }: CatJudgingResults
         <p className="text-muted-foreground text-sm">Ingen utstillingsresultater registrert</p>
       ) : (
         <div className="space-y-2">
+          <ShowTitleProgress results={results} catName={catName} birthDate={birthDate} />
           {results.map(result => (
             <Link
               key={result.id}

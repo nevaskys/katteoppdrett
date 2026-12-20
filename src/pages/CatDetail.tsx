@@ -175,7 +175,7 @@ export default function CatDetail() {
           <CatLitters catId={cat.id} isMale={cat.gender === 'male'} />
           <CatMatingLog catId={cat.id} isMale={cat.gender === 'male'} />
           {/* Judging Results Section */}
-          <CatJudgingResults catId={cat.id} catName={cat.name} />
+          <CatJudgingResults catId={cat.id} catName={cat.name} birthDate={cat.birthDate || undefined} />
         </div>
       </div>
     </div>

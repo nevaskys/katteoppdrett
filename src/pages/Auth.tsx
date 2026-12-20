@@ -37,14 +37,15 @@ type AuthFormData = z.infer<typeof authSchema>;
 type ResetFormData = z.infer<typeof resetSchema>;
 type NewPasswordFormData = z.infer<typeof newPasswordSchema>;
 
-function AuthBrand() {
+function AuthBrand({ heading = false }: { heading?: boolean }) {
   return (
     <div className="space-y-3">
-      <Link to="/" className="inline-flex items-center gap-2 text-xl font-semibold">
-        <img src="/favicon.png" alt="" className="h-8 w-8 rounded-lg" />
-        BreedingBoard
-      </Link>
       <CatFamilyIllustration className="mx-auto w-full max-w-sm" />
+      {heading ? (
+        <h1 className="text-2xl font-bold"><Link to="/">BreedingBoard</Link></h1>
+      ) : (
+        <Link to="/" className="inline-block text-xl font-semibold">BreedingBoard</Link>
+      )}
     </div>
   );
 }
@@ -285,8 +286,7 @@ export default function Auth() {
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="w-full max-w-md space-y-6 rounded-2xl border bg-card/95 p-6 shadow-lg shadow-primary/5">
         <div className="text-center space-y-2">
-          <AuthBrand />
-          <h1 className="text-2xl font-bold">Logg inn</h1>
+          <AuthBrand heading />
           <p className="text-muted-foreground">
             Logg inn for å fortsette
           </p>

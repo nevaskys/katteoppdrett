@@ -11,10 +11,11 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { Plus, Trash2, Pencil } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Plus, Trash2, Pencil, ChevronRight } from 'lucide-react';
 import {
-  MATING_RESULT_LABEL, matingEstimates, matingPartnerName, resolvePartnerCatId, summarizeMatings,
-  type MatingResult, type MatingRow,
+  MATING_RESULT_LABEL, matingEstimates, matingPartnerName, mergeLitterMatings, resolvePartnerCatId,
+  type LitterMating, type MatingResult, type MatingRow,
 } from '@/lib/matingLog';
 
 interface Props { catId: string; isMale: boolean }
@@ -72,6 +73,39 @@ export function CatMatingLog({ catId, isMale }: Props) {
     },
   });
 
+  // Paringer som ga kull er ofte bare registrert som kull; de hentes hit så de regnes med.
+  const { data: litterMatings = [], isLoading: littersLoading, isError: littersError } = useQuery({
+    queryKey: ['cat-litters', catId, 'matings'],
+    queryFn: async (): Promise<LitterMating[]> => {
+      const [own, stud] = await Promise.all([
+        supabase.from('litters')
+          .select('id, name, birth_date, mating_date, mating_date_from, mating_date_to, mother_id, father_id, external_father_name, mother:mother_id(name), father:father_id(name)')
+          .or(`mother_id.eq.${catId},father_id.eq.${catId}`).order('id'),
+        supabase.from('stud_litters').select('id, mother_name, birth_date').eq('sire_id', catId).order('id'),
+      ]);
+      if (own.error) throw own.error;
+      if (stud.error) throw stud.error;
+      return [
+        ...(own.data ?? []).map((l: any) => {
+          const asMother = l.mother_id === catId;
+          return {
+            id: l.id, litterId: l.id, name: l.name,
+            partnerCatId: (asMother ? l.father_id : l.mother_id) ?? null,
+            partnerName: (asMother ? l.father?.name || l.external_father_name : l.mother?.name) || '',
+            dateFrom: l.mating_date_from || l.mating_date || null,
+            dateTo: l.mating_date_to || null,
+            birthDate: l.birth_date,
+            asMother,
+          };
+        }),
+        ...(stud.data ?? []).map((l) => ({
+          id: `stud-${l.id}`, litterId: null, name: 'Kull hos annen oppdretter', partnerCatId: null,
+          partnerName: l.mother_name, dateFrom: null, dateTo: null, birthDate: l.birth_date,
+        })),
+      ];
+    },
+  });
+
   const invalidate = () => qc.invalidateQueries({ queryKey: ['cat-matings'] });
 
   const save = useMutation({
@@ -115,7 +149,12 @@ export function CatMatingLog({ catId, isMale }: Props) {
     onError: () => toast.error('Kunne ikke slette paringen'),
   });
 
-  const summary = summarizeMatings(rows);
+  const { linked, extra, summary } = mergeLitterMatings(rows, litterMatings, catId);
+  const entries = [
+    ...rows.map((row) => ({ sort: row.mating_date ?? '9999', row, litter: null as LitterMating | null })),
+    ...extra.map((litter) => ({ sort: litter.dateFrom ?? litter.birthDate ?? '', row: null as MatingRow | null, litter })),
+  ].sort((a, b) => b.sort.localeCompare(a.sort));
+  const litterText = (l: LitterMating) => (l.birthDate ? `Kull født ${fmt(l.birthDate)}` : 'Ventende kull');
   const partnerOptions = cats.filter((c) => c.id !== catId && c.gender === (isMale ? 'female' : 'male'));
   const editing = form?.id ? rows.find((r) => r.id === form.id) : null;
   const partnerLocked = !!editing && editing.cat_id !== catId;
@@ -133,22 +172,43 @@ export function CatMatingLog({ catId, isMale }: Props) {
           <Plus className="h-4 w-4 mr-1" /> Ny paring
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground mb-4">Alle paringsforsøk, også de som ikke ga drektighet. Telles ikke som fødte kull.</p>
+      <p className="text-xs text-muted-foreground mb-4">Alle paringer: de som ga kull, og forsøk som ikke ga drektighet. Paringer som ga kull hentes fra kullene dine.</p>
 
-      {isLoading ? null : isError ? (
+      {isLoading || littersLoading ? null : isError || littersError ? (
         <p className="text-sm text-destructive">Kunne ikke hente paringsloggen.</p>
-      ) : rows.length === 0 ? (
+      ) : entries.length === 0 ? (
         <p className="text-sm text-muted-foreground">Ingen paringer registrert.</p>
       ) : (
         <>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 text-center">
-            <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{summary.attempts}</div><div className="text-xs text-muted-foreground">Paringer</div></div>
-            <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{summary.pregnant}</div><div className="text-xs text-muted-foreground">Drektig</div></div>
+            <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{summary.total}</div><div className="text-xs text-muted-foreground">Paringer</div></div>
+            <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{summary.successful}</div><div className="text-xs text-muted-foreground">Vellykket</div></div>
             <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{summary.notPregnant}</div><div className="text-xs text-muted-foreground">Ikke drektig</div></div>
             <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{summary.pending}</div><div className="text-xs text-muted-foreground">Avventer</div></div>
           </div>
           <ul className="divide-y divide-border">
-            {rows.map((r) => {
+            {entries.map(({ row, litter }) => {
+              if (litter) {
+                const when = [fmt(litter.dateFrom), fmt(litter.dateTo)].filter(Boolean).join(' – ');
+                const body = (
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium break-words">{litter.partnerName ? `Med ${litter.partnerName}` : 'Ukjent partner'}</span>
+                      <Badge>{litter.birthDate ? 'Kull født' : 'Drektig'}</Badge>
+                    </div>
+                    <div className="text-xs text-muted-foreground break-words">{[when && `Paret ${when}`, `${litter.name}${litter.birthDate ? ` · født ${fmt(litter.birthDate)}` : ''}`].filter(Boolean).join(' · ')}</div>
+                  </div>
+                );
+                return (
+                  <li key={litter.id} data-testid="litter-mating">
+                    {litter.litterId
+                      ? <Link to={`/litters/${litter.litterId}`} className="flex min-h-12 items-center gap-2 py-3 hover:bg-muted/50 rounded-md">{body}<ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" /></Link>
+                      : <div className="flex items-center gap-2 py-3">{body}</div>}
+                  </li>
+                );
+              }
+              const r = row!;
+              const born = linked[r.id];
               const partner = matingPartnerName(r, catId);
               const dates = [fmt(r.mating_date), fmt(r.mating_date_to)].filter(Boolean).join(' – ');
               return (
@@ -156,11 +216,14 @@ export function CatMatingLog({ catId, isMale }: Props) {
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium break-words">{partner ? `Med ${partner}` : 'Ukjent partner'}</span>
-                      <Badge variant={resultVariant[r.result]}>{MATING_RESULT_LABEL[r.result]}</Badge>
+                      <Badge variant={born ? 'default' : resultVariant[r.result]}>{born?.birthDate ? 'Kull født' : born ? 'Drektig' : MATING_RESULT_LABEL[r.result]}</Badge>
                     </div>
                     <div className="text-xs text-muted-foreground">{dates || 'Uten dato'}</div>
+                    {born && (born.litterId
+                      ? <Link to={`/litters/${born.litterId}`} className="text-xs text-primary underline">{born.name} · {litterText(born)}</Link>
+                      : <span className="text-xs text-muted-foreground">{litterText(born)}</span>)}
                     {r.notes && <p className="text-sm text-muted-foreground whitespace-pre-wrap mt-1 break-words">{r.notes}</p>}
-                    {!isMale && <MatingEstimateDates date={r.mating_date} result={r.result} />}
+                    {!isMale && !born?.birthDate && <MatingEstimateDates date={r.mating_date} result={r.result} />}
                   </div>
                   <Button variant="ghost" size="icon" aria-label="Rediger paring" onClick={() => openEdit(r)} className="shrink-0 h-11 w-11">
                     <Pencil className="h-4 w-4" />

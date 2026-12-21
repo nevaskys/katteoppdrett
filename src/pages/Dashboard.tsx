@@ -1,3 +1,4 @@
+import { WeightWarningNotice } from '@/components/WeightWarningNotice';
 import { FosterActivityNotice } from '@/components/FosterActivityNotice';
 import { useKittenDeaths } from '@/hooks/useKittenDeaths';
 import { kittenCountLabel } from '@/lib/kittenCounts';
@@ -60,6 +61,7 @@ export default function Dashboard() {
       </div>
 
       <FosterActivityNotice />
+      <WeightWarningNotice litters={activeLitters} />
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         {stats.map(stat => {

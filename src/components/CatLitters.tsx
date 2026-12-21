@@ -13,6 +13,8 @@ import { summarizeBornLitters, summarizeOffspring, type StudOffspring } from '@/
 import { CatOffspring } from '@/components/CatOffspring';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { KittenStatusEditor, type StatusKitten } from '@/components/kittens/KittenStatusEditor';
+import { attachKittenBuyers } from '@/hooks/buyerInfo';
 import { KeepKittenControl } from '@/components/litters/KeepKittenControl';
 
 interface Props { catId: string; isMale: boolean }
@@ -23,6 +25,8 @@ interface CompKitten {
   name: string | null;
   gender: string | null;
   complication_type: string | null;
+  complication_notes: string | null;
+  reserved_by: string | null;
   notes: string | null;
   ems_code: string | null;
   in_breeding: boolean;
@@ -55,9 +59,10 @@ export function CatLitters({ catId, isMale }: Props) {
       let kittens: CompKitten[] = [];
       if (ids.length) {
         const { data: k, error: ke } = await supabase
-          .from('kittens').select('id, litter_id, name, gender, complication_type, notes, ems_code, in_breeding, status').in('litter_id', ids);
+          .from('kittens').select('id, litter_id, name, gender, complication_type, complication_notes, notes, ems_code, in_breeding, status').in('litter_id', ids).order('created_at').order('id');
         if (ke) throw ke;
-        kittens = (k ?? []) as CompKitten[];
+        // Kjøper ligger i en egen tabell bare eieren ser; uten den ville statuslagring tømt kjøperen.
+        kittens = await attachKittenBuyers((k ?? []).map((row) => ({ ...row, reserved_by: null })) as CompKitten[]);
       }
       const studLitters = (studResult.data ?? []).map((litter) => ({
         ...litter,
@@ -174,6 +179,7 @@ export function CatLitters({ catId, isMale }: Props) {
                           <div className="text-sm font-medium break-words">{k.name || 'Navnløs kattunge'}</div>
                           <div className="text-xs text-muted-foreground">{[k.ems_code, k.gender === 'male' ? 'Hann' : k.gender === 'female' ? 'Hunn' : '', complLabel[k.complication_type ?? '']].filter(Boolean).join(' · ')}</div>
                         </div>
+                        <KittenStatusEditor key={`${k.id}-${k.status}-${k.complication_type}`} kitten={k as StatusKitten} />
                         {(!k.complication_type || k.complication_type === 'none') && <>
                           <Label htmlFor={`avl-${k.id}`} className="text-xs shrink-0">I avl</Label>
                           <Switch id={`avl-${k.id}`} checked={k.in_breeding} disabled={setKittenBreeding.isPending} onCheckedChange={(value) => setKittenBreeding.mutate({ id: k.id, value })} />

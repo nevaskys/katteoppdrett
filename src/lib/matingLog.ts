@@ -80,3 +80,65 @@ export function resolvePartnerCatId(
   if (!n) return null;
   return cats.find((c) => c.id !== selfId && norm(c.name) === n)?.id ?? null;
 }
+
+/** A litter (own or sired elsewhere) seen as a mating of the cat whose page is open. */
+export interface LitterMating {
+  id: string;
+  /** Own litters link to the litter page; litters at other catteries have no page. */
+  litterId: string | null;
+  name: string;
+  partnerCatId: string | null;
+  partnerName: string;
+  dateFrom: string | null;
+  dateTo: string | null;
+  birthDate: string | null;
+  /** The viewed cat is the mother: she has one litter per pregnancy, so the dates alone identify the mating. */
+  asMother?: boolean;
+}
+
+/** Titles and country prefixes vary between entries, so one name may contain the other. */
+function sameName(a: string, b: string) {
+  const x = norm(a), y = norm(b);
+  return !!x && !!y && (x.includes(y) || y.includes(x));
+}
+
+const dayNumber = (iso: string) => Math.round(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
+
+/** True when a logged mating and a litter are the same mating: same partner, dates that fit. */
+function sameMating(row: MatingRow, litter: LitterMating, viewedCatId: string) {
+  if (row.result === 'not_pregnant' || !row.mating_date) return false;
+  const rowPartnerId = row.cat_id === viewedCatId ? row.partner_cat_id : row.cat_id;
+  const samePartner = rowPartnerId && litter.partnerCatId
+    ? rowPartnerId === litter.partnerCatId
+    : sameName(matingPartnerName(row, viewedCatId), litter.partnerName);
+  if (!samePartner && !litter.asMother) return false;
+  const day = dayNumber(row.mating_date);
+  if (litter.dateFrom) return day >= dayNumber(litter.dateFrom) - 7 && day <= dayNumber(litter.dateTo || litter.dateFrom) + 7;
+  if (litter.birthDate) { const before = dayNumber(litter.birthDate) - day; return before >= 55 && before <= 75; }
+  return false;
+}
+
+/**
+ * Successful matings are often registered only as a litter. They are added to the log,
+ * and a logged mating that became a litter is linked to it instead of being listed twice.
+ */
+export function mergeLitterMatings(rows: MatingRow[], litters: LitterMating[], viewedCatId: string) {
+  const linked: Record<string, LitterMating> = {};
+  const extra: LitterMating[] = [];
+  for (const litter of litters) {
+    if (!litter.birthDate && !litter.dateFrom) continue;
+    const match = rows.find((row) => !linked[row.id] && sameMating(row, litter, viewedCatId));
+    if (match) linked[match.id] = litter; else extra.push(litter);
+  }
+  const successful = rows.filter((r) => r.result === 'pregnant' || linked[r.id]).length + extra.length;
+  return {
+    linked,
+    extra,
+    summary: {
+      total: rows.length + extra.length,
+      successful,
+      notPregnant: rows.filter((r) => r.result === 'not_pregnant').length,
+      pending: rows.filter((r) => r.result === 'pending' && !linked[r.id]).length,
+    },
+  };
+}

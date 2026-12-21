@@ -13,7 +13,9 @@ import { KittenBuyerPicker } from './KittenBuyerPicker';
 import { Textarea } from '@/components/ui/textarea';
 import { PrivacyHint } from '@/components/PrivacyHint';
 
-export function KittenStatusEditor({ kitten }: { kitten: DbKitten }) {
+export type StatusKitten = Pick<DbKitten, 'id' | 'litter_id' | 'name' | 'gender' | 'status' | 'reserved_by' | 'complication_type' | 'complication_notes'>;
+
+export function KittenStatusEditor({ kitten }: { kitten: StatusKitten }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState(statusChoice(kitten));
   const [description, setDescription] = useState(kitten.complication_notes ?? '');
@@ -39,9 +41,9 @@ export function KittenStatusEditor({ kitten }: { kitten: DbKitten }) {
             onError: () => toast.error('Kunne ikke lagre. Prøv igjen.'),
           });
         }}>
-          <div className="space-y-2"><Label htmlFor="kitten-status">Status</Label>
+          <div className="space-y-2"><Label htmlFor={`kitten-status-${kitten.id}`}>Status</Label>
             <Select value={status} onValueChange={(v) => setStatus(v as KittenStatusChoice)}>
-              <SelectTrigger id="kitten-status"><SelectValue /></SelectTrigger>
+              <SelectTrigger id={`kitten-status-${kitten.id}`}><SelectValue /></SelectTrigger>
               <SelectContent>{KITTEN_STATUS_CHOICES.map((s) => <SelectItem key={s} value={s} disabled={s === 'keeping' && !canKeep}>{CHOICE_LABEL[s]}</SelectItem>)}</SelectContent>
             </Select>
           </div>

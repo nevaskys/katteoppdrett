@@ -157,9 +157,9 @@ export default function CatDetail() {
             </dl>
           </div>
 
-          {(cat.healthNotes || (cat.healthTests ?? []).some((t) => t.completed || t.date)) && (
+          {isFoster && (cat.healthNotes || (cat.healthTests ?? []).some((t) => t.completed || t.date)) && (
             <div className="stat-card">
-              <h2 className="text-lg font-semibold mb-3">Helse</h2>
+              <h2 className="text-lg font-semibold mb-3">Helsetester</h2>
               <ul className="space-y-1 text-sm">
                 {(cat.healthTests ?? []).filter((t) => t.completed || t.date).map((test) => (
                   <li key={test.id} className="flex flex-wrap justify-between gap-x-4">
@@ -177,7 +177,7 @@ export default function CatDetail() {
           )}
 
           {!isFoster && cat.gender === 'female' && <FosterSharing catId={cat.id} catName={cat.name} />}
-          {!isFoster && <CatHealthRecords catId={cat.id} />}
+          {!isFoster && <CatHealthRecords catId={cat.id} tests={cat.healthTests ?? []} notes={cat.healthNotes} />}
           <CatWeightLog catId={cat.id} />
           <CatBehaviourLog catId={cat.id} isMale={cat.gender === 'male'} />
           <CatLitters catId={cat.id} isMale={cat.gender === 'male'} />

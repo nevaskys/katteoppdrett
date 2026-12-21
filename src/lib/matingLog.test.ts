@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { matingEstimates, possibleLitterMatings, summarizeMatings, matingPartnerName, resolvePartnerCatId, type MatingRow } from './matingLog';
+import { mergeLitterMatings, matingEstimates, possibleLitterMatings, summarizeMatings, matingPartnerName, resolvePartnerCatId, type MatingRow } from './matingLog';
 import { summarizeBornLitters } from './offspring';
 
 const row = (over: Partial<MatingRow>): MatingRow => ({
@@ -66,5 +66,25 @@ describe('mating log', () => {
     expect(resolvePartnerCatId("  no*nevasky's  una ", cats, 'quincy')).toBe('una');
     expect(resolvePartnerCatId('Una', cats, 'quincy')).toBeNull();
     expect(resolvePartnerCatId('Quincy', cats, 'quincy')).toBeNull();
+  });
+  it('counts matings that gave a litter, without listing a logged mating twice', () => {
+    const litter = (over: object) => ({ id: 'l', litterId: 'l', name: 'Kull', partnerCatId: 'una', partnerName: 'Una', dateFrom: null, dateTo: null, birthDate: null, ...over });
+    const attempts = [
+      row({ id: 'a', partner_cat_id: 'una', mating_date: '2026-03-01', result: 'pending' }),
+      row({ id: 'b', partner_cat_id: 'una', mating_date: '2026-01-01', result: 'not_pregnant' }),
+      row({ id: 'c', partner_name: 'Fremmed', mating_date: '2026-06-01', result: 'pregnant' }),
+    ];
+    const merged = mergeLitterMatings(attempts, [
+      litter({ id: 'l1', name: '3A', dateFrom: '2026-03-02', birthDate: '2026-05-05' }),
+      litter({ id: 'l2', name: '2A', birthDate: '2025-05-05' }),
+      litter({ id: 'l3', name: 'Planlagt' }),
+    ], 'quincy');
+    expect(merged.linked.a.name).toBe('3A');
+    expect(merged.extra.map((l) => l.name)).toEqual(['2A']);
+    expect(merged.summary).toEqual({ total: 4, successful: 3, notPregnant: 1, pending: 0 });
+    // Sett fra moren holder datoene, selv om farens navn er skrevet ulikt eller mangler på kullet.
+    const mother = mergeLitterMatings([row({ id: 'm', cat_id: 'julita', partner_name: "Majmel's Liam", mating_date: '2026-09-22', result: 'pregnant' })],
+      [litter({ id: 'l4', partnerCatId: null, partnerName: '', birthDate: '2026-11-26', asMother: true })], 'julita');
+    expect(mother.summary).toEqual({ total: 1, successful: 1, notPregnant: 0, pending: 0 });
   });
 });

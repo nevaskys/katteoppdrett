@@ -13,6 +13,7 @@ import {
   DNA_LABS, HD_GRADES, HEALTH_GROUP_TITLES, HEALTH_KIND_ORDER, HEALTH_KINDS, HealthForm, HealthKind,
   hdSummary, healthFileLabel, healthFormError, healthKindOf,
 } from '@/lib/catHealth';
+import type { HealthTest } from '@/types';
 import { CatHealthRecord, useCatHealthFileUrls, useCatHealthRecords, useDeleteCatHealthRecord, useSaveCatHealthRecord } from '@/hooks/useCatHealth';
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -27,8 +28,18 @@ const draftOf = (r: CatHealthRecord): Draft => ({
   keptFiles: r.files, removedFiles: [], newFiles: [],
 });
 
-/** DNA reports, HD x-rays (left and right hip), vaccinations and other health records for one cat. */
-export function CatHealthRecords({ catId }: { catId: string }) {
+interface Props {
+  catId: string;
+  /** Ticked tests from the cat form, shown first so everything about health stands in one place. */
+  tests?: HealthTest[];
+  notes?: string;
+  /** Inside the cat form: no card frame, and the tests are already shown by the form itself. */
+  embedded?: boolean;
+}
+
+/** «Helsetester»: ticked tests, DNA reports, HD x-rays (left and right hip), vaccinations and other health records for one cat. */
+export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) {
+  const taken = tests.filter((t) => t.completed || t.date);
   const { data: records = [], isLoading, isError, refetch } = useCatHealthRecords(catId);
   const { data: urls = {} } = useCatHealthFileUrls(records);
   const save = useSaveCatHealthRecord(catId);
@@ -57,11 +68,26 @@ export function CatHealthRecords({ catId }: { catId: string }) {
   };
 
   return (
-    <section className="stat-card" aria-label="Helserapporter og vaksiner">
+    <section className={embedded ? 'rounded-lg border bg-background p-3' : 'stat-card'} aria-label={embedded ? 'Rapporter, HD-røntgen og vaksiner' : 'Helsetester'}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-lg font-semibold"><HeartPulse className="h-5 w-5 text-muted-foreground" />Helserapporter og vaksiner</h2>
-        <Button variant="outline" size="sm" className="min-h-11" onClick={() => setDraft(emptyDraft('dna'))}><Plus className="mr-1 h-4 w-4" />Ny registrering</Button>
+        {embedded
+          ? <h3 className="text-sm font-medium">Rapporter, HD-røntgen og vaksiner</h3>
+          : <h2 className="flex items-center gap-2 text-lg font-semibold"><HeartPulse className="h-5 w-5 text-muted-foreground" />Helsetester</h2>}
+        <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => setDraft(emptyDraft('dna'))}><Plus className="mr-1 h-4 w-4" />Ny registrering</Button>
       </div>
+      {taken.length > 0 && (
+        <div className="mb-4" data-testid="health-tests">
+          <h3 className="text-sm font-semibold text-muted-foreground">Tester</h3>
+          <ul className="divide-y divide-border text-sm">
+            {taken.map((test) => (
+              <li key={test.id} className="flex flex-wrap justify-between gap-x-4 py-2">
+                <span className="font-medium break-words">{test.name}</span>
+                <span className="text-muted-foreground">{test.date ? format(new Date(`${test.date}T12:00:00`), 'dd.MM.yyyy') : 'Tatt'}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {isLoading ? <p role="status" className="text-sm text-muted-foreground">Henter registreringer…</p> : isError ? (
         <div className="flex flex-wrap items-center gap-2"><p className="text-sm text-destructive">Kunne ikke hente helseregistreringene.</p><Button variant="outline" onClick={() => refetch()}>Prøv igjen</Button></div>
       ) : records.length === 0 ? (
@@ -108,6 +134,8 @@ export function CatHealthRecords({ catId }: { catId: string }) {
         </div>
       )}
 
+      {!embedded && notes && <p className="mt-3 whitespace-pre-wrap break-words text-sm text-muted-foreground">{notes}</p>}
+
       <Dialog open={draft !== null} onOpenChange={(open) => { if (!open && !save.isPending) setDraft(null); }}>
         <DialogContent className="max-h-[85vh] overflow-y-auto">
           <DialogHeader>
@@ -115,7 +143,7 @@ export function CatHealthRecords({ catId }: { catId: string }) {
             <DialogDescription>Du registrerer fritt det som faktisk er gjort. Appen foreslår ingen datoer.</DialogDescription>
           </DialogHeader>
           {draft && form && (
-            <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+            <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); submit(); }}>
               <div className="space-y-1">
                 <Label htmlFor="health-kind">Type</Label>
                 <Select value={form.kind} onValueChange={(v: HealthKind) => set({ kind: v })}>

@@ -33,6 +33,7 @@ import { useRef, useCallback, useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Cat, HealthTest, PreviousLitter } from '@/types';
 import { compressImage } from '@/lib/imageCompress';
+import { CatHealthRecords } from '@/components/CatHealthRecords';
 
 
 const DEFAULT_HEALTH_TESTS = [
@@ -786,6 +787,9 @@ function CatFormInner({ existingCat }: { existingCat: Cat | null | undefined }) 
                 Legg til
               </Button>
             </div>
+            {existingCat
+              ? <CatHealthRecords catId={existingCat.id} embedded />
+              : <p className="text-sm text-muted-foreground">DNA-rapporter, HD-røntgen (venstre og høyre hofte) og vaksiner legger du inn her under Helsetester så snart katten er lagret.</p>}
           </div>
 
           <div className="space-y-2 sm:col-span-2">

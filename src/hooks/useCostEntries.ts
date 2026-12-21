@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
+import { costEntryPatch, type CostEntryInput } from '@/lib/costEntry';
 
 export interface CostEntry {
   id: string;
@@ -14,6 +15,8 @@ export interface CostEntry {
   category: string;
   account: string | null;
   litterId: string | null;
+  catId: string | null;
+  relatedTo: string | null;
   receiptImages: string[];
 }
 
@@ -28,6 +31,8 @@ interface DbCostEntry {
   category: string;
   account: string | null;
   litter_id: string | null;
+  cat_id: string | null;
+  related_to: string | null;
   receipt_images: string[] | null;
 }
 
@@ -43,6 +48,8 @@ function dbToEntry(db: DbCostEntry): CostEntry {
     category: db.category,
     account: db.account,
     litterId: db.litter_id,
+    catId: db.cat_id,
+    relatedTo: db.related_to,
     receiptImages: db.receipt_images || [],
   };
 }
@@ -51,12 +58,20 @@ export function useCostEntries() {
   return useQuery({
     queryKey: ['cost-entries'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('cost_entries')
-        .select('*')
-        .order('entry_date', { ascending: false, nullsFirst: false });
-      if (error) throw error;
-      return (data as DbCostEntry[]).map(dbToEntry);
+      const entries: CostEntry[] = [];
+      let offset = 0;
+      for (;;) {
+        const { data, error } = await supabase
+          .from('cost_entries')
+          .select('*')
+          .order('entry_date', { ascending: false, nullsFirst: false })
+          .order('id')
+          .range(offset, offset + 499);
+        if (error) throw error;
+        if (!data.length) return entries;
+        entries.push(...(data as DbCostEntry[]).map(dbToEntry));
+        offset += data.length;
+      }
     },
   });
 }
@@ -65,18 +80,9 @@ export function useAddCostEntry() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   return useMutation({
-    mutationFn: async (input: {
-      title: string;
-      amount: number;
-      direction: 'expense' | 'income';
-      category: string;
-      date: string | null;
-      description?: string | null;
-      litterId?: string | null;
-      receiptImages?: string[];
-    }) => {
+    mutationFn: async (input: CostEntryInput) => {
       if (!user) throw new Error('Ikke logget inn');
-      const { error } = await supabase.from('cost_entries').insert({
+      const { data, error } = await supabase.from('cost_entries').insert({
         user_id: user.id,
         title: input.title,
         amount: input.amount,
@@ -85,9 +91,12 @@ export function useAddCostEntry() {
         entry_date: input.date,
         description: input.description || null,
         litter_id: input.litterId || null,
+        cat_id: input.catId || null,
+        related_to: input.relatedTo || null,
         receipt_images: input.receiptImages || [],
-      });
+      }).select('id').single();
       if (error) throw error;
+      return data.id;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cost-entries'] });
@@ -115,12 +124,10 @@ export function useDeleteCostEntry() {
 export function useUpdateCostEntry() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { id: string; category?: string; litterId?: string | null }) => {
-      const patch: { category?: string; litter_id?: string | null } = {};
-      if (input.category !== undefined) patch.category = input.category;
-      if (input.litterId !== undefined) patch.litter_id = input.litterId;
-      const { error } = await supabase.from('cost_entries').update(patch).eq('id', input.id);
+    mutationFn: async (input: { id: string } & Partial<CostEntryInput>) => {
+      const { data, error } = await supabase.from('cost_entries').update(costEntryPatch(input)).eq('id', input.id).select('id').single();
       if (error) throw error;
+      if (!data) throw new Error('Posten kunne ikke oppdateres');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cost-entries'] });
@@ -145,5 +152,5 @@ export const COST_CATEGORIES = [
 ];
 
 export function formatKr(n: number) {
-  return new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 }).format(n) + ' kr';
+  return new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 2 }).format(n) + ' kr';
 }

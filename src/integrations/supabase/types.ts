@@ -325,6 +325,7 @@ export type Database = {
         Row: {
           account: string | null
           amount: number
+          cat_id: string | null
           category: string
           created_at: string
           date_label: string | null
@@ -334,6 +335,7 @@ export type Database = {
           id: string
           litter_id: string | null
           receipt_images: string[]
+          related_to: string | null
           source: string | null
           title: string
           updated_at: string
@@ -343,6 +345,7 @@ export type Database = {
         Insert: {
           account?: string | null
           amount: number
+          cat_id?: string | null
           category?: string
           created_at?: string
           date_label?: string | null
@@ -352,6 +355,7 @@ export type Database = {
           id?: string
           litter_id?: string | null
           receipt_images?: string[]
+          related_to?: string | null
           source?: string | null
           title: string
           updated_at?: string
@@ -360,6 +364,7 @@ export type Database = {
         Update: {
           account?: string | null
           amount?: number
+          cat_id?: string | null
           category?: string
           created_at?: string
           date_label?: string | null
@@ -369,12 +374,20 @@ export type Database = {
           id?: string
           litter_id?: string | null
           receipt_images?: string[]
+          related_to?: string | null
           source?: string | null
           title?: string
           updated_at?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "cost_entries_cat_id_fkey"
+            columns: ["cat_id"]
+            isOneToOne: false
+            referencedRelation: "cats"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "cost_entries_litter_id_fkey"
             columns: ["litter_id"]

@@ -1,14 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Pencil } from 'lucide-react';
 import { EconomyCatIcon } from '@/components/CategoryCatIcons';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
@@ -17,21 +13,16 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-import {
   useCostEntries,
-  useAddCostEntry,
   useDeleteCostEntry,
+  type CostEntry,
   COST_CATEGORIES,
   formatKr,
 } from '@/hooks/useCostEntries';
 import { useLittersGrouped } from '@/hooks/useLittersNew';
-import { ReceiptPicker, ReceiptThumbs } from '@/components/economy/ReceiptPicker';
+import { ReceiptThumbs } from '@/components/economy/ReceiptPicker';
+import { CostEntryDialog } from '@/components/economy/CostEntryDialog';
+import { useCats } from '@/hooks/useCats';
 import { cn } from '@/lib/utils';
 
 export default function EconomyPage() {
@@ -39,24 +30,16 @@ export default function EconomyPage() {
   const { data: entries = [], isLoading } = useCostEntries();
   const { data: grouped } = useLittersGrouped();
   const litters = useMemo(() => grouped?.all ?? [], [grouped]);
-  const addEntry = useAddCostEntry();
+  const { data: cats = [] } = useCats();
+  const catName = new Map(cats.map(c => [c.id, c.name]));
+  const [editing, setEditing] = useState<CostEntry | undefined>();
   const deleteEntry = useDeleteCostEntry();
 
   const [year, setYear] = useState<string>('all');
   const [category, setCategory] = useState<string>('all');
   const [direction, setDirection] = useState<string>('all');
   const [open, setOpen] = useState(false);
-  const [receipts, setReceipts] = useState<string[]>([]);
-  const [form, setForm] = useState({
-    title: '',
-    amount: '',
-    direction: 'expense' as 'expense' | 'income',
-    category: 'annet',
-    date: '',
-    description: '',
-    litterId: '',
-  });
-
+  const [visibleCount, setVisibleCount] = useState(100);
   const litterName = useMemo(() => {
     const m = new Map<string, string>();
     litters.forEach((l) => m.set(l.id, l.name));
@@ -111,24 +94,6 @@ export default function EconomyPage() {
 
   const maxCat = byCategory[0]?.[1] || 1;
 
-  const submit = () => {
-    const amount = parseFloat(form.amount.replace(',', '.'));
-    if (!form.title.trim() || !isFinite(amount) || amount <= 0) return;
-    addEntry.mutate({
-      title: form.title.trim(),
-      amount,
-      direction: form.direction,
-      category: form.direction === 'income' ? 'inntekt' : form.category,
-      date: form.date || null,
-      description: form.description.trim() || null,
-      litterId: form.litterId || null,
-      receiptImages: receipts,
-    });
-    setReceipts([]);
-    setForm({ title: '', amount: '', direction: 'expense', category: 'annet', date: '', description: '', litterId: '' });
-    setOpen(false);
-  };
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
@@ -136,122 +101,12 @@ export default function EconomyPage() {
           <EconomyCatIcon className="h-14 w-14" />
           {t('nav.economy')}
         </h1>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button size="sm">
-              <Plus className="h-4 w-4 mr-2" /> Ny
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-h-[85vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Legge til en post</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-3">
-              <div>
-                <Label htmlFor="ce-title">Hva</Label>
-                <Input
-                  id="ce-title"
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  placeholder="F.eks. Royal Canin"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <Label htmlFor="ce-amount">Beløp (kr)</Label>
-                  <Input
-                    id="ce-amount"
-                    inputMode="decimal"
-                    value={form.amount}
-                    onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="ce-date">Dato</Label>
-                  <Input
-                    id="ce-date"
-                    type="date"
-                    value={form.date}
-                    onChange={(e) => setForm({ ...form, date: e.target.value })}
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <Label>Retning</Label>
-                  <Select
-                    value={form.direction}
-                    onValueChange={(v) =>
-                      setForm({ ...form, direction: v as 'expense' | 'income' })
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="expense">Utgift</SelectItem>
-                      <SelectItem value="income">Inntekt</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label>Kategori</Label>
-                  <Select
-                    value={form.category}
-                    onValueChange={(v) => setForm({ ...form, category: v })}
-                    disabled={form.direction === 'income'}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {COST_CATEGORIES.filter((c) => c !== 'inntekt').map((c) => (
-                        <SelectItem key={c} value={c}>
-                          {c}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div>
-                <Label>Knytting til kull</Label>
-                <Select
-                  value={form.litterId || 'none'}
-                  onValueChange={(v) => setForm({ ...form, litterId: v === 'none' ? '' : v })}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Ikke knyttet</SelectItem>
-                    {litters.map((l) => (
-                      <SelectItem key={l.id} value={l.id}>
-                        {l.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label>Kvittering</Label>
-                <ReceiptPicker images={receipts} onChange={setReceipts} />
-              </div>
-              <div>
-                <Label htmlFor="ce-desc">Notat</Label>
-                <Textarea
-                  id="ce-desc"
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                />
-              </div>
-              <Button onClick={submit} className="w-full">
-                Lagre
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
+        <Button size="sm" onClick={() => { setEditing(undefined); setOpen(true); }}>
+          <Plus className="h-4 w-4 mr-2" /> Ny
+        </Button>
       </div>
+
+      {open && <CostEntryDialog entry={editing} onClose={() => setOpen(false)} />}
 
       {/* Filters */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -387,17 +242,20 @@ export default function EconomyPage() {
             <p className="text-sm text-muted-foreground">Laster…</p>
           ) : (
             <div className="divide-y">
-              {filtered.slice(0, 400).map((e) => (
+              {filtered.slice(0, visibleCount).map((e) => (
                 <div key={e.id} className="flex items-start gap-2 py-2">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{e.title}</p>
-                    <p className="text-xs text-muted-foreground truncate">
+                    <p className="text-xs text-muted-foreground break-words">
                       {(e.date || e.dateLabel || '') +
                         (e.category ? ` · ${e.category}` : '') +
                         (e.litterId && litterName.get(e.litterId)
                           ? ` · ${litterName.get(e.litterId)}`
-                          : '')}
+                          : '') +
+                        (e.catId ? ` · ${catName.get(e.catId) || 'Katt'}` : '') +
+                        (e.relatedTo ? ` · ${e.relatedTo}` : '')}
                     </p>
+                    {e.description && <p className="text-xs text-muted-foreground whitespace-pre-wrap break-words mt-1">{e.description}</p>}
                     <ReceiptThumbs images={e.receiptImages} />
                   </div>
                   <span
@@ -409,6 +267,7 @@ export default function EconomyPage() {
                     {e.direction === 'income' ? '+' : '-'}
                     {formatKr(e.amount)}
                   </span>
+                  <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0" aria-label={`Rediger ${e.title}`} onClick={() => { setEditing(e); setOpen(true); }}><Pencil className="h-4 w-4" /></Button>
                   <Button
                     variant="ghost"
                     size="icon"
@@ -420,10 +279,10 @@ export default function EconomyPage() {
                   </Button>
                 </div>
               ))}
-              {filtered.length > 400 && (
-                <p className="pt-2 text-xs text-muted-foreground">
-                  Viser de 400 første — filtrer for å se flere.
-                </p>
+              {filtered.length > visibleCount && (
+                <Button variant="outline" className="mt-3 w-full" onClick={() => setVisibleCount(count => count + 100)}>
+                  Vis flere poster ({filtered.length - visibleCount} igjen)
+                </Button>
               )}
             </div>
           )}

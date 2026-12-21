@@ -1,0 +1,4 @@
+ALTER TABLE public.cost_entries ADD COLUMN cat_id uuid REFERENCES public.cats(id) ON DELETE SET NULL, ADD COLUMN related_to text;
+CREATE INDEX cost_entries_cat_id_idx ON public.cost_entries(cat_id);
+CREATE POLICY "Cost tags must reference an owned cat" ON public.cost_entries AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (cat_id IS NULL OR EXISTS (SELECT 1 FROM public.cats c WHERE c.id = cat_id AND c.user_id = (SELECT auth.uid())));
+CREATE POLICY "Updated cost tags must reference an owned cat" ON public.cost_entries AS RESTRICTIVE FOR UPDATE TO authenticated USING (true) WITH CHECK (cat_id IS NULL OR EXISTS (SELECT 1 FROM public.cats c WHERE c.id = cat_id AND c.user_id = (SELECT auth.uid())));

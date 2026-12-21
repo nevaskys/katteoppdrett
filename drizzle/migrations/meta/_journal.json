@@ -253,6 +253,13 @@
       "when": 1797805451082,
       "tag": "0035_foster_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797853260577,
+      "tag": "0036_cost_entry_cat_and_related_tags",
+      "breakpoints": true
     }
   ]
 }

@@ -8,3 +8,7 @@
 - [x] Tilgangsregler, invitasjon/tilbaketrekking, fôrvertens visning, «Lagt inn av …», påminnelse og personverntekst – prøvd i appen med testbruker
 - [ ] Senere (etter testperioden): vurdere om fôrvert også skal kunne ha egne katter
 - [ ] Ikke prøvd: selve invitasjons-e-posten til en ny adresse
+
+## Økonomi
+- [x] Redigere alle poster og beløp, knytte til katt/kull/annet, korte notater og kontroll på mobil og stor skjerm (198 tester bestått)
+- [ ] Eier må fjerne testposten «Kontroll av økonomiredigering» (123,45 kr, uten dato, knyttet til 3B). Den første testen mistet den opprettede ID-en; den senere testen er ryddet. Ingen eksisterende poster er slettet på grunnlag av navn.

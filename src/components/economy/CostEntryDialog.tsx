@@ -1,0 +1,76 @@
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { PrivacyHint } from '@/components/PrivacyHint';
+import { ReceiptPicker } from './ReceiptPicker';
+import { useCats } from '@/hooks/useCats';
+import { useLittersGrouped } from '@/hooks/useLittersNew';
+import { COST_CATEGORIES, useAddCostEntry, useUpdateCostEntry, type CostEntry } from '@/hooks/useCostEntries';
+import { parseCostAmount } from '@/lib/costEntry';
+
+export function CostEntryDialog({ entry, litterId = '', onClose }: { entry?: CostEntry; litterId?: string; onClose: () => void }) {
+  const { data: cats = [] } = useCats();
+  const { data: grouped } = useLittersGrouped();
+  const add = useAddCostEntry();
+  const update = useUpdateCostEntry();
+  const pending = add.isPending || update.isPending;
+  const [error, setError] = useState('');
+  const [receipts, setReceipts] = useState(entry?.receiptImages ?? []);
+  const [form, setForm] = useState({
+    title: entry?.title ?? '', amount: entry ? String(entry.amount).replace('.', ',') : '',
+    date: entry?.date ?? '', direction: entry?.direction ?? 'expense',
+    category: entry?.category ?? 'annet', description: entry?.description ?? '',
+    litterId: entry?.litterId ?? litterId, catId: entry?.catId ?? '', relatedTo: entry?.relatedTo ?? '',
+  });
+  const submit = async () => {
+    const amount = parseCostAmount(form.amount);
+    if (!form.title.trim() || amount === null) {
+      setError('Skriv hva posten gjelder og et beløp større enn 0 (maks to desimaler).');
+      return;
+    }
+    const input = {
+      title: form.title.trim(), amount, date: form.date || null, direction: form.direction,
+      category: form.direction === 'income' ? 'inntekt' : form.category,
+      description: form.description.trim() || null, litterId: form.litterId || null,
+      catId: form.catId || null, relatedTo: form.relatedTo.trim() || null, receiptImages: receipts,
+    };
+    setError('');
+    try {
+      if (entry) await update.mutateAsync({ id: entry.id, ...input });
+      else await add.mutateAsync(input);
+      onClose();
+    } catch {
+      setError('Kunne ikke lagre. Opplysningene står her fortsatt, så du kan prøve igjen.');
+    }
+  };
+  return (
+    <Dialog open onOpenChange={(open) => { if (!open && !pending) onClose(); }}>
+      <DialogContent className="max-h-[85vh] overflow-y-auto">
+        <DialogHeader><DialogTitle>{entry ? 'Rediger økonomipost' : 'Legg til en post'}</DialogTitle><DialogDescription>Beløp, tilknytning og notat kan endres senere.</DialogDescription></DialogHeader>
+        <div className="space-y-3">
+          <div><Label htmlFor="ce-title">Hva</Label><Input id="ce-title" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="F.eks. vaksine eller fôr" /></div>
+          <div className="grid grid-cols-2 gap-3">
+            <div><Label htmlFor="ce-amount">Beløp (kr)</Label><Input id="ce-amount" inputMode="decimal" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} /></div>
+            <div><Label htmlFor="ce-date">Dato</Label><Input id="ce-date" type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div><Label htmlFor="ce-direction">Retning</Label><Select value={form.direction} onValueChange={v => setForm({ ...form, direction: v as 'expense' | 'income' })}><SelectTrigger id="ce-direction"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="expense">Utgift</SelectItem><SelectItem value="income">Inntekt</SelectItem></SelectContent></Select></div>
+            <div><Label htmlFor="ce-category">Kategori</Label><Select value={form.direction === 'income' ? 'inntekt' : form.category} disabled={form.direction === 'income'} onValueChange={v => setForm({ ...form, category: v })}><SelectTrigger id="ce-category"><SelectValue /></SelectTrigger><SelectContent>{COST_CATEGORIES.filter(c => form.direction === 'income' || c !== 'inntekt').map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></div>
+          </div>
+          <div><Label htmlFor="ce-cat">Knytt til katt</Label><Select value={form.catId || 'none'} onValueChange={v => setForm({ ...form, catId: v === 'none' ? '' : v })}><SelectTrigger id="ce-cat"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Ikke knyttet</SelectItem>{cats.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select></div>
+          <div><Label htmlFor="ce-litter">Knytt til kull</Label><Select value={form.litterId || 'none'} onValueChange={v => setForm({ ...form, litterId: v === 'none' ? '' : v })}><SelectTrigger id="ce-litter"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Ikke knyttet</SelectItem>{(grouped?.all ?? []).map(l => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}</SelectContent></Select></div>
+          <div><Label htmlFor="ce-related">Annen tilknytning</Label><Input id="ce-related" value={form.relatedTo} onChange={e => setForm({ ...form, relatedTo: e.target.value })} placeholder="F.eks. utstilling, avtale eller utstyr" /></div>
+          <div><Label>Kvittering</Label><ReceiptPicker images={receipts} onChange={setReceipts} /></div>
+          <div><Label htmlFor="ce-desc">Kort notat</Label><Textarea id="ce-desc" rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} /></div>
+          <PrivacyHint />
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <Button onClick={submit} disabled={pending} className="w-full">{pending ? 'Lagrer…' : 'Lagre'}</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

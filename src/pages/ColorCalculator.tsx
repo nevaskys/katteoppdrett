@@ -11,7 +11,7 @@ import {
   HairLength, brownOf, isDiluteColor,
 } from '@/lib/coatColor';
 
-import { BREEDS, BREED_IDS, BreedId, applyBreed, colorAllowed, isBreedId, notRecognised, traitHidden } from '@/lib/coatBreeds';
+import { BREEDS, BREED_IDS, BreedId, applyBreed, colorAllowed, isBreedId, notRecognised, traitHidden, isSiberianPair, siberianOffspring } from '@/lib/coatBreeds';
 
 const CARRIER_LABELS: Record<Carrier, string> = { unknown: 'Vet ikke', yes: 'Ja', no: 'Nei' };
 
@@ -29,8 +29,8 @@ function CarrierSelect({ id, label, value, onChange }: { id: string; label: stri
   );
 }
 
-function ParentCard({ who, title, symbol, symbolClass, colors, value, onChange, breed }: {
-  breed: BreedId; who: string; title: string; symbol: string; symbolClass: string; colors: BaseColor[];
+function ParentCard({ who, title, symbol, symbolClass, colors, value, onChange, breed, onBreedChange }: {
+  breed: BreedId; onBreedChange: (v: BreedId) => void; who: string; title: string; symbol: string; symbolClass: string; colors: BaseColor[];
   value: ParentColor; onChange: (v: ParentColor) => void;
 }) {
   const set = (patch: Partial<ParentColor>) => onChange({ ...value, ...patch });
@@ -47,6 +47,15 @@ function ParentCard({ who, title, symbol, symbolClass, colors, value, onChange, 
     <section className="stat-card space-y-4" data-testid={`parent-${who}`}>
       <h2 className="text-lg font-semibold flex items-center gap-2"><span className={symbolClass}>{symbol}</span> {title}</h2>
 
+      <div className="space-y-2">
+        <Label htmlFor={`${who}-breed`}>Rase {who === 'mother' ? 'på mor' : 'på far'}</Label>
+        <Select value={breed} onValueChange={(v) => onBreedChange(v as BreedId)}>
+          <SelectTrigger id={`${who}-breed`} className="h-11"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {BREED_IDS.map((b) => <SelectItem key={b} value={b}>{BREEDS[b].label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
       <div className="space-y-2">
         <Label htmlFor={`${who}-base`}>Farge</Label>
         <Select value={value.base} onValueChange={(v) => set({ base: v as BaseColor })}>
@@ -147,17 +156,32 @@ function NotPossible({ items }: { items: string[] }) {
 export default function ColorCalculator() {
   const [params, setParams] = useSearchParams();
   const raw = params.get('rase');
-  const breed: BreedId = isBreedId(raw) ? raw : 'any';
+  // Eldre lenker med ?rase= gjelder fortsatt begge foreldrene.
+  const legacy: BreedId = isBreedId(raw) ? raw : 'any';
+  const motherParam = params.get('mor');
+  const fatherParam = params.get('far');
+  const motherBreed: BreedId = isBreedId(motherParam) ? motherParam : legacy;
+  const fatherBreed: BreedId = isBreedId(fatherParam) ? fatherParam : legacy;
+  const siblings = isSiberianPair(motherBreed, fatherBreed);
+  const breed: BreedId = siblings ? 'SIB' : motherBreed === fatherBreed ? motherBreed : 'any';
+  const setBreed = (who: 'mor' | 'far', value: BreedId) => setParams((prev) => {
+    const next = new URLSearchParams(prev);
+    next.set('mor', who === 'mor' ? value : motherBreed);
+    next.set('far', who === 'far' ? value : fatherBreed);
+    next.delete('rase');
+    return next;
+  }, { replace: true });
   const rule = BREEDS[breed];
   const [motherRaw, setMother] = useState<ParentColor>(defaultParent);
   const [fatherRaw, setFather] = useState<ParentColor>(defaultParent);
   // Rasen bestemmer hvilke valg som gjelder; det brukeren valgte blir liggende hvis rasen byttes tilbake.
-  const mother = useMemo(() => applyBreed(motherRaw, breed), [motherRaw, breed]);
-  const father = useMemo(() => applyBreed(fatherRaw, breed), [fatherRaw, breed]);
+  const mother = useMemo(() => applyBreed(motherRaw, motherBreed), [motherRaw, motherBreed]);
+  const father = useMemo(() => applyBreed(fatherRaw, fatherBreed), [fatherRaw, fatherBreed]);
   const result = useMemo(() => calculateColors(mother, father), [mother, father]);
   const est = result.estimated;
-  const unrecognised = notRecognised(result, breed);
-  const traits = result.traits.filter((t) => !traitHidden(result, breed, t.label));
+  const unrecognised = notRecognised(result, breed).filter((label) => !siblings || label !== 'Med maske');
+  const offspring = siberianOffspring(result, motherBreed, fatherBreed);
+  const traits = result.traits.filter((t) => !(siblings && t.label === 'Maske (colourpoint)') && !(traitHidden(result, motherBreed, t.label) && traitHidden(result, fatherBreed, t.label)));
   const colorsOnly = (list: Outcome[]) => list.filter((o) => colorAllowed(breed, o.key as BaseColor));
   const breedFacts = [
     rule.point === 'always' ? 'alltid maske' : rule.point === 'never' ? 'maske er ikke godkjent' : '',
@@ -181,23 +205,13 @@ export default function ColorCalculator() {
       </header>
 
       <section className="stat-card space-y-3" data-testid="breed">
-        <div className="space-y-2">
-        <Label htmlFor="breed">Rase</Label>
-        <Select value={breed} onValueChange={(v) => setParams((prev) => { const next = new URLSearchParams(prev); if (v === 'any') next.delete('rase'); else next.set('rase', v); return next; }, { replace: true })}>
-          <SelectTrigger id="breed" className="h-11"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {BREED_IDS.map((b) => <SelectItem key={b} value={b}>{BREEDS[b].label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          {breed === 'any' ? 'Alle farger og tegninger kan velges.' : 'Valgene under er tilpasset rasen etter FIFes standard.'}
-        </p>
+        <p className="text-sm text-muted-foreground">Velg rase på hvert foreldrekort. Farger og anlegg tilpasses mor og far hver for seg.</p>
+        {motherBreed !== fatherBreed && !siblings && <p className="text-xs text-muted-foreground">Beregningen viser genetiske fargemuligheter, ikke om rasekombinasjonen er godkjent for avl eller registrering.</p>}
         <details className="border-t pt-1">
           <summary className="cursor-pointer py-2 text-sm font-medium">Veiledning og raseregler</summary>
           <div className="space-y-3 pb-1 text-sm text-muted-foreground">
         <p data-testid="breed-facts">
-          {breed === 'any'
+          {siblings ? 'Sibirkatt og Neva Masquerade er søskenraser. Kattunger med maske vises som Neva Masquerade, og kattunger uten maske som Sibirkatt. Bærerstatusen hos Sibirkatt avgjør hvilke utfall som er mulige.' : breed === 'any'
             ? 'Alle farger og tegninger kan velges. Velg rase for å vise bare det som er godkjent for den.'
             : `Etter FIFes standard: ${breedFacts.join(', ')}. Bare godkjente valg vises under.`}
         </p>
@@ -214,12 +228,18 @@ export default function ColorCalculator() {
       </section>
 
       <div className="grid items-start gap-4 md:grid-cols-2">
-        <ParentCard who="mother" title="Mor" symbol="♀" symbolClass="text-pink-500" colors={FEMALE_COLORS} value={mother} onChange={setMother} breed={breed} />
-        <ParentCard who="father" title="Far" symbol="♂" symbolClass="text-blue-500" colors={MALE_COLORS} value={father} onChange={setFather} breed={breed} />
+        <ParentCard who="mother" title="Mor" symbol="♀" symbolClass="text-pink-500" colors={FEMALE_COLORS} value={mother} onChange={setMother} breed={motherBreed} onBreedChange={(v) => setBreed('mor', v)} />
+        <ParentCard who="father" title="Far" symbol="♂" symbolClass="text-blue-500" colors={MALE_COLORS} value={father} onChange={setFather} breed={fatherBreed} onBreedChange={(v) => setBreed('far', v)} />
       </div>
 
       <section className="space-y-4" aria-label="Resultat">
         <h2 className="flex items-center gap-2 text-xl font-semibold"><Check className="h-5 w-5 text-primary" aria-hidden />Kattungene kan bli</h2>
+        {siblings && <div className="stat-card space-y-3" data-testid="siberian-offspring">
+          <h3 className="font-semibold">Sibirkatt og Neva Masquerade</h3>
+          <p className="text-sm text-muted-foreground">Søskenraser som kan pares. Kattungen får maske når den arver cˢ fra begge foreldrene.</p>
+          <Bars items={possible(offspring)} estimated={!mother.point && mother.carriesPoint === 'unknown' || !father.point && father.carriesPoint === 'unknown'} />
+          <p className="text-xs text-muted-foreground">En Sibirkatt uten cˢ gir bare Sibirkatt. Kattungene kan bære cˢ videre fra den andre forelderen. Ved ukjent bærerstatus er prosentene bare anslag, ikke sikre sannsynligheter.</p>
+        </div>}
         {est && (
           <p className="text-sm text-muted-foreground">
             Prosentene er anslag når anlegg eller grunnmønster er ukjent. «Kan ikke bli» gjelder bare innenfor egenskapene og arvegangen kalkulatoren beregner.
@@ -248,7 +268,7 @@ export default function ColorCalculator() {
         {unrecognised.length > 0 && (
           <div className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm" data-testid="breed-warning">
             <p className="font-semibold">Mulig, men ikke godkjent for {rule.label}</p>
-            <p>{unrecognised.join(', ')}.{breed === 'SIB' && unrecognised.includes('Med maske') ? ' Kattunger med maske etter Sibirkatt hører til Neva Masquerade.' : ''}</p>
+            <p>{unrecognised.join(', ')}.</p>
           </div>
         )}
         <p className="text-sm text-muted-foreground">{result.patternNote}</p>
@@ -264,6 +284,10 @@ export default function ColorCalculator() {
 
       <section className="space-y-4" aria-label="Kan ikke bli">
         <h2 className="flex items-center gap-2 text-xl font-semibold"><X className="h-5 w-5 text-destructive" aria-hidden />Kattungene kan ikke bli</h2>
+        {siblings && <div className="stat-card space-y-2" data-testid="siberian-impossible">
+          <h3 className="font-semibold">Søskenraser</h3>
+          <NotPossible items={impossible(offspring).map((o) => o.label)} />
+        </div>}
         <div className="stat-card grid gap-5 sm:grid-cols-3" data-testid="result-impossible">
           <div className="space-y-2">
             <h3 className="font-semibold"><span className="text-pink-500">♀</span> Hunner</h3>

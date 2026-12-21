@@ -31,6 +31,16 @@ export const BREEDS: Record<BreedId, BreedRule> = {
 export const BREED_IDS = Object.keys(BREEDS) as BreedId[];
 export const isBreedId = (v: string | null): v is BreedId => !!v && v in BREEDS;
 
+export const isSiberianPair = (mother: BreedId, father: BreedId): boolean =>
+  [mother, father].every((b) => b === 'SIB' || b === 'NEM');
+
+/** Søskenrasene bestemmes av maskearven, ikke av hvilken forelder som er mor. */
+export function siberianOffspring(result: ColorResult, mother: BreedId, father: BreedId) {
+  if (!isSiberianPair(mother, father)) return [];
+  const options = result.traits.find((t) => t.label === 'Maske (colourpoint)')?.options ?? [];
+  return options.map((o) => ({ ...o, label: o.key === 'yes' ? 'Neva Masquerade (med maske)' : 'Sibirkatt (uten maske)' }));
+}
+
 /** Er grunnfargen godkjent i rasen? */
 export function colorAllowed(breed: BreedId, color: BaseColor): boolean {
   const r = BREEDS[breed];

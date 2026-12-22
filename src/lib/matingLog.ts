@@ -62,11 +62,29 @@ export function matingPartnerName(row: MatingRow, viewedCatId: string): string {
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 
 /** Possible litters belong to an owned female; unsuccessful attempts remain in the cat log only. */
-export function possibleLitterMatings(rows: MatingRow[], cats: { id: string; gender: string }[]) {
+export interface PossibleLitterRecord {
+  id: string;
+  name: string;
+  motherId?: string | null;
+  fatherId?: string | null;
+  matingDate?: string | null;
+  matingDateFrom?: string | null;
+  matingDateTo?: string | null;
+  birthDate?: string | null;
+}
+
+export function possibleLitterMatings(rows: MatingRow[], cats: { id: string; gender: string }[], litters: PossibleLitterRecord[] = []) {
   return rows.flatMap((row) => {
     if (row.result === 'not_pregnant') return [];
     const mother = cats.find((cat) => cat.gender === 'female' && (cat.id === row.cat_id || cat.id === row.partner_cat_id));
-    return mother ? [{ row, motherId: mother.id }] : [];
+    if (!mother) return [];
+    const registered = litters.filter((l) => l.motherId === mother.id).map((l): LitterMating => ({
+      id: l.id, litterId: l.id, name: l.name, partnerCatId: l.fatherId ?? null, partnerName: '',
+      dateFrom: l.matingDateFrom || l.matingDate || null, dateTo: l.matingDateTo || null,
+      birthDate: l.birthDate || null, asMother: true,
+    }));
+    if (mergeLitterMatings([row], registered, mother.id).linked[row.id]) return [];
+    return [{ row, motherId: mother.id }];
   });
 }
 

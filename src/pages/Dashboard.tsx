@@ -15,6 +15,9 @@ import { useJudgingResults } from '@/hooks/useJudgingResults';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { LitterStatusBadge } from '@/components/litters/LitterStatusBadge';
+import { usePossibleMatings } from '@/hooks/usePossibleMatings';
+import { matingEstimates, matingPartnerName, possibleLitterMatings } from '@/lib/matingLog';
+import { parseISO } from 'date-fns';
 
 export default function Dashboard() {
   const { data: deaths, isError: deathsError } = useKittenDeaths();
@@ -27,6 +30,7 @@ export default function Dashboard() {
   const { data: littersGrouped, isLoading: littersLoading } = useLittersGrouped();
   const { data: tasks = [], isLoading: tasksLoading } = useTasks();
   const { data: judgingResults = [], isLoading: judgingResultsLoading } = useJudgingResults();
+  const { data: matingRows = [], isLoading: matingsLoading, isError: matingsError } = usePossibleMatings();
   
   const isLoading = catsLoading || littersLoading || tasksLoading || judgingResultsLoading;
   const pendingTasks = tasks.filter(t => t.status === 'pending');
@@ -34,6 +38,7 @@ export default function Dashboard() {
   const pendingLitters = littersGrouped?.pending || [];
   const plannedLitters = littersGrouped?.planned || [];
   const allLitters = littersGrouped?.all || [];
+  const possibleMatings = possibleLitterMatings(matingRows, cats, allLitters);
 
   if (isLoading) {
     return (
@@ -97,7 +102,7 @@ export default function Dashboard() {
           </div>
           <div className="flex items-center gap-2 px-3 py-1.5 bg-amber-50 rounded-full">
             <span className="w-2 h-2 bg-amber-500 rounded-full"></span>
-            <span className="text-sm font-medium text-amber-700">{pendingLitters.length} {t('litters.status.pending').toLowerCase()}</span>
+            <span className="text-sm font-medium text-amber-700">{matingsLoading || matingsError ? '–' : pendingLitters.length + possibleMatings.length} {t('litters.status.pending').toLowerCase()}</span>
           </div>
           <div className="flex items-center gap-2 px-3 py-1.5 bg-blue-50 rounded-full">
             <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
@@ -105,7 +110,9 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {currentLitters.length === 0 ? (
+        {matingsLoading && <p role="status" className="text-sm text-muted-foreground mb-3">Henter ventende parringer …</p>}
+        {matingsError && <p role="alert" className="text-sm text-destructive mb-3">Kunne ikke hente ventende parringer. Prøv å åpne Oversikt på nytt.</p>}
+        {currentLitters.length === 0 && possibleMatings.length === 0 && !matingsLoading && !matingsError ? (
           <div className="text-center py-6">
             <LittersCatIcon className="h-16 w-16 mx-auto mb-2" />
             <p className="text-muted-foreground text-sm">{t('dashboard.noCurrentLitters')}</p>
@@ -115,6 +122,24 @@ export default function Dashboard() {
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 gap-3">
+            {possibleMatings.map(({ row, motherId }) => {
+              const estimate = matingEstimates(row.mating_date, row.result);
+              return (
+                <Link key={`mating-${row.id}`} to={`/cats/${motherId}`}
+                  className="block min-h-11 p-3 rounded-lg border hover:bg-muted/50 transition-colors"
+                  data-testid="pending-mating">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <span className="font-medium break-words">{cats.find((cat) => cat.id === motherId)?.name}</span>
+                    <LitterStatusBadge status="pending" />
+                    {row.result === 'pregnant' && <Badge>Drektig</Badge>}
+                  </div>
+                  <p className="text-sm break-words">× {matingPartnerName(row, motherId) || 'Ukjent partner'}</p>
+                  <p className="text-sm text-muted-foreground">{row.mating_date ? `Paret ${parseISO(row.mating_date).toLocaleDateString('nb-NO')}` : 'Paringsdato ikke registrert'}</p>
+                  {estimate && <p className="text-sm text-muted-foreground">Estimert fødsel {parseISO(estimate.birth).toLocaleDateString('nb-NO')}</p>}
+                  <p className="text-xs text-muted-foreground mt-1">{row.result === 'pending' ? 'Avventer bekreftelse på drektighet' : 'Drektighet registrert i paringsloggen'} · Åpne paringsloggen</p>
+                </Link>
+              );
+            })}
             {currentLitters.map(litter => (
               <Link
                 key={litter.id}

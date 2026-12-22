@@ -14,6 +14,18 @@ describe('mating log', () => {
     expect(possibleLitterMatings(attempts, cats).map(({ row, motherId }) => [row.id, motherId])).toEqual([['1', 'una'], ['2', 'una']]);
     expect(summarizeBornLitters([], [], [])).toEqual({ litters: 0, kittens: 0 });
   });
+  it('shows an awaiting mating as pending without creating a litter, and removes it once linked', () => {
+    const cats = [{ id: 'noelle', gender: 'female' }, { id: 'quincy', gender: 'male' }];
+    const attempts = [row({ id: 'a', cat_id: 'noelle', partner_cat_id: 'quincy', mating_date: '2026-12-08' })];
+    expect(possibleLitterMatings(attempts, cats, []).map((a) => a.row.id)).toEqual(['a']);
+    expect(possibleLitterMatings(attempts, cats, [{ id: 'l', name: 'Kull', motherId: 'noelle', matingDate: '2026-12-08' }])).toEqual([]);
+    expect(possibleLitterMatings(attempts, cats, [{ id: 'old', name: 'Forrige kull', motherId: 'noelle', birthDate: '2026-06-01' }])).toHaveLength(1);
+  });
+  it('hides a pregnant mating once its litter is born, even without a saved mating date', () => {
+    const attempts = [row({ cat_id: 'julita', mating_date: '2026-09-22', result: 'pregnant' })];
+    expect(possibleLitterMatings(attempts, [{ id: 'julita', gender: 'female' }],
+      [{ id: 'l', name: 'Født kull', motherId: 'julita', birthDate: '2026-11-26' }])).toEqual([]);
+  });
   it('estimates the earliest pink nipples 20 days after the first mating', () => {
     expect(matingEstimates('2026-12-13', 'pending')?.pinkFrom).toBe('2027-01-02');
     expect(matingEstimates('2026-12-08', 'pregnant')?.pinkFrom).toBe('2026-12-28');

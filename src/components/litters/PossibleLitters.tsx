@@ -1,31 +1,20 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { usePossibleMatings } from '@/hooks/usePossibleMatings';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { MatingEstimateDates } from '@/components/CatMatingLog';
-import { MATING_RESULT_LABEL, matingPartnerName, possibleLitterMatings, type MatingRow } from '@/lib/matingLog';
+import { MATING_RESULT_LABEL, matingPartnerName, possibleLitterMatings, type PossibleLitterRecord } from '@/lib/matingLog';
 import { parseISO } from 'date-fns';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { Waitlist } from '@/components/litters/Waitlist';
 
-export function PossibleLitters({ cats, litters, actions }: { cats: { id: string; name: string; gender: string }[]; litters: { id: string; name: string }[]; actions?: ReactNode }) {
+export function PossibleLitters({ cats, litters, actions }: { cats: { id: string; name: string; gender: string }[]; litters: PossibleLitterRecord[]; actions?: ReactNode }) {
   const [panel, setPanel] = useState<'possible' | 'waitlist' | null>(null);
   const open = panel === 'possible';
   const toggle = (next: 'possible' | 'waitlist') => setPanel(panel === next ? null : next);
-  const { data: rows = [], isLoading, isError } = useQuery({
-    queryKey: ['cat-matings', 'possible-litters'],
-    enabled: open,
-    queryFn: async () => {
-      const { data, error } = await supabase.from('mating_attempts')
-        .select('id, cat_id, partner_cat_id, partner_name, mating_date, mating_date_to, result, notes, cat:cats!mating_attempts_cat_id_fkey(name), partner:cats!mating_attempts_partner_cat_id_fkey(name)')
-        .order('mating_date', { ascending: false, nullsFirst: false });
-      if (error) throw error;
-      return (data ?? []) as unknown as MatingRow[];
-    },
-  });
-  const attempts = possibleLitterMatings(rows, cats);
+  const { data: rows = [], isLoading, isError } = usePossibleMatings(open);
+  const attempts = possibleLitterMatings(rows, cats, litters);
   return (
     <section aria-label="Kommende kull og interesseliste" className="stat-card">
       <div className="flex flex-wrap gap-2">

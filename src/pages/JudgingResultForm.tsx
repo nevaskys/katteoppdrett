@@ -38,6 +38,7 @@ import {
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { matchCatName } from '@/lib/catNameMatch';
 
 const formSchema = z.object({
   catId: z.string().min(1, 'Velg en katt'),
@@ -126,7 +127,7 @@ export default function JudgingResultForm() {
   const updateJudgingResult = useUpdateJudgingResult();
   const addJudge = useAddJudge();
   const addShow = useAddShow();
-  const addCat = useAddCat();
+  const addCat = useAddCat({ reuseExisting: true });
 
   // Separate image states
   const [diplomaImage, setDiplomaImage] = useState<string | null>(null);
@@ -293,10 +294,7 @@ export default function JudgingResultForm() {
       
       // Try to match or create cat
       if (data.catName && !form.getValues('catId')) {
-        const matchedCat = cats.find(cat => 
-          cat.name.toLowerCase().includes(data.catName!.toLowerCase()) ||
-          data.catName!.toLowerCase().includes(cat.name.toLowerCase())
-        );
+        const matchedCat = matchCatName(cats, data.catName);
         if (matchedCat) {
           form.setValue('catId', matchedCat.id);
           toast.success(`Katt gjenkjent: ${matchedCat.name}`);
@@ -311,10 +309,10 @@ export default function JudgingResultForm() {
               images: [],
             });
             form.setValue('catId', newCat.id);
-            toast.success(`Ny katt opprettet: ${data.catName}`);
+            toast.success(`Katt valgt: ${newCat.name}`);
           } catch (catError) {
             console.error('Error creating cat:', catError);
-            toast.warning(`Kunne ikke opprette katt "${data.catName}" automatisk`);
+            toast.warning(catError instanceof Error ? catError.message : `Velg katt "${data.catName}" manuelt`);
           }
         }
       }

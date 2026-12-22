@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { Cat, HealthTest } from '@/types';
+import { matchCatName, normalizeCatName } from '@/lib/catNameMatch';
 
 interface DbCat {
   id: string;
@@ -108,13 +109,34 @@ export function useCat(id: string | undefined) {
   });
 }
 
-export function useAddCat() {
+export function useAddCat(options: { reuseExisting?: boolean } = {}) {
   const queryClient = useQueryClient();
   
   return useMutation({
     mutationFn: async (cat: Omit<Cat, 'id' | 'createdAt'>) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
+      // Diploma reads must check fresh owned rows, not a possibly stale picker.
+      {
+        const existing: DbCat[] = [];
+        let offset = 0;
+        while (true) {
+          const { data: rows, error: readError } = await supabase.from('cats')
+            .select(CAT_LIST_COLUMNS).eq('user_id', user.id).order('id')
+            .range(offset, offset + 499);
+          if (readError) throw readError;
+          if (!rows.length) break;
+          existing.push(...rows as unknown as DbCat[]);
+          offset += rows.length;
+        }
+        if (options.reuseExisting) {
+          const match = matchCatName(existing, cat.name);
+          if (match) return dbToCat(match);
+        } else if (existing.some((row) => normalizeCatName(row.name) === normalizeCatName(cat.name)
+          && row.gender === cat.gender && row.date_of_birth === (cat.birthDate || null))) {
+          throw new Error('Denne katten finnes allerede med samme navn, kjønn og fødselsdato. Åpne den eksisterende katten i stedet.');
+        }
+      }
       
       const { data, error } = await supabase
         .from('cats')

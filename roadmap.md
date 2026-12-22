@@ -1,5 +1,9 @@
 # Roadmap
 
+## Duplikat ved diplomlesing
+- [x] Samle Venus på opprinnelig profil, bevare alle fire resultater
+- [x] Kontrollere apostrofer, mellomrom, titler og ferskt navnesøk med tester og i appen
+
 ## Fargekalkulator
 - [x] Eget rasevalg på mor og far, SIB/NEM-utfall fra maskearv, testet på mobil og stor skjerm
 

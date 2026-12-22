@@ -11,6 +11,8 @@ export interface WeightEntry {
   weight: number;
   /** Every weighing that day, when more than one was noted */
   weights?: number[];
+  /** Optional time of day, HH:mm */
+  time?: string;
 }
 
 export interface DbKitten {

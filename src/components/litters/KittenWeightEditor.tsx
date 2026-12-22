@@ -25,6 +25,7 @@ import { useUpdateKittenWeights } from '@/hooks/useKittenWeights';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { isDeadKitten } from '@/lib/kittenCounts';
+import { commonWeightTime } from '@/lib/kittenWeightSeries';
 
 interface KittenWeightEditorProps {
   litterId: string;
@@ -37,6 +38,7 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
   const { data: allKittens, isLoading } = useKittensByLitter(litterId);
   const kittens = useMemo(() => (allKittens ?? []).filter(k => !isDeadKitten(k)), [allKittens]);
   const [weights, setWeights] = useState<Record<string, number | ''>>({});
+  const [weightTime, setWeightTime] = useState('');
   const updateWeights = useUpdateKittenWeights();
 
   // Initialize weights and date when dialog opens
@@ -51,6 +53,7 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
         initialWeights[k.id] = existingEntry?.weight ?? '';
       });
       setWeights(initialWeights);
+      setWeightTime(commonWeightTime(kittens, format(weightDate, 'yyyy-MM-dd')));
       // Default to birth date if available, otherwise today
       if (birthDate) {
         setWeightDate(new Date(birthDate));
@@ -70,6 +73,7 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
         updatedWeights[k.id] = existingEntry?.weight ?? '';
       });
       setWeights(updatedWeights);
+      setWeightTime(commonWeightTime(kittens, dateStr));
     }
   }, [weightDate, open, kittens]);
 
@@ -88,7 +92,7 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
         // Add the new entry
         const updatedLog: WeightEntry[] = [
           ...filteredLog,
-          { date: dateStr, weight: newWeight }
+          { date: dateStr, weight: newWeight, ...(weightTime ? { time: weightTime } : {}) }
         ].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
         
         return {
@@ -133,7 +137,7 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Fødselsvekt på kattunger</DialogTitle>
+          <DialogTitle>Registrer vekt på kattunger</DialogTitle>
           <DialogDescription>
             Registrer vekten i gram for hver kattunge
           </DialogDescription>
@@ -165,6 +169,18 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
               />
             </PopoverContent>
           </Popover>
+        </div>
+
+        <div className="mb-4">
+          <label htmlFor="kitten-weight-time" className="text-sm font-medium mb-2 block">Klokkeslett (valgfritt)</label>
+          <Input
+            id="kitten-weight-time"
+            type="time"
+            value={weightTime}
+            onChange={(event) => setWeightTime(event.target.value)}
+            className="w-full sm:w-40"
+          />
+          <p className="mt-1 text-xs text-muted-foreground">Brukes for kattungene du lagrer nå. La feltet stå tomt hvis du ikke vil registrere tid.</p>
         </div>
         
         {isLoading ? (

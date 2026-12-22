@@ -22,6 +22,8 @@ export interface LoggedWeight {
   date: string;
   weight: number;
   weights?: number[];
+  /** Optional time of day, HH:mm */
+  time?: string;
 }
 
 export type DayWeightRule = 'last' | 'first' | 'max';

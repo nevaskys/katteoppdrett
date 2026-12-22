@@ -29,7 +29,7 @@ export interface SummaryKitten {
   ems_code: string | null;
   notes: string | null;
   birth_weight: number | null;
-  weight_log: { date: string; weight: number }[] | null;
+  weight_log: { date: string; weight: number; time?: string }[] | null;
   complication_type?: string | null;
 }
 export interface SummaryNote { id: string; kitten_id: string; note_date: string; note: string; category: string }
@@ -121,7 +121,7 @@ export function buildOwnerSummary(input: SummaryInput, options: SummaryOptions):
     const facts = ([
       ['Navn', name], ['Kjønn', genderLabel(kitten.gender)], ['Født', born], ['Pelsfarge', kitten.color ?? ''], ['EMS-kode', kitten.ems_code ?? ''],
       ['Fødselsvekt', kitten.birth_weight ? `${kitten.birth_weight} g` : ''],
-      ['Siste vekt', latest ? `${latest.weight} g (${summaryDate(latest.date)})` : ''],
+      ['Siste vekt', latest ? `${latest.weight} g (${summaryDate(latest.date)}${latest.time ? ` kl. ${latest.time}` : ''})` : ''],
     ] as Fact[]).filter((f) => f[1]);
     return {
       id: kitten.id, name, color, facts,

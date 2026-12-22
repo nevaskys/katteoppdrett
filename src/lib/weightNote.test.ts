@@ -56,7 +56,7 @@ describe('weight note', () => {
         birthWeight: 90,
         weightLog: [
           { date: '2026-11-26', weight: 80 },
-          { date: '2026-11-30', weight: 140 },
+          { date: '2026-11-30', weight: 140, time: '08:30' },
         ],
       },
       [
@@ -68,7 +68,7 @@ describe('weight note', () => {
     expect(result.birthWeight).toBe(90);
     expect(result.weightLog).toEqual([
       { date: '2026-11-26', weight: 96, weights: [97, 96] },
-      { date: '2026-11-30', weight: 140 },
+      { date: '2026-11-30', weight: 140, time: '08:30' },
     ]);
   });
 });

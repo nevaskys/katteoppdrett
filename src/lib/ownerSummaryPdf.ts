@@ -92,7 +92,7 @@ export function buildSummaryPdf(summary: SummaryDoc, photos: Record<string, Summ
     if (k.weights) {
       heading('Vektutvikling');
       chart(k);
-      const cells = k.weights.map((p) => [summaryDate(p.date), `${p.weight} g`]);
+      const cells = k.weights.map((p) => [summaryDate(p.date), `${p.weight} g${p.time ? ` kl. ${p.time}` : ''}`]);
       const perColumn = Math.ceil(cells.length / 4);
       const rows = Array.from({ length: perColumn }, (_, r) => [0, 1, 2, 3].flatMap((c) => cells[c * perColumn + r] ?? ['', '']));
       table(['Dato', 'Vekt', 'Dato', 'Vekt', 'Dato', 'Vekt', 'Dato', 'Vekt'], rows);

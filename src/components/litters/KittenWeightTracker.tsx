@@ -29,6 +29,7 @@ import { format, parseISO, addDays } from 'date-fns';
 import { nb } from 'date-fns/locale';
 import { kittenColors } from '@/lib/kittenColor';
 import { isDeadKitten } from '@/lib/kittenCounts';
+import { commonWeightTime } from '@/lib/kittenWeightSeries';
 import {
   LineChart,
   Line,
@@ -55,6 +56,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
   const updateWeights = useUpdateKittenWeights();
   const [selectedDate, setSelectedDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
   const [weights, setWeights] = useState<Record<string, number | ''>>({});
+  const [selectedTime, setSelectedTime] = useState('');
   
   // Table editing state
   const [tableWeights, setTableWeights] = useState<Record<string, Record<string, number | ''>>>({});
@@ -216,6 +218,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
         initialWeights[kitten.id] = todayEntry?.weight ?? '';
       });
       setWeights(initialWeights);
+      setSelectedTime(commonWeightTime(kittens, today));
       
       // Initialize table weights
       initializeTableWeights();
@@ -348,6 +351,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
       newWeights[kitten.id] = entry?.weight ?? '';
     });
     setWeights(newWeights);
+    setSelectedTime(commonWeightTime(kittens, date));
   };
 
   const handleSaveWeights = () => {
@@ -360,7 +364,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
       
       // Add new entry if weight is provided
       if (newWeight !== '' && newWeight !== undefined) {
-        filteredLog.push({ date: selectedDate, weight: Number(newWeight) });
+        filteredLog.push({ date: selectedDate, weight: Number(newWeight), ...(selectedTime ? { time: selectedTime } : {}) });
       }
       
       // Sort by date
@@ -594,6 +598,8 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                             {kittens.map((kitten, index) => {
                               const value = tableWeights[date]?.[kitten.id] ?? '';
                               const warning = getWarningForCell(kitten.id, date);
+                              const previous = (kitten.weight_log || []).find((entry) => entry.date === date);
+                              const savedTime = previous && previous.weight === value ? previous.time : undefined;
                               
                               // Birth weight is read-only (managed separately)
                               if (isBirthDate && kitten.birth_weight) {
@@ -632,6 +638,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                                     placeholder="-"
                                     className="h-8 text-center w-full min-w-[70px] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                   />
+                                  {savedTime && <span className="mt-1 block text-[11px] text-muted-foreground">kl. {savedTime}</span>}
                                 </TableCell>
                               );
                             })}
@@ -673,14 +680,28 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
             </TabsContent>
 
             <TabsContent value="register" className="space-y-4">
-              <div className="space-y-2">
-                <Label>Dato</Label>
-                <Input
-                  type="date"
-                  value={selectedDate}
-                  onChange={(e) => handleDateChange(e.target.value)}
-                  className="max-w-xs"
-                />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="tracker-weight-date">Dato</Label>
+                  <Input
+                    id="tracker-weight-date"
+                    type="date"
+                    value={selectedDate}
+                    onChange={(e) => handleDateChange(e.target.value)}
+                    className="max-w-xs"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="tracker-weight-time">Klokkeslett (valgfritt)</Label>
+                  <Input
+                    id="tracker-weight-time"
+                    type="time"
+                    value={selectedTime}
+                    onChange={(e) => setSelectedTime(e.target.value)}
+                    className="max-w-xs"
+                  />
+                  <p className="text-xs text-muted-foreground">Brukes for kattungene du lagrer nå.</p>
+                </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

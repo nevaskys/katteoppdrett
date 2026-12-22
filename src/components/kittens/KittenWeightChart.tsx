@@ -19,7 +19,7 @@ export function KittenWeightChart({ series, color }: { series: WeightPoint[]; co
           <dd className="font-semibold">{first.weight} g</dd>
         </div>
         <div className="rounded-md bg-muted/40 p-2">
-          <dt className="text-xs text-muted-foreground">Siste ({label(last.date)})</dt>
+          <dt className="text-xs text-muted-foreground">Siste ({label(last.date)}{last.time ? ` kl. ${last.time}` : ''})</dt>
           <dd className="font-semibold">{last.weight} g</dd>
         </div>
         <div className="rounded-md bg-muted/40 p-2">

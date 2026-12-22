@@ -98,6 +98,23 @@ describe('vei til neste tittel', () => {
 });
 
 describe('BIV og BIS', () => {
+  it.each([['DVM', 'BIV'], ['DSM', 'BIS']] as const)('%s krever et resultat etter 2 år og 1 dag, ikke bare at tiden går', (title, award) => {
+    const nine = Array.from({ length: 9 }, (_, i) => e(`2022-01-${10 + i}`, award, '9', 'A'));
+    const progress = (last: string, today = '2026-12-23') => titleSummary([...nine, e(last, award, '9', 'B')], {}, today).merits.find(m => m.title === title)!;
+    expect(progress('2024-01-10')).toMatchObject({ count: 10, done: false, remaining: 1, period: { years: 2, qualifyingDate: '2024-01-11', met: false } });
+    expect(progress('2024-01-11', '2024-01-11')).toMatchObject({ count: 10, done: true, remaining: 0, period: { met: true } });
+    expect(progress('2024-01-12')).toMatchObject({ done: true });
+    expect(titleSummary([...nine, e('2022-01-20', award, '9', 'B')], {}, '2026-12-23').merits.find(m => m.title === title)).toMatchObject({ done: false, remaining: 1, period: { qualifyingDate: '2024-01-11', met: false } });
+    expect(titleSummary([nine[0], e('2024-01-11', award, '9', 'B')], {}, '2026-12-23').merits.find(m => m.title === title)).toMatchObject({ count: 2, remaining: 8, done: false, period: { met: true } });
+  });
+
+  it.each([['DVM', 'BIV'], ['DSM', 'BIS']] as const)('%s regner kalenderår over skuddår', (title, award) => {
+    const nine = Array.from({ length: 9 }, () => e('2024-02-29', award, '9', 'A'));
+    const progress = (last: string) => titleSummary([...nine, e(last, award, '9', 'B')], {}, '2026-12-23').merits.find(m => m.title === title)!;
+    expect(progress('2026-02-28')).toMatchObject({ done: false, period: { qualifyingDate: '2026-03-01', met: false } });
+    expect(progress('2026-03-01')).toMatchObject({ done: true, period: { met: true } });
+  });
+
   it('DVM: 10 BIV og minst 2 år og 1 dag mellom første og tiende', () => {
     const six = titleSummary(Array.from({ length: 6 }, (_, i) => e(`2022-0${i + 1}-01`, 'EX1 BIV', '9', 'A')), {}, '2022-07-01');
     expect(titleSummary([e('2022-01-01', 'EX1 BIV', '9', 'A')], {}, '2026-01-01').merits[0].earliest).toBeUndefined();

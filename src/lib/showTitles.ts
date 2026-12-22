@@ -38,7 +38,11 @@ const utc = (d: string) => Date.parse(`${d.slice(0, 10)}T00:00:00Z`);
 
 function addYears(date: string, years: number, days: number): string {
   const d = new Date(utc(date));
-  d.setUTCFullYear(d.getUTCFullYear() + years);
+  const year = d.getUTCFullYear() + years;
+  const month = d.getUTCMonth();
+  // 29. februar får 28. februar som årsdag i et år uten skuddag.
+  const day = Math.min(d.getUTCDate(), new Date(Date.UTC(year, month + 1, 0)).getUTCDate());
+  d.setUTCFullYear(year, month, day);
   return new Date(d.getTime() + days * DAY).toISOString().slice(0, 10);
 }
 
@@ -124,6 +128,8 @@ export interface MeritProgress {
   earliest?: string;
   /** Tittelen står i kattens navn. */
   awarded?: boolean;
+  /** Kalenderperiode mellom første og siste tellende resultat, ikke bare tid som har gått i dag. */
+  period?: { years: number; first: string; last: string; qualifyingDate: string; met: boolean };
 }
 
 export interface TitleSummary {
@@ -185,12 +191,14 @@ function merit(
   const count = sorted.length;
   let remaining = Math.max(need - count, 0);
   let earliest: string | undefined;
+  let period: MeritProgress['period'];
   if (span && count > 0) {
     earliest = addYears(sorted[0], span.years, 1);
-    if (count >= need && sorted[count - 1] < earliest) remaining = 1;
+    period = { years: span.years, first: sorted[0], last: sorted[count - 1], qualifyingDate: earliest, met: sorted[count - 1] >= earliest };
+    if (count >= need && !period.met) remaining = 1;
     if (remaining === 0 || earliest <= today) earliest = undefined;
   }
-  return { title, label, count, need, remaining, done: remaining === 0, earliest };
+  return { title, label, count, need, remaining, done: remaining === 0, earliest, period };
 }
 
 export function titleSummary(entries: ShowEntry[], cat: CatInfo = {}, today = new Date().toISOString().slice(0, 10)): TitleSummary {

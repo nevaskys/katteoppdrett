@@ -88,9 +88,11 @@ export function ShowTitleProgress({ results, catName, birthDate }: Props) {
             <li key={m.title}>
               <strong>{m.title}</strong>: {m.count} av {m.need} {m.label}
               {m.awarded ? ' – tittelen er oppnådd' : m.done ? ' – oppfylt' : ` – mangler ${m.remaining}`}
-              {m.earliest && (
+              {m.period && !m.awarded && (
                 <span className="block text-xs text-muted-foreground">
-                  Den siste teller tidligst {nbDate(m.earliest)}.
+                  Tidskrav: {m.period.years} år og 1 dag – {m.period.met ? 'oppfylt' : 'ikke oppfylt'}.<br />
+                  Første: {nbDate(m.period.first)} · Siste: {nbDate(m.period.last)}.<br />
+                  {!m.period.met && <>Et tellende {m.label} må være vunnet {nbDate(m.period.qualifyingDate)} eller senere.</>}
                 </span>
               )}
             </li>
@@ -116,6 +118,11 @@ export function ShowTitleProgress({ results, catName, birthDate }: Props) {
             DSW gjelder bare internasjonale utstillinger.
           </p>
           <p>«Nominert BIS» telles ikke som BIS.</p>
+          <p>
+            DVM krever minst 10 BIV og DSM minst 10 BIS/BOS som voksen. For begge må det gå minst
+            2 år og 1 dag mellom første og siste tellende resultat. Det er ikke nok at tiden har gått
+            siden første resultat – et nytt tellende resultat må være vunnet etter tidsgrensen.
+          </p>
           {summary.unknownClassBis > 0 && (
             <p>{summary.unknownClassBis} BIS/BOS mangler klasse og er ikke regnet med i DSM, JW eller DSW.</p>
           )}

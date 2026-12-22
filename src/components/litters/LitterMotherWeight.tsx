@@ -45,7 +45,7 @@ function SharedMotherWeight({ litter }: { litter: Litter }) {
     <section className="bg-card border rounded-lg p-4 min-w-0" aria-label="Vekt på mor">
       <h2 className="text-lg font-semibold flex items-center gap-2"><Scale className="h-5 w-5 text-muted-foreground" />Vekt på mor</h2>
       <p className="text-sm text-muted-foreground mt-1">Samme vektlogg vises på katten og kullene hennes.</p>
-      {isLoading ? <p className="my-3 text-sm text-muted-foreground">Henter vektloggen…</p> : isError ? <div className="my-3"><p className="text-sm text-destructive">Kunne ikke hente vektloggen.</p><Button variant="outline" onClick={() => refetch()}>Prøv igjen</Button></div> : latest ? (
+      {isLoading ? <p className="my-3 text-sm text-muted-foreground">Henter vektloggen…</p> : isError ? <div className="my-3"><p className="text-sm text-destructive">Kunne ikke hente vektloggen.</p><Button type="button" variant="outline" onClick={() => refetch()}>Prøv igjen</Button></div> : latest ? (
         <div className="my-3">
           <p className="text-2xl font-semibold">{latest.weight.toLocaleString('nb-NO')} g</p>
           <p className="text-sm text-muted-foreground">Siste veiing: {format(new Date(`${latest.date}T12:00:00`), 'dd.MM.yyyy')}</p>
@@ -54,13 +54,13 @@ function SharedMotherWeight({ litter }: { litter: Litter }) {
         </div>
       ) : <p className="my-3 text-sm text-muted-foreground">Ingen vektregistreringer ennå</p>}
       {!isLoading && !isError && <MotherWeightCurve motherId={litter.motherId!} litter={{ id: litter.id, name: litter.name, matingDate: litter.matingDateFrom || litter.matingDate, birthDate: litter.birthDate }} weights={entries} />}
-      <Button variant="outline" className="min-h-11" disabled={isLoading || isError} onClick={() => setDraft({ original: rows, entries })}>Registrer vekt på mor</Button>
+      <Button type="button" variant="outline" className="min-h-11" disabled={isLoading || isError} onClick={() => setDraft({ original: rows, entries })}>Registrer vekt på mor</Button>
       <Dialog open={draft !== null} onOpenChange={open => { if (!open && !save.isPending) setDraft(null); }}>
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Vekt på mor</DialogTitle><DialogDescription>Veiinger vises også på katten. Dagene regnes fra første parring og fødselsdato, hvis disse er registrert. Trykk Lagre for å lagre.</DialogDescription></DialogHeader>
           {draft && <fieldset disabled={save.isPending} className="min-w-0"><MotherWeightLog canDelete={!isFoster} entries={draft.entries} onChange={entries => setDraft({ ...draft, entries })} matingDate={litter.matingDateFrom || litter.matingDate} birthDate={litter.birthDate} /></fieldset>}
           <PrivacyHint shared />
-          <DialogFooter><Button variant="outline" disabled={save.isPending} onClick={() => setDraft(null)}>Avbryt</Button><Button disabled={save.isPending} onClick={() => save.mutate()}>{save.isPending ? 'Lagrer…' : 'Lagre'}</Button></DialogFooter>
+          <DialogFooter><Button type="button" variant="outline" disabled={save.isPending} onClick={() => setDraft(null)}>Avbryt</Button><Button type="button" disabled={save.isPending} onClick={() => save.mutate()}>{save.isPending ? 'Lagrer…' : 'Lagre'}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </section>
@@ -86,7 +86,7 @@ function LegacyMotherWeight({ litter }: { litter: Litter }) {
           <p className="text-xs text-muted-foreground mt-1">{entries.length} {entries.length === 1 ? 'registrering' : 'registreringer'}</p>
         </div>
       ) : <p className="my-3 text-sm text-muted-foreground">Ingen vektregistreringer ennå</p>}
-      <Button variant="outline" className="min-h-11" onClick={() => setDraft(entries)}>Registrer vekt på mor</Button>
+      <Button type="button" variant="outline" className="min-h-11" onClick={() => setDraft(entries)}>Registrer vekt på mor</Button>
       <Dialog open={draft !== null} onOpenChange={(open) => { if (!open && !update.isPending) setDraft(null); }}>
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
@@ -96,8 +96,8 @@ function LegacyMotherWeight({ litter }: { litter: Litter }) {
           {draft && <fieldset disabled={update.isPending} className="min-w-0"><MotherWeightLog canDelete={!isFoster} entries={draft} onChange={setDraft} matingDate={litter.matingDateFrom || litter.matingDate} birthDate={litter.birthDate} /></fieldset>}
           <PrivacyHint shared />
           <DialogFooter>
-            <Button variant="outline" disabled={update.isPending} onClick={() => setDraft(null)}>Avbryt</Button>
-            <Button disabled={update.isPending} onClick={() => {
+            <Button type="button" variant="outline" disabled={update.isPending} onClick={() => setDraft(null)}>Avbryt</Button>
+            <Button type="button" disabled={update.isPending} onClick={() => {
               if (!draft) return;
               update.mutate({ id: litter.id, motherWeightLog: draft }, {
                 onSuccess: () => { setDraft(null); toast.success('Vekt på mor lagret'); },

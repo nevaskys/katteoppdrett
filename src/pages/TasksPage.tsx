@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Plus, CheckSquare, Trash2, Edit2, Loader2 } from 'lucide-react';
 import { useTasks, useAddTask, useUpdateTask, useDeleteTask } from '@/hooks/useTasks';
 import { useCats } from '@/hooks/useCats';
-import { useLitters } from '@/hooks/useLitters';
+import { useLittersGrouped } from '@/hooks/useLittersNew';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -43,8 +43,8 @@ export default function TasksPage() {
   const { t } = useTranslation();
   const { data: tasks = [], isLoading: tasksLoading } = useTasks();
   const { data: cats = [], isLoading: catsLoading } = useCats();
-  const { data: littersData, isLoading: littersLoading } = useLitters();
-  const litters = Array.isArray(littersData) ? littersData : [];
+  const { data: littersData, isLoading: littersLoading } = useLittersGrouped();
+  const litters = littersData?.all ?? [];
   const addTaskMutation = useAddTask();
   const updateTaskMutation = useUpdateTask();
   const deleteTaskMutation = useDeleteTask();
@@ -184,14 +184,14 @@ export default function TasksPage() {
                 <div className="space-y-2">
                   <Label>{t('cats.title')}</Label>
                   <Select
-                    value={formData.catId}
-                    onValueChange={value => setFormData(prev => ({ ...prev, catId: value }))}
+                    value={formData.catId || 'none'}
+                    onValueChange={value => setFormData(prev => ({ ...prev, catId: value === 'none' ? '' : value }))}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder={t('common.none')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">{t('common.none')}</SelectItem>
+                      <SelectItem value="none">{t('common.none')}</SelectItem>
                       {cats.map(cat => (
                         <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
                       ))}
@@ -201,19 +201,19 @@ export default function TasksPage() {
                 <div className="space-y-2">
                   <Label>{t('litters.title')}</Label>
                   <Select
-                    value={formData.litterId}
-                    onValueChange={value => setFormData(prev => ({ ...prev, litterId: value }))}
+                    value={formData.litterId || 'none'}
+                    onValueChange={value => setFormData(prev => ({ ...prev, litterId: value === 'none' ? '' : value }))}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder={t('common.none')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">{t('common.none')}</SelectItem>
+                      <SelectItem value="none">{t('common.none')}</SelectItem>
                       {litters.map(litter => {
                         const mother = cats.find(c => c.id === litter.motherId);
                         return (
                           <SelectItem key={litter.id} value={litter.id}>
-                            {mother?.name || t('common.none')} - {new Date(litter.birthDate).toLocaleDateString()}
+                            {mother?.name || t('common.none')} - {litter.birthDate ? new Date(litter.birthDate).toLocaleDateString() : litter.name}
                           </SelectItem>
                         );
                       })}

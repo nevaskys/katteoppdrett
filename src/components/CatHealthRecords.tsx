@@ -89,7 +89,7 @@ export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) 
         </div>
       )}
       {isLoading ? <p role="status" className="text-sm text-muted-foreground">Henter registreringer…</p> : isError ? (
-        <div className="flex flex-wrap items-center gap-2"><p className="text-sm text-destructive">Kunne ikke hente helseregistreringene.</p><Button variant="outline" onClick={() => refetch()}>Prøv igjen</Button></div>
+        <div className="flex flex-wrap items-center gap-2"><p className="text-sm text-destructive">Kunne ikke hente helseregistreringene.</p><Button type="button" variant="outline" onClick={() => refetch()}>Prøv igjen</Button></div>
       ) : records.length === 0 ? (
         <p className="text-sm text-muted-foreground">Legg inn DNA-rapporter (for eksempel MyCatDNA eller Felome), HD-røntgen for venstre og høyre hofte, og vaksiner.</p>
       ) : (
@@ -120,8 +120,8 @@ export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) 
                           </ul>
                         )}
                       </div>
-                      <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label={`Rediger ${r.title}`} onClick={() => setDraft(draftOf(r))}><Pencil className="h-4 w-4" /></Button>
-                      <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label={`Slett ${r.title}`} disabled={remove.isPending}
+                      <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label={`Rediger ${r.title}`} onClick={() => setDraft(draftOf(r))}><Pencil className="h-4 w-4" /></Button>
+                      <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label={`Slett ${r.title}`} disabled={remove.isPending}
                         onClick={() => { if (window.confirm('Slette denne registreringen og vedleggene?')) remove.mutate(r, { onSuccess: () => toast.success('Registreringen er slettet'), onError: () => toast.error('Kunne ikke slette registreringen.') }); }}>
                         <Trash2 className="h-4 w-4" />
                       </Button>

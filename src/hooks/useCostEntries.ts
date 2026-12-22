@@ -94,6 +94,7 @@ export function useAddCostEntry() {
         cat_id: input.catId || null,
         related_to: input.relatedTo || null,
         receipt_images: input.receiptImages || [],
+        insurance_policy_id: input.insurancePolicyId || null,
       }).select('id').single();
       if (error) throw error;
       return data.id;

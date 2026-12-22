@@ -1,3 +1,4 @@
+import { InsuranceTaskChecklist } from '@/components/insurance/InsuranceTaskChecklist';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, CheckSquare, Trash2, Edit2, Loader2 } from 'lucide-react';
@@ -282,6 +283,9 @@ export default function TasksPage() {
                       </div>
                       {task.notes && (
                         <p className="text-sm text-muted-foreground mt-1">{task.notes}</p>
+                      )}
+                      {task.autoKind === 'litter_insurance' && task.litterId && (
+                        <div className="mt-2"><InsuranceTaskChecklist task={task} /></div>
                       )}
                     </div>
                     <div className="flex gap-1">

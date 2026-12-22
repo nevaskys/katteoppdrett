@@ -29,3 +29,6 @@ verify_jwt = false
 
 [functions.foster-share]
 verify_jwt = false
+
+[functions.parse-insurance]
+verify_jwt = false

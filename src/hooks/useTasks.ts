@@ -13,6 +13,9 @@ interface DbTask {
   related_litter_id: string | null;
   created_at: string;
   updated_at: string;
+  insurance_policy_id?: string | null;
+  auto_kind?: string | null;
+  checked_ids?: string[] | null;
 }
 
 const statusMap: Record<string, TaskStatus> = {
@@ -36,6 +39,9 @@ function dbToTask(db: DbTask): Task {
     litterId: db.related_litter_id || undefined,
     notes: db.description || undefined,
     createdAt: db.created_at,
+    insurancePolicyId: db.insurance_policy_id || undefined,
+    autoKind: db.auto_kind || undefined,
+    checkedIds: db.checked_ids ?? [],
   };
 }
 
@@ -124,5 +130,39 @@ export function useDeleteTask() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
     },
+  });
+}
+
+/** Ticks kittens off on a reminder; the task is completed when the caller says every kitten is done. */
+export function useSetTaskChecked() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, checkedIds, done }: { id: string; checkedIds: string[]; done: boolean }) => {
+      const { error } = await supabase.from('tasks')
+        .update({ checked_ids: checkedIds, status: done ? 'completed' : 'pending' }).eq('id', id);
+      if (error) throw error;
+    },
+    // Show the tick at once; the saved state replaces it, or it is taken back if saving fails.
+    onMutate: async ({ id, checkedIds, done }) => {
+      await queryClient.cancelQueries({ queryKey: ['tasks'] });
+      const previous = queryClient.getQueryData<Task[]>(['tasks']);
+      queryClient.setQueryData<Task[]>(['tasks'], (tasks) =>
+        tasks?.map((task) => (task.id === id ? { ...task, checkedIds, status: done ? 'completed' : 'pending' } : task)));
+      return { previous };
+    },
+    onError: (_error, _input, context) => queryClient.setQueryData(['tasks'], context?.previous),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
+  });
+}
+
+/** Moves a reminder to another day without touching the rest of the task. */
+export function useMoveTask() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, dueDate }: { id: string; dueDate: string }) => {
+      const { error } = await supabase.from('tasks').update({ due_date: dueDate }).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
   });
 }

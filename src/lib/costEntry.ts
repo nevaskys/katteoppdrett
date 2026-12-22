@@ -9,6 +9,7 @@ export interface CostEntryInput {
   catId?: string | null;
   relatedTo?: string | null;
   receiptImages?: string[];
+  insurancePolicyId?: string | null;
 }
 
 export function parseCostAmount(value: string): number | null {
@@ -31,5 +32,6 @@ export function costEntryPatch(input: Partial<CostEntryInput>) {
     ...(input.catId !== undefined ? { cat_id: input.catId } : {}),
     ...(input.relatedTo !== undefined ? { related_to: input.relatedTo } : {}),
     ...(input.receiptImages !== undefined ? { receipt_images: input.receiptImages } : {}),
+    ...(input.insurancePolicyId !== undefined ? { insurance_policy_id: input.insurancePolicyId } : {}),
   };
 }

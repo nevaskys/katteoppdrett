@@ -15,3 +15,8 @@
 ## Økonomi
 - [x] Redigere alle poster og beløp, knytte til katt/kull/annet, korte notater og kontroll på mobil og stor skjerm (198 tester bestått)
 - [ ] Eier må fjerne testposten «Kontroll av økonomiredigering» (123,45 kr, uten dato, knyttet til 3B). Den første testen mistet den opprettede ID-en; den senere testen er ryddet. Ingen eksisterende poster er slettet på grunnlag av navn.
+
+## Forsikring
+- [x] Forsikring på katt, kull og kattunge, forslag fra dokument med godkjenning, vilkårsversjoner, påminnelser, kvittering per kattunge, kobling til Økonomi – prøvd på mobil
+- [ ] Venter på svar fra eier: egen kalenderside for oppgaver og frister (appen har ingen kalender eller varslingssenter i dag)
+- [ ] Ikke prøvd: lesing av PDF, flytting av påminnelsesdato, redigering av en lagret forsikring, fôrvertens visning

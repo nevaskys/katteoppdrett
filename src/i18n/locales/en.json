@@ -24,6 +24,7 @@
     "actions": "Actions"
   },
   "nav": {
+    "insurance": "Insurance",
     "dashboard": "Overview",
     "cats": "My cats",
     "litters": "Litters",

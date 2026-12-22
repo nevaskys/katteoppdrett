@@ -342,6 +342,7 @@ export type Database = {
           direction: string
           entry_date: string | null
           id: string
+          insurance_policy_id: string | null
           litter_id: string | null
           receipt_images: string[]
           related_to: string | null
@@ -362,6 +363,7 @@ export type Database = {
           direction?: string
           entry_date?: string | null
           id?: string
+          insurance_policy_id?: string | null
           litter_id?: string | null
           receipt_images?: string[]
           related_to?: string | null
@@ -381,6 +383,7 @@ export type Database = {
           direction?: string
           entry_date?: string | null
           id?: string
+          insurance_policy_id?: string | null
           litter_id?: string | null
           receipt_images?: string[]
           related_to?: string | null
@@ -395,6 +398,13 @@ export type Database = {
             columns: ["cat_id"]
             isOneToOne: false
             referencedRelation: "cats"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cost_entries_insurance_policy_id_fkey"
+            columns: ["insurance_policy_id"]
+            isOneToOne: false
+            referencedRelation: "insurance_policies"
             referencedColumns: ["id"]
           },
           {
@@ -556,6 +566,164 @@ export type Database = {
           stmt?: string
         }
         Relationships: []
+      }
+      insurance_policies: {
+        Row: {
+          breeding_change_date: string | null
+          breeding_change_note: string | null
+          breeding_cover: string | null
+          cat_id: string | null
+          company: string
+          created_at: string
+          deductible: string | null
+          end_date: string | null
+          files: string[]
+          hidden_defects_cover: string | null
+          id: string
+          insurance_type: string | null
+          kitten_id: string | null
+          life_cover: string | null
+          limitations: string | null
+          litter_id: string | null
+          notes: string | null
+          policyholder: string | null
+          premium: number | null
+          premium_period: string
+          renewal_date: string | null
+          reservations: string | null
+          scope: string
+          start_date: string | null
+          updated_at: string
+          user_id: string
+          vet_cover: string | null
+          waiting_days: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          breeding_change_date?: string | null
+          breeding_change_note?: string | null
+          breeding_cover?: string | null
+          cat_id?: string | null
+          company: string
+          created_at?: string
+          deductible?: string | null
+          end_date?: string | null
+          files?: string[]
+          hidden_defects_cover?: string | null
+          id?: string
+          insurance_type?: string | null
+          kitten_id?: string | null
+          life_cover?: string | null
+          limitations?: string | null
+          litter_id?: string | null
+          notes?: string | null
+          policyholder?: string | null
+          premium?: number | null
+          premium_period?: string
+          renewal_date?: string | null
+          reservations?: string | null
+          scope: string
+          start_date?: string | null
+          updated_at?: string
+          user_id?: string
+          vet_cover?: string | null
+          waiting_days?: number | null
+        }
+        Update: {
+          breeding_change_date?: string | null
+          breeding_change_note?: string | null
+          breeding_cover?: string | null
+          cat_id?: string | null
+          company?: string
+          created_at?: string
+          deductible?: string | null
+          end_date?: string | null
+          files?: string[]
+          hidden_defects_cover?: string | null
+          id?: string
+          insurance_type?: string | null
+          kitten_id?: string | null
+          life_cover?: string | null
+          limitations?: string | null
+          litter_id?: string | null
+          notes?: string | null
+          policyholder?: string | null
+          premium?: number | null
+          premium_period?: string
+          renewal_date?: string | null
+          reservations?: string | null
+          scope?: string
+          start_date?: string | null
+          updated_at?: string
+          user_id?: string
+          vet_cover?: string | null
+          waiting_days?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "insurance_policies_cat_id_fkey"
+            columns: ["cat_id"]
+            isOneToOne: false
+            referencedRelation: "cats"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "insurance_policies_kitten_id_fkey"
+            columns: ["kitten_id"]
+            isOneToOne: false
+            referencedRelation: "kittens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "insurance_policies_litter_id_fkey"
+            columns: ["litter_id"]
+            isOneToOne: false
+            referencedRelation: "litters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      insurance_terms: {
+        Row: {
+          created_at: string
+          files: string[]
+          id: string
+          label: string
+          notes: string | null
+          policy_id: string
+          user_id: string
+          valid_from: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          files?: string[]
+          id?: string
+          label: string
+          notes?: string | null
+          policy_id: string
+          user_id?: string
+          valid_from: string
+        }
+        Update: {
+          created_at?: string
+          files?: string[]
+          id?: string
+          label?: string
+          notes?: string | null
+          policy_id?: string
+          user_id?: string
+          valid_from?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "insurance_terms_policy_id_fkey"
+            columns: ["policy_id"]
+            isOneToOne: false
+            referencedRelation: "insurance_policies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       judges: {
         Row: {
@@ -1200,11 +1368,14 @@ export type Database = {
       }
       tasks: {
         Row: {
+          auto_kind: string | null
+          checked_ids: string[]
           created_at: string
           description: string | null
           due_date: string | null
           health_record_id: string | null
           id: string
+          insurance_policy_id: string | null
           priority: string | null
           related_cat_id: string | null
           related_litter_id: string | null
@@ -1215,11 +1386,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          auto_kind?: string | null
+          checked_ids?: string[]
           created_at?: string
           description?: string | null
           due_date?: string | null
           health_record_id?: string | null
           id?: string
+          insurance_policy_id?: string | null
           priority?: string | null
           related_cat_id?: string | null
           related_litter_id?: string | null
@@ -1229,11 +1403,14 @@ export type Database = {
           user_id: string
         }
         Update: {
+          auto_kind?: string | null
+          checked_ids?: string[]
           created_at?: string
           description?: string | null
           due_date?: string | null
           health_record_id?: string | null
           id?: string
+          insurance_policy_id?: string | null
           priority?: string | null
           related_cat_id?: string | null
           related_litter_id?: string | null
@@ -1248,6 +1425,13 @@ export type Database = {
             columns: ["health_record_id"]
             isOneToOne: true
             referencedRelation: "cat_health_records"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_insurance_policy_id_fkey"
+            columns: ["insurance_policy_id"]
+            isOneToOne: false
+            referencedRelation: "insurance_policies"
             referencedColumns: ["id"]
           },
           {

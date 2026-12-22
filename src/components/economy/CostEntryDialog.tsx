@@ -12,7 +12,13 @@ import { useLittersGrouped } from '@/hooks/useLittersNew';
 import { COST_CATEGORIES, useAddCostEntry, useUpdateCostEntry, type CostEntry } from '@/hooks/useCostEntries';
 import { parseCostAmount } from '@/lib/costEntry';
 
-export function CostEntryDialog({ entry, litterId = '', onClose }: { entry?: CostEntry; litterId?: string; onClose: () => void }) {
+export interface CostEntryPreset {
+  title?: string; amount?: string; date?: string; direction?: 'expense' | 'income'; category?: string;
+  litterId?: string; catId?: string; relatedTo?: string; insurancePolicyId?: string;
+}
+
+/** `preset` prefills a new entry, for example a premium from an insurance; everything stays editable. */
+export function CostEntryDialog({ entry, litterId = '', preset, onClose }: { entry?: CostEntry; litterId?: string; preset?: CostEntryPreset; onClose: () => void }) {
   const { data: cats = [] } = useCats();
   const { data: grouped } = useLittersGrouped();
   const add = useAddCostEntry();
@@ -21,10 +27,11 @@ export function CostEntryDialog({ entry, litterId = '', onClose }: { entry?: Cos
   const [error, setError] = useState('');
   const [receipts, setReceipts] = useState(entry?.receiptImages ?? []);
   const [form, setForm] = useState({
-    title: entry?.title ?? '', amount: entry ? String(entry.amount).replace('.', ',') : '',
-    date: entry?.date ?? '', direction: entry?.direction ?? 'expense',
-    category: entry?.category ?? 'annet', description: entry?.description ?? '',
-    litterId: entry?.litterId ?? litterId, catId: entry?.catId ?? '', relatedTo: entry?.relatedTo ?? '',
+    title: entry?.title ?? preset?.title ?? '', amount: entry ? String(entry.amount).replace('.', ',') : preset?.amount ?? '',
+    date: entry?.date ?? preset?.date ?? '', direction: entry?.direction ?? preset?.direction ?? 'expense',
+    category: entry?.category ?? preset?.category ?? 'annet', description: entry?.description ?? '',
+    litterId: entry?.litterId ?? preset?.litterId ?? litterId, catId: entry?.catId ?? preset?.catId ?? '',
+    relatedTo: entry?.relatedTo ?? preset?.relatedTo ?? '',
   });
   const submit = async () => {
     const amount = parseCostAmount(form.amount);
@@ -41,7 +48,7 @@ export function CostEntryDialog({ entry, litterId = '', onClose }: { entry?: Cos
     setError('');
     try {
       if (entry) await update.mutateAsync({ id: entry.id, ...input });
-      else await add.mutateAsync(input);
+      else await add.mutateAsync({ ...input, insurancePolicyId: preset?.insurancePolicyId ?? null });
       onClose();
     } catch {
       setError('Kunne ikke lagre. Opplysningene står her fortsatt, så du kan prøve igjen.');

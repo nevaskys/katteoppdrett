@@ -1,3 +1,4 @@
+import { InsuranceNotice, insuranceTaskLink, isInsuranceTask } from '@/components/insurance/InsuranceNotice';
 import { WeightWarningNotice } from '@/components/WeightWarningNotice';
 import { FosterActivityNotice } from '@/components/FosterActivityNotice';
 import { useKittenDeaths } from '@/hooks/useKittenDeaths';
@@ -67,6 +68,7 @@ export default function Dashboard() {
 
       <FosterActivityNotice />
       <WeightWarningNotice litters={activeLitters} />
+      <InsuranceNotice tasks={tasks} />
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         {stats.map(stat => {
@@ -186,7 +188,9 @@ export default function Dashboard() {
               {pendingTasks.slice(0, 5).map(task => (
                 <li key={task.id} className="flex items-center gap-2 text-sm">
                   <CheckSquare className="h-4 w-4 text-muted-foreground" />
-                  {task.catId
+                  {isInsuranceTask(task)
+                    ? <Link to={insuranceTaskLink(task)} className="flex-1 truncate underline-offset-2 hover:underline">{task.title}</Link>
+                    : task.catId
                     ? <Link to={`/cats/${task.catId}`} className="flex-1 truncate underline-offset-2 hover:underline">{task.title}</Link>
                     : <span className="flex-1 truncate">{task.title}</span>}
                   <span className="text-xs text-muted-foreground">

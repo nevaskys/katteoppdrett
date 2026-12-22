@@ -75,4 +75,9 @@ export interface Task {
   kittenId?: string;
   notes?: string;
   createdAt: string;
+  insurancePolicyId?: string;
+  /** Set on reminders the app creates itself, e.g. 'litter_insurance' or 'renewal' */
+  autoKind?: string;
+  /** Kittens ticked off on a per-kitten reminder */
+  checkedIds?: string[];
 }

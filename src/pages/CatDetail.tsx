@@ -1,3 +1,4 @@
+import { InsuranceSection } from '@/components/insurance/InsuranceSection';
 import { FosterSharing } from '@/components/FosterSharing';
 import { useFosterAccount } from '@/hooks/useFoster';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -178,6 +179,7 @@ export default function CatDetail() {
 
           {!isFoster && cat.gender === 'female' && <FosterSharing catId={cat.id} catName={cat.name} />}
           {!isFoster && <CatHealthRecords catId={cat.id} tests={cat.healthTests ?? []} notes={cat.healthNotes} />}
+          {!isFoster && <InsuranceSection catId={cat.id} name={cat.name} />}
           <CatWeightLog catId={cat.id} />
           <CatBehaviourLog catId={cat.id} isMale={cat.gender === 'male'} />
           <CatLitters catId={cat.id} isMale={cat.gender === 'male'} />

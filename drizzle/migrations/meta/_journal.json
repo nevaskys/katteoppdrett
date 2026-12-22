@@ -267,6 +267,13 @@
       "when": 1797965581926,
       "tag": "0037_cat_passport_and_vaccine_reminder",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797979527990,
+      "tag": "0038_insurance_module",
+      "breakpoints": true
     }
   ]
 }

@@ -19,6 +19,7 @@ import LitterKittens from "./pages/LitterKittens";
 import BirthMode from './pages/BirthMode';
 
 import LitterStats from "./pages/LitterStats";
+import InsurancePage from './pages/InsurancePage';
 import EconomyPage from "./pages/EconomyPage";
 import TasksPage from "./pages/TasksPage";
 import TestMating from "./pages/TestMating";
@@ -64,6 +65,7 @@ const App = () => (
                     <Route path="/litters/:id/kittens" element={<LitterKittens />} />
                     <Route path="/litters/:id/birth" element={<BirthMode />} />
                     <Route path="/economy" element={<EconomyPage />} />
+                    <Route path="/insurance" element={<InsurancePage />} />
                     <Route path="/tasks" element={<TasksPage />} />
                     <Route path="/tasks/new" element={<TasksPage />} />
                     <Route path="/test-mating" element={<TestMating />} />

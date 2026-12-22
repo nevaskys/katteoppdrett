@@ -1,3 +1,4 @@
+import { InsuranceSection } from '@/components/insurance/InsuranceSection';
 import { useEnteredBy, useFosterAccount } from '@/hooks/useFoster';
 import { useKittensByLitter } from '@/hooks/useKittens';
 import { OwnerSummaryButton } from '@/components/summary/OwnerSummaryButton';
@@ -356,6 +357,8 @@ export default function LitterDetail() {
       </div>
 
       {/* Litter economy */}
+      {!isFoster && <InsuranceSection litterId={litter.id} name={litter.name} />}
+
       {!isFoster && <LitterCosts litterId={litter.id} litterName={litter.name} />}
 
       {/* Pregnancy Calendar - show for pending status */}

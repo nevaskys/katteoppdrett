@@ -46,6 +46,12 @@ export default function PrivacyPage() {
             </li>
             <li>Forslag du sender inn fra appen.</li>
             <li>
+              Forsikring du registrerer på katter, kull og kattunger: selskap, forsikringstaker, dekning, egenandel,
+              premie og datoer, og forsikringsbevis og vilkår du laster opp. Polisenummer, kundenummer og
+              fødselsnummer skal ikke registreres – sladd dem før du laster opp. Ber du appen lese et dokument,
+              sendes det til en AI-tjeneste som foreslår opplysninger du selv kontrollerer før noe lagres.
+            </li>
+            <li>
               Hvis du melder interesse på forsiden: e-postadressen, det fulle navnet, katterinavnet og rasene du
               oppgir. Det brukes bare til å vurdere og sende deg en invitasjon.
             </li>

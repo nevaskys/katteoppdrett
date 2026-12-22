@@ -186,7 +186,9 @@ export default function Dashboard() {
               {pendingTasks.slice(0, 5).map(task => (
                 <li key={task.id} className="flex items-center gap-2 text-sm">
                   <CheckSquare className="h-4 w-4 text-muted-foreground" />
-                  <span className="flex-1 truncate">{task.title}</span>
+                  {task.catId
+                    ? <Link to={`/cats/${task.catId}`} className="flex-1 truncate underline-offset-2 hover:underline">{task.title}</Link>
+                    : <span className="flex-1 truncate">{task.title}</span>}
                   <span className="text-xs text-muted-foreground">
                     {new Date(task.dueDate).toLocaleDateString('nb-NO')}
                   </span>

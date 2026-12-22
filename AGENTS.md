@@ -25,5 +25,6 @@
 - `litters.birth_log` is written only by `/litters/:id/birth`; `complete_birth_log` creates the kittens once. Why: no duplicate kittens.
 - Per-kitten colours come from `src/lib/kittenColor.ts`; litter birth date and count are edited only in `QuickKittenEditor`. Why: one colour and one entry per kitten.
 - Cat health records: `cat_health_records`, files in private `cat-health-files` under `<user id>/`. Why: the cat form resaves `health_tests` whole.
+- A vaccine's `remind_date` is mirrored into `tasks` (`health_record_id`) by the `sync_vaccine_reminder` trigger; the app never writes that task itself. Why: one reminder per vaccine that follows edits and deletes.
 - Buyers live in owner-only `kitten_private`/`litter_private` (`src/hooks/buyerInfo.ts`); `kittens.reserved_by`/`litters.buyers_info` are write-only. Why: fosters never get buyers.
 - Fosters (`foster_shares`, service-role writes) may read, add and edit, never delete, the shared cat's rows; a trigger fills `foster_activity` for the overview notice. No e-mail.

@@ -4,7 +4,7 @@ import { compressImage } from '@/lib/imageCompress';
 import { HealthForm, healthFileName, healthPayload } from '@/lib/catHealth';
 
 const BUCKET = 'cat-health-files';
-const COLUMNS = 'id, kind, record_date, title, result, hd_left, hd_right, notes, files';
+const COLUMNS = 'id, kind, record_date, title, result, hd_left, hd_right, notes, files, chip_number, passport_number, remind_date';
 
 export interface CatHealthRecord {
   id: string;
@@ -16,6 +16,9 @@ export interface CatHealthRecord {
   hd_right: string | null;
   notes: string | null;
   files: string[];
+  chip_number: string | null;
+  passport_number: string | null;
+  remind_date: string | null;
 }
 
 export function useCatHealthRecords(catId: string) {
@@ -83,7 +86,8 @@ export function useSaveCatHealthRecord(catId: string) {
       }
       if (removedFiles.length) await supabase.storage.from(BUCKET).remove(removedFiles);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['cat-health', catId] }),
+    // A vaccine's reminder is a task, kept in step by the database.
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['cat-health', catId] }); qc.invalidateQueries({ queryKey: ['tasks'] }); },
   });
 }
 
@@ -95,6 +99,7 @@ export function useDeleteCatHealthRecord(catId: string) {
       if (error) throw error;
       if (record.files.length) await supabase.storage.from(BUCKET).remove(record.files);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['cat-health', catId] }),
+    // A vaccine's reminder is a task, kept in step by the database.
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['cat-health', catId] }); qc.invalidateQueries({ queryKey: ['tasks'] }); },
   });
 }

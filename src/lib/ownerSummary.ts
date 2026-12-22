@@ -102,7 +102,7 @@ function parentFacts(p: SummaryParent): Fact[] {
 }
 
 function healthLines(catId: string, health: SummaryHealth[] = []) {
-  return health.filter((h) => h.cat_id === catId && h.kind !== 'vaccination').map((h) => {
+  return health.filter((h) => h.cat_id === catId && h.kind !== 'vaccination' && h.kind !== 'passport').map((h) => {
     const result = h.kind === 'hd' ? [hdSummary(h.hd_left, h.hd_right), h.result].filter(Boolean).join(' · ') : h.result;
     return [`${HEALTH_LABEL[h.kind] ?? 'Annet'}: ${h.title}`, summaryDate(h.record_date), result].filter(Boolean).join(' – ');
   });

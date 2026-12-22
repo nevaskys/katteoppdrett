@@ -149,6 +149,7 @@ export type Database = {
       cat_health_records: {
         Row: {
           cat_id: string
+          chip_number: string | null
           created_at: string
           files: string[]
           hd_left: string | null
@@ -156,7 +157,9 @@ export type Database = {
           id: string
           kind: string
           notes: string | null
+          passport_number: string | null
           record_date: string | null
+          remind_date: string | null
           result: string | null
           title: string
           updated_at: string
@@ -165,6 +168,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           cat_id: string
+          chip_number?: string | null
           created_at?: string
           files?: string[]
           hd_left?: string | null
@@ -172,7 +176,9 @@ export type Database = {
           id?: string
           kind: string
           notes?: string | null
+          passport_number?: string | null
           record_date?: string | null
+          remind_date?: string | null
           result?: string | null
           title: string
           updated_at?: string
@@ -180,6 +186,7 @@ export type Database = {
         }
         Update: {
           cat_id?: string
+          chip_number?: string | null
           created_at?: string
           files?: string[]
           hd_left?: string | null
@@ -187,7 +194,9 @@ export type Database = {
           id?: string
           kind?: string
           notes?: string | null
+          passport_number?: string | null
           record_date?: string | null
+          remind_date?: string | null
           result?: string | null
           title?: string
           updated_at?: string
@@ -1194,6 +1203,7 @@ export type Database = {
           created_at: string
           description: string | null
           due_date: string | null
+          health_record_id: string | null
           id: string
           priority: string | null
           related_cat_id: string | null
@@ -1208,6 +1218,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           due_date?: string | null
+          health_record_id?: string | null
           id?: string
           priority?: string | null
           related_cat_id?: string | null
@@ -1221,6 +1232,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           due_date?: string | null
+          health_record_id?: string | null
           id?: string
           priority?: string | null
           related_cat_id?: string | null
@@ -1231,6 +1243,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "tasks_health_record_id_fkey"
+            columns: ["health_record_id"]
+            isOneToOne: true
+            referencedRelation: "cat_health_records"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tasks_related_cat_id_fkey"
             columns: ["related_cat_id"]

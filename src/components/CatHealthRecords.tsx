@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { format } from 'date-fns';
-import { FileText, HeartPulse, Paperclip, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { BellRing, FileText, HeartPulse, Paperclip, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   DNA_LABS, HD_GRADES, HEALTH_GROUP_TITLES, HEALTH_KIND_ORDER, HEALTH_KINDS, HealthForm, HealthKind,
-  hdSummary, healthFileLabel, healthFormError, healthKindOf,
+  hdSummary, healthFileLabel, healthFormError, healthKindOf, identityLine, monthsAfter,
 } from '@/lib/catHealth';
 import type { HealthTest } from '@/types';
 import { CatHealthRecord, useCatHealthFileUrls, useCatHealthRecords, useDeleteCatHealthRecord, useSaveCatHealthRecord } from '@/hooks/useCatHealth';
@@ -20,11 +20,11 @@ const MAX_FILE_BYTES = 20 * 1024 * 1024;
 interface Draft { form: HealthForm; keptFiles: string[]; removedFiles: string[]; newFiles: File[] }
 
 const emptyDraft = (kind: HealthKind): Draft => ({
-  form: { kind, date: format(new Date(), 'yyyy-MM-dd'), title: '', result: '', hdLeft: '', hdRight: '', notes: '' },
+  form: { kind, date: format(new Date(), 'yyyy-MM-dd'), title: '', result: '', hdLeft: '', hdRight: '', notes: '', chipNumber: '', passportNumber: '', remindDate: '' },
   keptFiles: [], removedFiles: [], newFiles: [],
 });
 const draftOf = (r: CatHealthRecord): Draft => ({
-  form: { id: r.id, kind: healthKindOf(r.kind), date: r.record_date ?? '', title: r.title, result: r.result ?? '', hdLeft: r.hd_left ?? '', hdRight: r.hd_right ?? '', notes: r.notes ?? '' },
+  form: { id: r.id, kind: healthKindOf(r.kind), date: r.record_date ?? '', title: r.title, result: r.result ?? '', hdLeft: r.hd_left ?? '', hdRight: r.hd_right ?? '', notes: r.notes ?? '', chipNumber: r.chip_number ?? '', passportNumber: r.passport_number ?? '', remindDate: r.remind_date ?? '' },
   keptFiles: r.files, removedFiles: [], newFiles: [],
 });
 
@@ -47,6 +47,7 @@ export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) 
   const [draft, setDraft] = useState<Draft | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const form = draft?.form;
+  const identity = records.map((r) => identityLine(r.chip_number, r.passport_number)).find(Boolean);
   const set = (patch: Partial<HealthForm>) => setDraft((d) => (d ? { ...d, form: { ...d.form, ...patch } } : d));
 
   const addFiles = (list: FileList | null) => {
@@ -68,12 +69,12 @@ export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) 
   };
 
   return (
-    <section className={embedded ? 'rounded-lg border bg-background p-3' : 'stat-card'} aria-label={embedded ? 'Rapporter, HD-røntgen og vaksiner' : 'Helsetester'}>
+    <section className={embedded ? 'rounded-lg border bg-background p-3' : 'stat-card'} aria-label={embedded ? 'Pass, vaksiner, rapporter og HD-røntgen' : 'Helsetester'}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         {embedded
-          ? <h3 className="text-sm font-medium">Rapporter, HD-røntgen og vaksiner</h3>
+          ? <h3 className="text-sm font-medium">Pass, vaksiner, rapporter og HD-røntgen</h3>
           : <h2 className="flex items-center gap-2 text-lg font-semibold"><HeartPulse className="h-5 w-5 text-muted-foreground" />Helsetester</h2>}
-        <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => setDraft(emptyDraft('dna'))}><Plus className="mr-1 h-4 w-4" />Ny registrering</Button>
+        <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => setDraft(emptyDraft('vaccination'))}><Plus className="mr-1 h-4 w-4" />Ny registrering</Button>
       </div>
       {taken.length > 0 && (
         <div className="mb-4" data-testid="health-tests">
@@ -91,7 +92,7 @@ export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) 
       {isLoading ? <p role="status" className="text-sm text-muted-foreground">Henter registreringer…</p> : isError ? (
         <div className="flex flex-wrap items-center gap-2"><p className="text-sm text-destructive">Kunne ikke hente helseregistreringene.</p><Button type="button" variant="outline" onClick={() => refetch()}>Prøv igjen</Button></div>
       ) : records.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Legg inn DNA-rapporter (for eksempel MyCatDNA eller Felome), HD-røntgen for venstre og høyre hofte, og vaksiner.</p>
+        <p className="text-sm text-muted-foreground">Legg inn pass med ID-nummer, vaksiner, DNA-rapporter (for eksempel MyCatDNA eller Felome) og HD-røntgen for venstre og høyre hofte.</p>
       ) : (
         <div className="space-y-4">
           {HEALTH_KIND_ORDER.map((kind) => {
@@ -100,12 +101,15 @@ export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) 
             return (
               <div key={kind} data-testid={`health-${kind}`}>
                 <h3 className="text-sm font-semibold text-muted-foreground">{HEALTH_GROUP_TITLES[kind]}</h3>
+                {kind === 'vaccination' && identity && <p className="mt-1 break-words text-sm" data-testid="vaccine-identity">Gjelder katten med {identity}</p>}
                 <ul className="divide-y divide-border">
                   {group.map((r) => (
                     <li key={r.id} className="flex items-start gap-1 py-3">
                       <div className="min-w-0 flex-1 text-sm">
                         <p><strong className="break-words">{r.title}</strong>{r.record_date && <> · <time className="text-muted-foreground" dateTime={r.record_date}>{format(new Date(`${r.record_date}T12:00:00`), 'dd.MM.yyyy')}</time></>}</p>
                         {kind === 'hd' && <p className="mt-1 font-medium">{hdSummary(r.hd_left, r.hd_right)}</p>}
+                        {kind === 'passport' && identityLine(r.chip_number, r.passport_number) && <p className="mt-1 break-words font-medium">{identityLine(r.chip_number, r.passport_number)}</p>}
+                        {kind === 'vaccination' && r.remind_date && <p className="mt-1 flex items-center gap-1 text-muted-foreground"><BellRing className="h-3.5 w-3.5 shrink-0" />Påminnelse om ny vaksine: {format(new Date(`${r.remind_date}T12:00:00`), 'dd.MM.yyyy')}</p>}
                         {r.result && <p className="mt-1 whitespace-pre-wrap break-words">{r.result}</p>}
                         {r.notes && <p className="mt-1 whitespace-pre-wrap break-words text-muted-foreground">{r.notes}</p>}
                         {r.files.length > 0 && (
@@ -140,18 +144,30 @@ export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) 
         <DialogContent className="max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{form?.id ? 'Rediger helseregistrering' : 'Ny helseregistrering'}</DialogTitle>
-            <DialogDescription>Du registrerer fritt det som faktisk er gjort. Appen foreslår ingen datoer.</DialogDescription>
+            <DialogDescription>Du registrerer fritt det som faktisk er gjort. Appen velger ingen datoer for deg.</DialogDescription>
           </DialogHeader>
           {draft && form && (
             <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); submit(); }}>
               <div className="space-y-1">
                 <Label htmlFor="health-kind">Type</Label>
-                <Select value={form.kind} onValueChange={(v: HealthKind) => set({ kind: v })}>
+                <Select value={form.kind} onValueChange={(v: HealthKind) => set({ kind: v, ...(v === 'passport' && !form.id ? { date: '' } : {}) })}>
                   <SelectTrigger id="health-kind"><SelectValue /></SelectTrigger>
                   <SelectContent>{HEALTH_KIND_ORDER.map((k) => <SelectItem key={k} value={k}>{HEALTH_KINDS[k]}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              {form.kind !== 'hd' && (
+              {form.kind === 'passport' && (
+                <>
+                  <div className="space-y-1">
+                    <Label htmlFor="health-chip">ID-nummer (chip)</Label>
+                    <Input id="health-chip" inputMode="numeric" maxLength={40} value={form.chipNumber} onChange={(e) => set({ chipNumber: e.target.value })} placeholder="15 siffer, slik det står i passet" />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="health-passport">Passnummer</Label>
+                    <Input id="health-passport" maxLength={40} value={form.passportNumber} onChange={(e) => set({ passportNumber: e.target.value })} />
+                  </div>
+                </>
+              )}
+              {form.kind !== 'hd' && form.kind !== 'passport' && (
                 <div className="space-y-1">
                   <Label htmlFor="health-title">{form.kind === 'dna' ? 'Laboratorium / test' : form.kind === 'vaccination' ? 'Vaksine' : 'Hva gjelder det?'}</Label>
                   <Input id="health-title" maxLength={200} list={form.kind === 'dna' ? 'health-labs' : undefined} value={form.title} onChange={(e) => set({ title: e.target.value })}
@@ -160,9 +176,20 @@ export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) 
                 </div>
               )}
               <div className="space-y-1">
-                <Label htmlFor="health-date">{form.kind === 'vaccination' ? 'Dato gitt' : 'Dato'}</Label>
+                <Label htmlFor="health-date">{form.kind === 'vaccination' ? 'Dato gitt' : form.kind === 'passport' ? 'Utstedt dato (valgfritt)' : 'Dato'}</Label>
                 <Input id="health-date" type="date" value={form.date} onChange={(e) => set({ date: e.target.value })} />
               </div>
+              {form.kind === 'vaccination' && (
+                <div className="space-y-1">
+                  <Label htmlFor="health-remind">Påminn meg om ny vaksine (valgfritt)</Label>
+                  <div className="flex flex-wrap gap-2">
+                    <Input id="health-remind" type="date" className="min-w-0 flex-1" value={form.remindDate} onChange={(e) => set({ remindDate: e.target.value })} />
+                    <Button type="button" variant="outline" className="min-h-10" disabled={!form.date} onClick={() => set({ remindDate: monthsAfter(form.date, 12) })}>12 måneder etter</Button>
+                    {form.remindDate && <Button type="button" variant="ghost" className="min-h-10" onClick={() => set({ remindDate: '' })}>Fjern</Button>}
+                  </div>
+                  <p className="text-xs text-muted-foreground">Du velger datoen selv – noen vaksiner har annet intervall enn 12 måneder. Påminnelsen legges i Oppgaver på denne katten.</p>
+                </div>
+              )}
               {form.kind === 'hd' && (
                 <div className="grid grid-cols-2 gap-3">
                   {([['hdLeft', 'Venstre hofte'], ['hdRight', 'Høyre hofte']] as const).map(([field, label]) => (
@@ -201,7 +228,7 @@ export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) 
                     ))}
                   </ul>
                 )}
-                <Button type="button" variant="outline" className="min-h-11" onClick={() => fileRef.current?.click()}><Paperclip className="mr-2 h-4 w-4" />Legg ved rapport</Button>
+                <Button type="button" variant="outline" className="min-h-11" onClick={() => fileRef.current?.click()}><Paperclip className="mr-2 h-4 w-4" />{form.kind === 'passport' ? 'Legg ved bilde av passet' : form.kind === 'vaccination' ? 'Legg ved vaksinasjonsside' : 'Legg ved rapport'}</Button>
                 <input ref={fileRef} type="file" accept="application/pdf,image/*" multiple className="hidden" aria-label="Legg ved rapport" onChange={(e) => addFiles(e.target.files)} />
               </div>
               <PrivacyHint />

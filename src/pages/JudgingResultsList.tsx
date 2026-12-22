@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { ShowTitleProgress } from '@/components/ShowTitleProgress';
 import { ResultsCatIcon } from '@/components/CategoryCatIcons';
 import { Link } from 'react-router-dom';
@@ -56,6 +56,10 @@ export default function JudgingResultsList() {
   const [selectedResult, setSelectedResult] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('results');
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
+  const selectedCatOverview = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (viewMode === 'cats' && selectedCatId) selectedCatOverview.current?.scrollIntoView({ block: 'start' });
+  }, [viewMode, selectedCatId]);
 
   // Get unique results for filter
   const uniqueResults = useMemo(() => {
@@ -313,6 +317,14 @@ export default function JudgingResultsList() {
               <X className="h-3 w-3 mr-1" /> Nullstill
             </Button>
           )}
+          {selectedCatId && (
+            <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => {
+              setExpandedGroups(new Set([selectedCatId]));
+              setViewMode('cats');
+            }}>
+              Se alle resultater for katten <ChevronRight className="h-3 w-3 ml-1" />
+            </Button>
+          )}
         </div>
       )}
 
@@ -443,7 +455,7 @@ export default function JudgingResultsList() {
                 open={expandedGroups.has(group.catId)}
                 onOpenChange={() => toggleGroupExpanded(group.catId)}
               >
-                <div className="stat-card">
+                <div className="stat-card" ref={group.catId === selectedCatId ? selectedCatOverview : undefined}>
                   <CollapsibleTrigger className="w-full">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">

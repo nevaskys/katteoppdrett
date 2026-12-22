@@ -1,4 +1,4 @@
-import { InsuranceNotice, insuranceTaskLink, isInsuranceTask } from '@/components/insurance/InsuranceNotice';
+import { insuranceTaskLink, isInsuranceTask } from '@/components/insurance/InsuranceNotice';
 import { WeightWarningNotice } from '@/components/WeightWarningNotice';
 import { FosterActivityNotice } from '@/components/FosterActivityNotice';
 import { useKittenDeaths } from '@/hooks/useKittenDeaths';
@@ -68,7 +68,6 @@ export default function Dashboard() {
 
       <FosterActivityNotice />
       <WeightWarningNotice litters={activeLitters} />
-      <InsuranceNotice tasks={tasks} />
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         {stats.map(stat => {

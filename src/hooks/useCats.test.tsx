@@ -29,6 +29,14 @@ describe('safe cat creation', () => {
     expect(query.range).toHaveBeenCalledTimes(2);
     expect(query.insert).not.toHaveBeenCalled();
   });
+  it('reuses the cat when an unknown title precedes the same cattery and name', async () => {
+    const query = setup();
+    const { result } = renderHook(() => useAddCat({ reuseExisting: true }), { wrapper });
+    let saved;
+    await act(async () => { saved = await result.current.mutateAsync({ ...cat, name: "HELTNYTITTEL NO*NevaSky's Venus" }); });
+    expect(saved.id).toBe('original');
+    expect(query.insert).not.toHaveBeenCalled();
+  });
   it('does not create a duplicate from the manual cat form', async () => {
     const query = setup();
     const { result } = renderHook(() => useAddCat(), { wrapper });

@@ -141,6 +141,7 @@ export default function JudgingResultForm() {
   const [newShowDate, setNewShowDate] = useState('');
   const [judgeDialogOpen, setJudgeDialogOpen] = useState(false);
   const [showDialogOpen, setShowDialogOpen] = useState(false);
+  const [showCatPicker, setShowCatPicker] = useState(false);
   
   const [isAnalyzingDiploma, setIsAnalyzingDiploma] = useState(false);
   const [isAnalyzingSheet, setIsAnalyzingSheet] = useState(false);
@@ -516,6 +517,9 @@ export default function JudgingResultForm() {
   }
 
   const rating = form.watch('myRating');
+  const selectedCatId = form.watch('catId');
+  const selectedCat = cats.find((cat) => cat.id === selectedCatId);
+  const showDiplomaCat = Boolean(diplomaData?.catName && selectedCatId) && !showCatPicker;
   const isAnalyzing = isAnalyzingDiploma || isAnalyzingSheet;
 
   return (
@@ -755,27 +759,48 @@ export default function JudgingResultForm() {
           </Card>
         </div>
 
-        {/* Cat selection */}
-        <div className="space-y-2">
-          <Label>Katt *</Label>
-          <Select
-            value={form.watch('catId')}
-            onValueChange={(v) => form.setValue('catId', v)}
-            disabled={!!preselectedCatId}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Velg katt" />
-            </SelectTrigger>
-            <SelectContent>
-              {cats.map(cat => (
-                <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {form.formState.errors.catId && (
-            <p className="text-sm text-destructive">{form.formState.errors.catId.message}</p>
-          )}
-        </div>
+        {/* The back side belongs to the cat already read from the front side. */}
+        {showDiplomaCat ? (
+          <div className="space-y-2">
+            <Label>Katt</Label>
+            <div className="rounded-md border bg-muted/40 p-3">
+              <p className="font-medium">{selectedCat?.name || diplomaData?.catName}</p>
+              <p className="text-xs text-muted-foreground">
+                Hentet fra fremsiden. Dommerseddelen bruker samme katt.
+              </p>
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                className="h-auto p-0 pt-2"
+                onClick={() => setShowCatPicker(true)}
+              >
+                Endre katt
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <Label>Katt *</Label>
+            <Select
+              value={selectedCatId}
+              onValueChange={(v) => form.setValue('catId', v)}
+              disabled={!!preselectedCatId}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Velg katt" />
+              </SelectTrigger>
+              <SelectContent>
+                {cats.map(cat => (
+                  <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {form.formState.errors.catId && (
+              <p className="text-sm text-destructive">{form.formState.errors.catId.message}</p>
+            )}
+          </div>
+        )}
 
         {/* Date */}
         <div className="space-y-2">

@@ -5,7 +5,7 @@ export function normalizeCatName(name: string): string {
 
 function withoutTitles(name: string): string {
   return normalizeCatName(name).split(' ').filter((word) =>
-    !/^(?:ch|pr|ic|ip|gic|gip|sc|sp|ec|ep|jw|dvm|dsm|dm)$/.test(word)
+    !/^(?:ch|kch|pr|ic|ip|gic|gip|sc|sp|ec|ep|jw|dvm|dsm|dm)$/.test(word)
   ).join(' ');
 }
 

@@ -9,6 +9,7 @@ describe('diploma cat matching', () => {
   });
   it('recognizes titles without changing the saved name', () => {
     expect(matchCatName([venus], "IC NO*NevaSky's Venus JW DVM")).toBe(venus);
+    expect(matchCatName([venus], "KCH NO*NevaSky's Venus")).toBe(venus);
   });
   it('never selects a different cat from a partial name', () => {
     expect(matchCatName([venus], 'Venus')).toBeUndefined();

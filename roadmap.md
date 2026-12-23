@@ -1,5 +1,10 @@
 # Roadmap
 
+## Venus – juniortittel og rekkefølge
+- [x] Kontrollere NRR/FIFe § 4.2 og § 5.4: JCH krever tre CACJ fra tre ulike dommere før fylte 12 måneder
+- [x] Aldersriktig neste tittel og frist i begge katteoversikter; nyeste resultater først
+- [x] Prøvd på Venus uten å endre data, på mobil og stor skjerm; alle 243 tester bestått
+
 ## Duplikat ved diplomlesing
 - [x] Samle Venus på opprinnelig profil, bevare alle fire resultater
 - [x] Kontrollere apostrofer, mellomrom, titler og ferskt navnesøk med tester og i appen

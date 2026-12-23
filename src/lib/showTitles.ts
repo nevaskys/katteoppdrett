@@ -46,6 +46,15 @@ function addYears(date: string, years: number, days: number): string {
   return new Date(d.getTime() + days * DAY).toISOString().slice(0, 10);
 }
 
+/** Exact calendar-month birthday, including months with fewer days. */
+function addMonths(date: string, months: number): string {
+  const d = new Date(utc(date));
+  const first = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + months, 1));
+  const lastDay = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  first.setUTCDate(Math.min(d.getUTCDate(), lastDay));
+  return first.toISOString().slice(0, 10);
+}
+
 /** Klassenummer: fra resultatet, ellers fra sertifikatet, ellers fra alderen for kattunge og ungdyr. */
 export function classNumber(entry: ShowEntry, awards: Set<Award>, birthDate?: string | null): number | null {
   const m = (entry.className ?? '').match(/^\s*(\d{1,2})/);
@@ -53,9 +62,8 @@ export function classNumber(entry: ShowEntry, awards: Set<Award>, birthDate?: st
   for (const a of awards) if (CLASS_OF_CERT[a]) return CLASS_OF_CERT[a]!;
   if (birthDate && entry.date) {
     if (entry.date < birthDate.slice(0, 10)) return null;
-    const months = (utc(entry.date) - utc(birthDate)) / DAY / 30.4375;
-    if (months < 7) return 12;
-    if (months < 10) return 11;
+    if (entry.date >= addMonths(birthDate, 4) && entry.date < addMonths(birthDate, 8)) return 12;
+    if (entry.date >= addMonths(birthDate, 8) && entry.date < addMonths(birthDate, 12)) return 11;
   }
   return null;
 }
@@ -115,6 +123,8 @@ export interface TitleStep {
   done: boolean;
   /** EMS-koder sertifikatene er registrert med, når det er flere enn én (§ 4.6). */
   emsCodes: string[];
+  /** Juvenile certificates must be won before this birthday. */
+  ageDeadline?: string;
 }
 
 export interface MeritProgress {
@@ -240,10 +250,22 @@ export function titleSummary(entries: ShowEntry[], cat: CatInfo = {}, today = ne
   for (const s of steps) { if (open) s.done = false; if (!s.done) open = true; }
 
   const doneSteps = steps.filter((s) => s.done);
-  const current = doneSteps.length ? doneSteps[doneSteps.length - 1].title : null;
-  const next = steps.find((s) => !s.done) ?? null;
+  let current = doneSteps.length ? doneSteps[doneSteps.length - 1].title : null;
+  let next = steps.find((s) => !s.done) ?? null;
 
-  const juvenile = JUVENILE.map((rule) => buildStep(rule, rows)).filter((s) => s.count > 0);
+  const juvenileSteps = JUVENILE.map((rule, i) => {
+    const start = cat.birthDate ? addMonths(cat.birthDate, i === 0 ? 4 : 8) : undefined;
+    const ageDeadline = cat.birthDate ? addMonths(cat.birthDate, i === 0 ? 8 : 12) : undefined;
+    const step = buildStep(rule, rows.filter(r => !start || r.entry.date >= start && r.entry.date < ageDeadline!));
+    return { ...step, done: step.met || prefix.includes(rule.title), ageDeadline };
+  });
+  const activeJuvenile = cat.birthDate
+    ? today >= addMonths(cat.birthDate, 4) && today < addMonths(cat.birthDate, 8) ? juvenileSteps[0]
+      : today >= addMonths(cat.birthDate, 8) && today < addMonths(cat.birthDate, 12) ? juvenileSteps[1] : undefined
+    : !lastClassed && rows.length ? juvenileSteps.find(s => CLASS_OF_CERT[s.cert] === rows[rows.length - 1].cls) : undefined;
+  if (!current) current = [...juvenileSteps].reverse().find(s => s.done)?.title ?? null;
+  if (activeJuvenile) next = activeJuvenile.done ? null : activeJuvenile;
+  const juvenile = juvenileSteps.filter(s => s.count > 0 || s.done || s === activeJuvenile).reverse();
 
   const bivDates = rows.filter((r) => r.awards.has('BIV') && (r.cls === null || r.cls <= 12)).map((r) => r.entry.date);
   const isBis = (r: Parsed) => r.awards.has('BIS') || r.awards.has('BOS');

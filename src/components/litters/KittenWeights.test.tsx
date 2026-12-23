@@ -17,7 +17,7 @@ vi.mock('@/hooks/useKittens', () => ({ useKittensByLitter: () => ({ data, isLoad
 vi.mock('@/hooks/useKittenWeights', () => ({ useUpdateKittenWeights: () => ({ mutate, isPending: false }) }));
 vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
 
-afterEach(() => { cleanup(); mutate.mockClear(); data[0].weight_log = []; });
+afterEach(() => { cleanup(); mutate.mockClear(); data[0].weight_log = []; vi.useRealTimers(); });
 
 describe('Vektregistrering uten døde kattunger', () => {
   it('registrerer bare de to levende, også når en har komplikasjoner, og beholder død kattunges historikk', () => {
@@ -77,6 +77,8 @@ describe('Vektregistrering uten døde kattunger', () => {
   });
 
   it('beholder andre dagers veiinger når registreringsfanen endrer dagens vekt og tid', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-22T12:00:00Z'));
     data[0].weight_log = [
       { date: '2026-12-22', weight: 101, weights: [100, 101], time: '07:00' },
       { date: '2026-12-23', weight: 110, weights: [108, 110], time: '07:15' },

@@ -46,7 +46,8 @@ interface CatGroup {
 const normJudge = (n: string) => n.trim().toLowerCase().replace(/\s+/g, ' ');
 
 export default function JudgingResultsList() {
-  const { data: results = [], isLoading } = useJudgingResults();
+  const { data: loadedResults = [], isLoading } = useJudgingResults();
+  const results = useMemo(() => [...loadedResults].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)), [loadedResults]);
   const { data: judges = [] } = useJudges();
   const { data: shows = [] } = useShows();
   const { data: cats = [] } = useCats();
@@ -478,7 +479,7 @@ export default function JudgingResultsList() {
                   </CollapsibleTrigger>
                   <CollapsibleContent>
                     <div className="mt-4 pt-4 border-t space-y-1">
-                      <ShowTitleProgress results={group.results} catName={group.catName} />
+                      <ShowTitleProgress results={group.results} catName={group.catName} birthDate={cats.find(cat => cat.id === group.catId)?.birthDate} />
                       {group.results.map(renderResultRow)}
                     </div>
                   </CollapsibleContent>

@@ -38,7 +38,7 @@ export function CatJudgingResults({ catId, catName = 'Katt', birthDate }: CatJud
       ) : (
         <div className="space-y-2">
           <ShowTitleProgress results={results} catName={catName} birthDate={birthDate} />
-          {results.map(result => (
+          {[...results].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).map(result => (
             <Link
               key={result.id}
               to={`/judging-results/${result.id}`}

@@ -15,7 +15,13 @@ function StepLine({ step }: { step: TitleStep }) {
       <p className="text-sm font-medium">
         {step.title}: {step.count} {step.cert}
       </p>
-      <p className="text-sm">{step.met ? 'Kravene er oppfylt' : remainingText(step)}</p>
+      <p className="text-sm">{step.met ? 'Kravene er oppfylt' : step.done ? 'Tittelen er oppnådd' : remainingText(step)}</p>
+      {step.ageDeadline && !step.done && (
+        <p className="text-xs text-muted-foreground">
+          {step.title === 'JCH' ? 'Junior Champion: 8 til under 12 måneder.' : 'Kitten Champion: 4 til under 8 måneder.'}
+          {' '}Sertifikatene må være vunnet før {nbDate(step.ageDeadline)}.
+        </p>
+      )}
       <p className="text-xs text-muted-foreground">
         Dommere: {step.judges} av {judgesNeed}
         {step.count > 0 && ` · Land: ${step.countries.join(', ')}`}
@@ -76,11 +82,11 @@ export function ShowTitleProgress({ results, catName, birthDate }: Props) {
 
       <p className="text-sm">
         {summary.current ? <>Tittel nå: <strong>{summary.current}</strong>. </> : null}
-        {summary.next ? <>Neste tittel: <strong>{summary.next.title}</strong>.</> : 'Høyeste tittel er oppnådd.'}
+        {summary.next ? <>Neste tittel: <strong>{summary.next.title}</strong>.</> : summary.current === 'JCH' || summary.current === 'KCH' ? 'Neste aldersklasse åpner for en ny tittel.' : 'Høyeste tittel er oppnådd.'}
       </p>
 
       {summary.next && <StepLine step={summary.next} />}
-      {summary.juvenile.map((step) => <StepLine key={step.title} step={step} />)}
+      {summary.juvenile.filter(step => step.title !== summary.next?.title).map((step) => <StepLine key={step.title} step={step} />)}
 
       {summary.merits.length > 0 && (
         <ul className="space-y-1 text-sm">
@@ -118,6 +124,7 @@ export function ShowTitleProgress({ results, catName, birthDate }: Props) {
             DSW gjelder bare internasjonale utstillinger.
           </p>
           <p>«Nominert BIS» telles ikke som BIS.</p>
+          <p>KCH og JCH krever tre CACC eller CACJ fra tre forskjellige dommere på tre nasjonale og/eller internasjonale FIFe-utstillinger (§ 4.2). Kattungeklassen er 4 til under 8 måneder; ungdyrklassen er 8 til under 12 måneder (§ 5.4).</p>
           <p>
             DVM krever minst 10 BIV og DSM minst 10 BIS/BOS som voksen. For begge må det gå minst
             2 år og 1 dag mellom første og siste tellende resultat. Det er ikke nok at tiden har gått

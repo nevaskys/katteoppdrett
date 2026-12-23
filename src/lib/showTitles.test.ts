@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseAwards, remainingText, showCountry, titleSummary, type ShowEntry } from './showTitles';
+import { classNumber, parseAwards, remainingText, showCountry, titleSummary, type ShowEntry } from './showTitles';
 
 const e = (date: string, result: string, className: string, judge: string, show = 'NORAK'): ShowEntry =>
   ({ date, result, className, judge, show });
@@ -20,6 +20,35 @@ describe('sertifikater i resultatteksten', () => {
 });
 
 describe('vei til neste tittel', () => {
+  const venus = { name: 'NO*NevaSky’s Venus', birthDate: '2026-02-11' };
+  const junior = [e('2026-11-07', 'EX1 CACJ', '11', 'A'), e('2026-11-08', 'EX1 CACJ', '11', 'B')];
+  it('Venus mangler ett CACJ til JCH før hun fyller 12 måneder, ikke CH', () => {
+    const s = titleSummary(junior, venus, '2026-12-23');
+    expect(s.next).toMatchObject({ title: 'JCH', count: 2, ageDeadline: '2027-02-11' });
+    expect(remainingText(s.next!)).toBe('Mangler 1 CACJ');
+  });
+  it('JCH krever en tredje forskjellig dommer og kan ikke vinnes på 12-månedersdagen', () => {
+    expect(titleSummary([...junior, e('2027-02-10', 'CACJ', '11', 'B')], venus, '2027-02-10').next?.title).toBe('JCH');
+    expect(titleSummary([...junior, e('2027-02-10', 'CACJ', '11', 'C')], venus, '2027-02-10')).toMatchObject({ current: 'JCH', next: null });
+    const expired = titleSummary([...junior, e('2027-02-11', 'CACJ', '11', 'C')], venus, '2027-02-11');
+    expect(expired.next?.title).toBe('CH');
+    expect(expired.juvenile.find(s => s.title === 'JCH')).toMatchObject({ count: 2, done: false });
+  });
+  it('aldersklassene følger eksakte kalendergrenser ved 4, 8 og 12 måneder', () => {
+    for (const [date, cls] of [['2026-06-10', null], ['2026-06-11', 12], ['2026-10-10', 12], ['2026-10-11', 11], ['2027-02-10', 11], ['2027-02-11', null]] as const) {
+      expect(classNumber({ date }, new Set(), venus.birthDate)).toBe(cls);
+    }
+    expect(titleSummary([], venus, '2026-10-10').next?.title).toBe('KCH');
+    expect(titleSummary([], venus, '2026-10-11').next?.title).toBe('JCH');
+  });
+  it('beholder KCH som historikk og viser JCH først uten å kreve KCH for JCH', () => {
+    const kitten = ['A', 'B', 'C'].map((j, i) => e(`2026-08-${10 + i}`, 'CACC', '12', j));
+    const s = titleSummary([...kitten, ...junior], venus, '2026-12-23');
+    expect(s.current).toBe('KCH');
+    expect(s.next?.title).toBe('JCH');
+    expect(s.juvenile.map(s => s.title)).toEqual(['JCH', 'KCH']);
+    expect(titleSummary(junior, { ...venus, name: `JCH ${venus.name}` }, '2026-12-23').current).toBe('JCH');
+  });
   it('CH krever 3 CAC av 3 forskjellige dommere', () => {
     const two = titleSummary([e('2022-04-02', 'EX1 CAC', '9 (Åpen)', 'A'), e('2022-04-09', 'EX1 CAC', '9 (Åpen)', 'B')]);
     expect(two.current).toBeNull();

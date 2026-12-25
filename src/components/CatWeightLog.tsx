@@ -1,5 +1,6 @@
+import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { PrivacyHint } from '@/components/PrivacyHint';
-import { useEnteredBy, useFosterAccount } from '@/hooks/useFoster';
+import { useEnteredBy } from '@/hooks/useFoster';
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { useMutation } from '@tanstack/react-query';
@@ -18,7 +19,7 @@ interface EntryForm { id?: string; date: string; weight: string; notes: string }
 export function CatWeightLog({ catId }: { catId: string }) {
   const refresh = useRefreshCatWeights();
   const [form, setForm] = useState<EntryForm | null>(null);
-  const { isFoster } = useFosterAccount();
+  const { isFoster } = useFosterAccess();
   const enteredBy = useEnteredBy();
   const { data: rows = [], isLoading, isError, refetch } = useCatWeightEntries(catId);
   const save = useMutation({

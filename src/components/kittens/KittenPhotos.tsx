@@ -1,4 +1,4 @@
-import { useFosterAccount } from '@/hooks/useFoster';
+import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { useRef, useState } from 'react';
 import { Camera, ImagePlus, Loader2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -19,7 +19,7 @@ export function KittenPhotos({ kittenId, kittenName, photos, loading }: Props) {
   const [open, setOpen] = useState<KittenPhoto | null>(null);
   const add = useAddKittenPhotos();
   const remove = useRemoveKittenPhoto();
-  const { isFoster } = useFosterAccount();
+  const { isFoster } = useFosterAccess();
 
   const handleFiles = (list: FileList | null) => {
     const files = Array.from(list ?? []);

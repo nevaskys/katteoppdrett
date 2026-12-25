@@ -1,4 +1,4 @@
-import { useFosterAccount } from '@/hooks/useFoster';
+import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { useState } from 'react';
 import { Plus, Loader2, Cat, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -49,7 +49,7 @@ export function QuickKittenEditor({ litterId, birthDate, primary }: QuickKittenE
   const [open, setOpen] = useState(false);
   const { data: existingKittens = [], isLoading, isSuccess } = useKittensByLitter(litterId);
   const saveKittens = useSaveKittens();
-  const { isFoster } = useFosterAccount();
+  const { isFoster } = useFosterAccess();
   const updateLitter = useUpdateLitterNew();
   const [kittens, setKittens] = useState<LocalKitten[]>([]);
   const [date, setDate] = useState('');

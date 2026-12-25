@@ -1,4 +1,4 @@
-import { useFosterAccount } from '@/hooks/useFoster';
+import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -20,7 +20,7 @@ export function LitterMotherWeight({ litter }: { litter: Litter }) {
 }
 
 function SharedMotherWeight({ litter }: { litter: Litter }) {
-  const { isFoster } = useFosterAccount();
+  const { isFoster } = useFosterAccess();
   const { data: rows = [], isLoading, isError, refetch } = useCatWeightEntries(litter.motherId);
   const refresh = useRefreshCatWeights();
   const [draft, setDraft] = useState<{ original: SharedCatWeight[]; entries: MotherWeightEntry[] } | null>(null);
@@ -68,7 +68,7 @@ function SharedMotherWeight({ litter }: { litter: Litter }) {
 }
 
 function LegacyMotherWeight({ litter }: { litter: Litter }) {
-  const { isFoster } = useFosterAccount();
+  const { isFoster } = useFosterAccess();
   const [draft, setDraft] = useState<MotherWeightEntry[] | null>(null);
   const update = useUpdateLitterNew();
   const entries = [...(litter.motherWeightLog ?? [])].sort((a, b) => b.date.localeCompare(a.date));

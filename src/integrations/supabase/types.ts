@@ -1587,6 +1587,10 @@ export type Database = {
         Args: { _litter_id: string }
         Returns: undefined
       }
+      read_shared_judging_results: {
+        Args: { _cat_id?: string; _result_id?: string }
+        Returns: Json
+      }
       request_more_ai_readings: {
         Args: Record<PropertyKey, never>
         Returns: undefined

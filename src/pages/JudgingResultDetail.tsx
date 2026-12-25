@@ -62,9 +62,10 @@ export default function JudgingResultDetail() {
     <div className="space-y-6">
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="icon" asChild>
-          <Link to="/judging-results"><ArrowLeft className="h-5 w-5" /></Link>
+          <Link to={result.sharedReadOnly ? `/cats/${result.catId}` : "/judging-results"}><ArrowLeft className="h-5 w-5" /></Link>
         </Button>
         <h1 className="page-title flex-1">Utstillingsresultat</h1>
+        {!result.sharedReadOnly && <>
         <Button variant="outline" asChild>
           <Link to={`/judging-results/${result.id}/edit`}>
             <Edit className="h-4 w-4 mr-2" /> Rediger
@@ -89,6 +90,7 @@ export default function JudgingResultDetail() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+        </>}
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6">

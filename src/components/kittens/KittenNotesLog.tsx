@@ -1,4 +1,5 @@
-import { useEnteredBy, useFosterAccount } from '@/hooks/useFoster';
+import { useFosterAccess } from '@/hooks/useFosterAccess';
+import { useEnteredBy } from '@/hooks/useFoster';
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -23,7 +24,7 @@ export function KittenNotesLog({ kittenId, compact = false }: { kittenId: string
   const qc = useQueryClient();
   const key = ['kitten-notes', kittenId];
   const [form, setForm] = useState<NoteForm | null>(null);
-  const { isFoster } = useFosterAccount();
+  const { isFoster } = useFosterAccess();
   const enteredBy = useEnteredBy();
   const { data: rows = [], isLoading, isError, refetch } = useQuery({
     queryKey: key,

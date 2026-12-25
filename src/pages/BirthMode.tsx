@@ -1,4 +1,4 @@
-import { useFosterAccount } from '@/hooks/useFoster';
+import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { format } from 'date-fns';
@@ -172,7 +172,7 @@ function BirthModeEditor({ litter }: { litter: Litter }) {
 
   const summary = birthSummary(log, now);
   const readOnly = !!log.endedAt || litter.status !== 'pending';
-  const { isFoster } = useFosterAccount();
+  const { isFoster } = useFosterAccess();
   const birthDate = birthDateOf(log);
   // Once the birth is over the day is the one the first kitten was born on, not today's.
   const day = gestationDay(

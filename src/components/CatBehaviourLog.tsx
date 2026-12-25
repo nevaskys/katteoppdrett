@@ -1,4 +1,5 @@
-import { useEnteredBy, useFosterAccount } from '@/hooks/useFoster';
+import { useFosterAccess } from '@/hooks/useFosterAccess';
+import { useEnteredBy } from '@/hooks/useFoster';
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -26,7 +27,7 @@ export function CatBehaviourLog({ catId, isMale }: { catId: string; isMale: bool
   const key = ['cat-behaviour', catId];
   const title = isMale ? 'Adferd' : 'Løpetid og adferd';
   const [form, setForm] = useState<BehaviourForm | null>(null);
-  const { isFoster } = useFosterAccount();
+  const { isFoster } = useFosterAccess();
   const enteredBy = useEnteredBy();
   const { data: rows = [], isLoading, isError, refetch } = useQuery({
     queryKey: key,

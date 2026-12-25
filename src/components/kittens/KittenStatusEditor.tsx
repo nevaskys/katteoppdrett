@@ -1,4 +1,4 @@
-import { useFosterAccount } from '@/hooks/useFoster';
+import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
@@ -22,7 +22,7 @@ export function KittenStatusEditor({ kitten }: { kitten: StatusKitten }) {
   const [description, setDescription] = useState(kitten.complication_notes ?? '');
   const [buyer, setBuyer] = useState(kitten.reserved_by ?? '');
   const update = useUpdateKitten();
-  const { isFoster } = useFosterAccount();
+  const { isFoster } = useFosterAccess();
   const current = statusChoice(kitten);
   const canKeep = canKeepKitten(kitten.name, kitten.gender);
   return (

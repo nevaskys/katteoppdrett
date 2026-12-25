@@ -1,5 +1,5 @@
+import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { PrivacyHint } from '@/components/PrivacyHint';
-import { useFosterAccount } from '@/hooks/useFoster';
 import { useState } from 'react';
 import { kittenStatus } from '@/lib/kittenStatus';
 import { useParams, useNavigate, Link } from 'react-router-dom';
@@ -99,7 +99,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
   const createLitterMutation = useCreateLitter();
   const updateLitterMutation = useUpdateLitterNew();
   const saveKittensMutation = useSaveKittens();
-  const { isFoster } = useFosterAccount();
+  const { isFoster } = useFosterAccess();
   
   const [motherWeightLog, setMotherWeightLog] = useState<MotherWeightEntry[]>(() => existingLitter?.motherWeightLog ?? []);
   const [pregnancyNotesLog, setPregnancyNotesLog] = useState<PregnancyNoteEntry[]>(() => existingLitter?.pregnancyNotesLog ?? []);

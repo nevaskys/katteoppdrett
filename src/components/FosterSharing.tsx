@@ -30,8 +30,8 @@ export function FosterSharing({ catId, catName }: { catId: string; catName: stri
         </Button>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        Fôrverten får egen innlogging og ser bare {catName} og kullene hennes. Hun kan legge inn og endre, men ikke slette.
-        Kjøpere, venteliste, økonomi og de andre kattene dine vises ikke.
+        Fôrverten får tilgang til {catName} og kullene hennes. Fôrverten kan legge inn og endre, men ikke slette.
+        Kjøpere, venteliste, økonomi og de andre kattene dine vises ikke. Har fôrverten allerede konto, brukes den samme kontoen.
       </p>
       {isLoading ? <p role="status" className="mt-3 text-sm text-muted-foreground">Henter delinger…</p> : isError ? (
         <div className="mt-3 flex flex-wrap items-center gap-2"><p className="text-sm text-destructive">Kunne ikke hente delingene.</p><Button variant="outline" onClick={() => refetch()}>Prøv igjen</Button></div>
@@ -57,7 +57,7 @@ export function FosterSharing({ catId, catName }: { catId: string; catName: stri
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Del {catName} med fôrvert</DialogTitle>
-            <DialogDescription>Fôrverten får en invitasjon på e-post og velger selv passord.</DialogDescription>
+            <DialogDescription>Har fôrverten allerede konto, blir katten tilgjengelig på den kontoen. Nye fôrverter får en invitasjon på e-post og velger selv passord.</DialogDescription>
           </DialogHeader>
           {form && (
             <form className="space-y-4" onSubmit={(e) => {

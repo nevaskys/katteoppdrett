@@ -23,3 +23,7 @@ vi.mock('@/hooks/useFoster', () => ({
   useInviteFoster: () => ({ mutate: () => undefined, isPending: false }),
   useRevokeFoster: () => ({ mutate: () => undefined, isPending: false }),
 }));
+
+vi.mock('@/hooks/useFosterAccess', () => ({
+  useFosterAccess: () => ({ isFoster: false, userId: 'user', isLoading: false }),
+}));

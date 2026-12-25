@@ -1,4 +1,5 @@
-import { useEnteredBy, useFosterAccount } from '@/hooks/useFoster';
+import { useFosterAccess } from '@/hooks/useFosterAccess';
+import { useEnteredBy } from '@/hooks/useFoster';
 import { isDeadKitten, kittenCountLabel } from '@/lib/kittenCounts';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
@@ -35,7 +36,7 @@ export default function LitterKittens() {
   const { data: litter, isLoading: litterLoading } = useLitterById(id);
   const { data: kittens = [], isLoading: kittensLoading, isFetching, isFetchedAfterMount, isError, refetch } = useKittensByLitter(id, { prepareFromLitter: true });
   const { data: photos, isLoading: photosLoading } = useKittenPhotos(kittens);
-  const { isFoster } = useFosterAccount();
+  const { isFoster } = useFosterAccess();
   const enteredBy = useEnteredBy();
 
   // A saved zero count is already complete, even while the empty-list editor refetches. A shorter list

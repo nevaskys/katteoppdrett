@@ -65,7 +65,7 @@ export default function PrivacyPage() {
           </p>
           <p>
             Unntaket er når du selv deler en hunnkatt med en fôrvert. Da ser fôrverten den katten og kullene hennes:
-            kattunger, vekt, notater, bilder av kattungene og fødselslogg. Fôrverten kan legge inn og endre, men ikke
+            kattunger, vekt, notater, bilder av kattungene, fødselslogg og utstillingsresultater for den delte katten. Fôrverten kan legge inn og endre, men ikke
             slette. Kjøpere, venteliste, økonomi, kvitteringer, helserapporter og de andre kattene dine vises ikke. Du
             kan trekke tilgangen tilbake når som helst.
           </p>
@@ -78,9 +78,10 @@ export default function PrivacyPage() {
             eller endrer.
           </p>
           <p>
-            Når oppdretteren trekker tilgangen tilbake og ingenting lenger er delt med deg, sletter vi kontoen din,
-            navnet og e-postadressen. Det du har registrert om katten og kullene blir værende hos oppdretteren, uten
-            navnet ditt.
+            Når oppdretteren trekker tilgangen tilbake, slettes navnet og e-postadressen fra delingen.
+            Har du en egen oppdretterkonto fra før, beholder du kontoen og dine egne registreringer.
+            En konto opprettet bare for fôrvertdeling slettes når ingenting lenger er delt med den.
+            Det du har registrert om katten og kullene blir værende hos oppdretteren, uten navnet ditt.
           </p>
         </Section>
 

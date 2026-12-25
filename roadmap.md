@@ -20,11 +20,11 @@
 
 - [x] Sammendrag til ny eier: knapp på kullet og hver kattunge, PDF, valg av innhold (notater bare når valgt)
 - [x] Løpetid på hunnkatter (tegn, tidspunkt, observasjoner som markering) og adferd hos fertil hannkatt (f.eks. markering)
-- [ ] Deling med fôrvert: delt hunnkatt og kullene hennes (kattunger, vekt, notater, fødselslogg), invitasjon på e-post med egen innlogging, bare legge inn/redigere (ikke slette), tilgang kan trekkes, vis hvem som la inn hva, personverntekst og påminnelse ved notatfelt; kjøpere, venteliste, økonomi og andre katter skjult – venter på svar fra eier om fôrverten bare skal se det delte eller også ha egne katter
+- [ ] Deling med fôrvert: delt hunnkatt og kullene hennes (kattunger, vekt, notater, fødselslogg), invitasjon på e-post med egen innlogging, bare legge inn/redigere (ikke slette), tilgang kan trekkes, vis hvem som la inn hva, personverntekst og påminnelse ved notatfelt; kjøpere, venteliste, økonomi og andre katter skjult – nye fôrvertkontoer ser bare det delte, eksisterende oppdretterkontoer beholder egne katter
 
 ## Deling med fôrvert (ferdig)
 - [x] Tilgangsregler, invitasjon/tilbaketrekking, fôrvertens visning, «Lagt inn av …», påminnelse og personverntekst – prøvd i appen med testbruker
-- [ ] Senere (etter testperioden): vurdere om fôrvert også skal kunne ha egne katter
+- [x] Eksisterende oppdretterkontoer kan også motta delte katter (eiers nye valg 25.12.2026)
 - [ ] Ikke prøvd: selve invitasjons-e-posten til en ny adresse
 
 ## Økonomi
@@ -35,3 +35,11 @@
 - [x] Forsikring på katt, kull og kattunge, forslag fra dokument med godkjenning, vilkårsversjoner, påminnelser, kvittering per kattunge, kobling til Økonomi – prøvd på mobil
 - [ ] Venter på svar fra eier: egen kalenderside for oppgaver og frister (appen har ingen kalender eller varslingssenter i dag)
 - [ ] Ikke prøvd: lesing av PDF, flytting av påminnelsesdato, redigering av en lagret forsikring, fôrvertens visning
+
+## Eksisterende konto som fôrvert
+- [x] Tillate deling til eksisterende konto uten å gjøre den til fôrvertkonto eller slette den ved tilbaketrekking
+- [x] Beholde fôrvertbegrensningene på delte sider, egne funksjoner uendret; handler- og visningstester med simulerte tjenester
+- [x] Svare på utstillingstilgang: deling gir ikke tilgang til eierens utstillingsresultater; egne resultater beholdes
+- [x] Gi fôrvert lesetilgang til utstilling på den delte katten; begrenset lesefunksjon i Lovable Cloud, kontrollert på mobil og stor skjerm med simulerte data
+- [ ] Avventer eierens svar om fôrverten også skal kunne legge til og redigere utstillingsresultater
+- [ ] Ikke prøvd: ekte deling og tilbaketrekking med to innloggede personer; ingen ekte delinger er opprettet under testen

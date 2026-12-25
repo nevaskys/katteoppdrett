@@ -10,6 +10,13 @@ describe('fôrvertens tilgang', () => {
       expect(fosterMayOpen(path)).toBe(false);
     }
   });
+  it('åpner et resultat, men ikke hele utstillingsmodulen eller resultatredigering', () => {
+    const id = '12345678-1234-1234-1234-123456789abc';
+    expect(fosterMayOpen(`/judging-results/${id}`)).toBe(true);
+    expect(fosterMayOpen(`/judging-results/${id}/edit`)).toBe(false);
+    expect(fosterMayOpen('/judging-results/new')).toBe(false);
+    expect(fosterMayOpen('/judging-results')).toBe(false);
+  });
   it('kan ikke legge til eller redigere selve katten', () => {
     expect(fosterMayOpen('/cats/new')).toBe(false);
     expect(fosterMayOpen('/cats/abc/edit')).toBe(false);

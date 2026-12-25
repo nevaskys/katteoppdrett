@@ -1,5 +1,6 @@
+import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { InsuranceSection } from '@/components/insurance/InsuranceSection';
-import { useEnteredBy, useFosterAccount } from '@/hooks/useFoster';
+import { useEnteredBy } from '@/hooks/useFoster';
 import { useKittensByLitter } from '@/hooks/useKittens';
 import { OwnerSummaryButton } from '@/components/summary/OwnerSummaryButton';
 import { useKittenDeaths } from '@/hooks/useKittenDeaths';
@@ -63,7 +64,7 @@ export default function LitterDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: litter, isLoading: litterLoading } = useLitterById(id);
-  const { isFoster: receiptsHidden } = useFosterAccount();
+  const { isFoster: receiptsHidden } = useFosterAccess();
   // Receipts are the breeder's own; a foster home never asks for them.
   const receiptUrls = useReceiptUrls(receiptsHidden ? [] : litter?.images ?? []);
   const { data: cats = [], isLoading: catsLoading } = useCats();
@@ -72,7 +73,7 @@ export default function LitterDetail() {
   const { data: fatherFull } = useCat(litter?.fatherId || undefined);
   const deleteLitterMutation = useDeleteLitterNew();
   const updateStatusMutation = useUpdateLitterStatus();
-  const { isFoster } = useFosterAccount();
+  const { isFoster } = useFosterAccess();
   const enteredBy = useEnteredBy();
   
   // Birth guide state (local for now - could be persisted later)

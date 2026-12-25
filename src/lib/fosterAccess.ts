@@ -3,6 +3,7 @@
 /** A foster home works only with the shared cat and her litters; it never adds or edits a cat. */
 export function fosterMayOpen(path: string): boolean {
   if (path === '/cats/new' || /^\/cats\/[^/]+\/edit\/?$/.test(path)) return false;
+  if (/^\/judging-results\/[0-9a-f-]{36}\/?$/i.test(path)) return true;
   return /^\/(cats|litters)(\/|$)/.test(path);
 }
 
@@ -21,4 +22,9 @@ export function enteredByLabel(
   const name = people[createdBy];
   if (name) return `${verb} av ${name}`;
   return viewerIsFoster ? `${verb} av en annen` : `${verb} av tidligere fôrvert`;
+}
+
+/** Unknown ownership stays restricted until the owner-only read has completed. */
+export function sharedRecordAccess(fosterOnly: boolean, me: string | null, owner: string | null | undefined, hasRecord: boolean) {
+  return fosterOnly || (hasRecord && (!me || !owner || owner !== me));
 }

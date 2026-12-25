@@ -1,12 +1,13 @@
+import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useFosterAccount, useFosterShares } from '@/hooks/useFoster';
+import { useFosterShares } from '@/hooks/useFoster';
 
 /** Shown at note fields on things a foster home can read, once the breeder shares a cat. */
 function FosterNoteHint() {
   const { data: shares = [] } = useFosterShares();
-  const { isFoster } = useFosterAccount();
+  const { isFoster } = useFosterAccess();
   if (isFoster) {
     return (
       <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">

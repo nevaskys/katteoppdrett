@@ -516,6 +516,13 @@ export default function JudgingResultForm() {
     );
   }
 
+  if (existingResult?.sharedReadOnly) {
+    return <div className="empty-state">
+      <p>Du har lesetilgang til utstillingsresultatene for denne katten.</p>
+      <Button asChild className="mt-4"><Link to={`/cats/${existingResult.catId}`}>Tilbake til katten</Link></Button>
+    </div>;
+  }
+
   const rating = form.watch('myRating');
   const selectedCatId = form.watch('catId');
   const selectedCat = cats.find((cat) => cat.id === selectedCatId);

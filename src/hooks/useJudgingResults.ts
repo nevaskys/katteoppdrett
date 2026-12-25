@@ -21,6 +21,7 @@ export interface Show {
 }
 
 export interface JudgingResult {
+  sharedReadOnly?: boolean;
   id: string;
   catId: string;
   judgeId?: string;
@@ -207,10 +208,15 @@ export function useAddShow() {
 }
 
 // Judging Results hooks
-export function useJudgingResults(catId?: string) {
+export function useJudgingResults(catId?: string, options: { shared?: boolean } = {}) {
   return useQuery({
-    queryKey: ['judging-results', catId],
+    queryKey: ['judging-results', catId, !!options.shared],
     queryFn: async () => {
+      if (options.shared && catId) {
+        const { data, error } = await supabase.rpc('read_shared_judging_results', { _cat_id: catId });
+        if (error) throw error;
+        return (data as unknown as DbJudgingResult[]).map(row => ({ ...dbToJudgingResult(row), sharedReadOnly: true }));
+      }
       let query = supabase
         .from('judging_results')
         .select(`
@@ -248,7 +254,11 @@ export function useJudgingResult(id: string | undefined) {
         .eq('id', id)
         .maybeSingle();
       if (error) throw error;
-      return data ? dbToJudgingResult(data as DbJudgingResult) : null;
+      if (data) return dbToJudgingResult(data as DbJudgingResult);
+      const { data: shared, error: sharedError } = await supabase.rpc('read_shared_judging_results', { _result_id: id });
+      if (sharedError) throw sharedError;
+      const rows = shared as unknown as DbJudgingResult[];
+      return rows[0] ? { ...dbToJudgingResult(rows[0]), sharedReadOnly: true } : null;
     },
     enabled: !!id,
   });

@@ -1,10 +1,10 @@
+import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Cat, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { useFosterAccount } from '@/hooks/useFoster';
 import { useUpdateKitten } from '@/hooks/useKittens';
 import { canKeepKitten } from '@/lib/kittenStatus';
 import { announceKittenSave } from '@/lib/keptKitten';
@@ -12,7 +12,7 @@ import { announceKittenSave } from '@/lib/keptKitten';
 interface Props { id: string; litterId: string; name: string | null; gender: string | null; status: string | null }
 
 export function KeepKittenControl({ id, litterId, name, gender, status }: Props) {
-  const { isFoster } = useFosterAccount();
+  const { isFoster } = useFosterAccess();
   const valid = canKeepKitten(name, gender);
   const { data: cat } = useQuery({
     queryKey: ['kitten-cat', id],

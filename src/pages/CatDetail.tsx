@@ -1,6 +1,6 @@
+import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { InsuranceSection } from '@/components/insurance/InsuranceSection';
 import { FosterSharing } from '@/components/FosterSharing';
-import { useFosterAccount } from '@/hooks/useFoster';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Edit, Trash2, Archive, ArchiveRestore, Cat as CatIcon, Loader2 } from 'lucide-react';
 import { useCat, useDeleteCat, useSetCatRetired } from '@/hooks/useCats';
@@ -30,7 +30,7 @@ export default function CatDetail() {
   const { data: cat, isLoading } = useCat(id);
   const deleteCatMutation = useDeleteCat();
   const setRetired = useSetCatRetired();
-  const { isFoster } = useFosterAccount();
+  const { isFoster } = useFosterAccess();
 
   if (isLoading) {
     return (
@@ -185,7 +185,7 @@ export default function CatDetail() {
           <CatLitters catId={cat.id} isMale={cat.gender === 'male'} />
           {!isFoster && <CatMatingLog catId={cat.id} isMale={cat.gender === 'male'} />}
           {/* Judging Results Section */}
-          {!isFoster && <CatJudgingResults catId={cat.id} catName={cat.name} birthDate={cat.birthDate || undefined} />}
+          <CatJudgingResults catId={cat.id} catName={cat.name} birthDate={cat.birthDate || undefined} />
         </div>
       </div>
     </div>

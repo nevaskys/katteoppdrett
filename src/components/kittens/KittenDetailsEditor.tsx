@@ -1,5 +1,5 @@
+import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { PrivacyHint } from '@/components/PrivacyHint';
-import { useFosterAccount } from '@/hooks/useFoster';
 import { useState } from 'react';
 import { Pencil } from 'lucide-react';
 import { toast } from 'sonner';
@@ -33,7 +33,7 @@ export function KittenDetailsEditor({ kitten }: { kitten: DbKitten }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(() => formOf(kitten));
   const update = useUpdateKitten();
-  const { isFoster } = useFosterAccount();
+  const { isFoster } = useFosterAccess();
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
   const canKeep = canKeepKitten(form.name, form.gender);
 

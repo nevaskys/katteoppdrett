@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
+import { fosterRecipientPlan, shouldRemoveFosterAccount } from "./recipient.ts";
 
 const BodySchema = z.discriminatedUnion("action", [
   z.object({
@@ -57,7 +58,7 @@ Deno.serve(async (req) => {
       let accountRemoved = false;
       const { count } = await admin.from("foster_shares").select("id", { count: "exact", head: true }).eq("foster_user_id", share.foster_user_id);
       const { data: fosterOnly } = await admin.from("foster_accounts").select("user_id").eq("user_id", share.foster_user_id).maybeSingle();
-      if ((count ?? 0) === 0 && fosterOnly) {
+      if (shouldRemoveFosterAccount(count, !!fosterOnly)) {
         const { error: userError } = await admin.auth.admin.deleteUser(share.foster_user_id);
         if (userError) console.error(`could not remove foster account: ${userError.message}`);
         else {
@@ -74,15 +75,13 @@ Deno.serve(async (req) => {
 
     const { data: existingId, error: lookupError } = await admin.rpc("user_id_by_email", { _email: body.email });
     if (lookupError) throw lookupError;
-    let fosterId = existingId as string | null;
+    const plan = fosterRecipientPlan(existingId as string | null, userId);
+    if (plan.error) return json({ error: plan.error }, 400);
+    let fosterId = plan.userId;
     let invited = false;
 
-    if (fosterId) {
-      if (fosterId === userId) return json({ error: "Du kan ikke dele med deg selv" }, 400);
-      const { data: isFoster } = await admin.from("foster_accounts").select("user_id").eq("user_id", fosterId).maybeSingle();
-      // In the test period a foster home sees only what is shared and has no cattery of their own.
-      if (!isFoster) return json({ error: "Denne e-postadressen har allerede en egen oppdretterkonto, og kan ikke være fôrvert i testperioden. Bruk en annen e-postadresse." }, 409);
-    } else {
+    // Existing accounts keep their own cats, sign-in and account type.
+    if (plan.invite) {
       const { data: created, error: inviteError } = await admin.auth.admin.inviteUserByEmail(body.email, { redirectTo: body.redirectTo });
       if (inviteError || !created?.user) {
         console.error(`foster invite failed: ${inviteError?.message}`);

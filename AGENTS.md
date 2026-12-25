@@ -27,7 +27,9 @@
 - Cat health records: `cat_health_records`, files in private `cat-health-files` under `<user id>/`. Why: the cat form resaves `health_tests` whole.
 - A vaccine's `remind_date` is mirrored into `tasks` (`health_record_id`) by the `sync_vaccine_reminder` trigger; the app never writes that task itself. Why: one reminder per vaccine that follows edits and deletes.
 - Buyers live in owner-only `kitten_private`/`litter_private` (`src/hooks/buyerInfo.ts`); `kittens.reserved_by`/`litters.buyers_info` are write-only. Why: fosters never get buyers.
-- Fosters (`foster_shares`, service-role writes) may read, add and edit, never delete, the shared cat's rows; a trigger fills `foster_activity` for the overview notice. No e-mail.
+- Fosters (`foster_shares`) may add/edit, never delete, shared rows; `useFosterAccess` follows record ownership, account-only navigation stays in `useFosterAccount`. Existing recipients keep their account; only newly invited foster-only accounts may be removed. Why: sharing must not replace breeder access; `foster_activity` keeps owner notices.
 - Insurance lives in owner-only `insurance_policies` (scope cat/litter/kitten) with rules in `src/lib/insurance.ts`; there is no field for policy, customer or national ID numbers, and `parse-insurance` only returns suggestions that `InsuranceDialog` makes the breeder approve. Why: data minimisation, and nothing read by AI is saved unchecked.
 - Insurance terms are rows in `insurance_terms` with no UPDATE grant; a new upload is a new row. Why: earlier versions must stay findable.
 - Insurance and litter reminders are `tasks` rows written by the `sync_insurance_reminders` and `sync_litter_insurance_tasks` triggers (`auto_kind`, per-kitten ticks in `checked_ids`); the app only moves their date or ticks them. Why: one reminder per date that follows edits, and a date the breeder moved is not overwritten.
+
+- Shared exhibition reads use `read_shared_judging_results`, restricted to the current recipient and shared cat, projecting only judge/show identification; write access stays owner-only. Why: sharing results must not expose private judge/show notes.

@@ -8,3 +8,13 @@ export const catSearchPattern = (value: string) => `%${value.trim().replace(/\\/
 export const catOrderLabels = (sort: CatSort) => sort === 'birth'
   ? ['Eldste først', 'Yngste først']
   : sort === 'name' ? ['A–Å', 'Å–A'] : ['Hunnkatter først', 'Hannkatter først'];
+
+/** Sort only the supplied section, leaving the source and all other sections untouched. */
+export function sortCatSection<T extends { id: string; name: string; birthDate: string; gender: string }>(cats: T[], sort: CatSort, descending: boolean): T[] {
+  return [...cats].sort((a,b)=>{
+    const av=sort==='birth'?a.birthDate:sort==='gender'?a.gender:a.name;
+    const bv=sort==='birth'?b.birthDate:sort==='gender'?b.gender:b.name;
+    if(sort==='birth' && (!av||!bv)) return av ? -1 : bv ? 1 : a.name.localeCompare(b.name,'nb') || a.id.localeCompare(b.id);
+    return av.localeCompare(bv,'nb')*(descending?-1:1) || a.name.localeCompare(b.name,'nb') || a.id.localeCompare(b.id);
+  });
+}

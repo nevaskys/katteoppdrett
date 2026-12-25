@@ -7,7 +7,7 @@ import { ChevronDown } from 'lucide-react';
 import { Plus, Cat as CatIcon, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useCatBrowser } from '@/hooks/useCats';
-import { CAT_SORTS, catSortOf, catOrderLabels } from '@/lib/catBrowsing';
+import { CAT_SORTS, CatSort, catSortOf, catOrderLabels, sortCatSection } from '@/lib/catBrowsing';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -42,13 +42,27 @@ function useLitterLettersByCat() {
   });
 }
 
+function SectionSort({ section, sort, descending, change }: { section: string; sort: CatSort; descending: boolean; change: (key: string,value: string)=>void }) {
+  const prefix=section==='Mine katter'?'':section==='Andre oppdretteres katter'?'borrowed':'retired';
+  const sortKey=prefix?`${prefix}Sort`:'sort';
+  const directionKey=prefix?`${prefix}Direction`:'direction';
+  return <div className="grid gap-3 sm:grid-cols-2">
+    <div className="space-y-1"><Label htmlFor={`${sortKey}-select`}>Sorter etter</Label><Select value={sort} onValueChange={v=>change(sortKey,v)}><SelectTrigger id={`${sortKey}-select`} aria-label={`Sorter etter – ${section}`}><SelectValue /></SelectTrigger><SelectContent>{Object.entries(CAT_SORTS).map(([value,label])=><SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></div>
+    <div className="space-y-1"><Label htmlFor={`${directionKey}-select`}>Rekkefølge</Label><Select value={descending?'desc':'asc'} onValueChange={v=>change(directionKey,v)}><SelectTrigger id={`${directionKey}-select`} aria-label={`Rekkefølge – ${section}`}><SelectValue /></SelectTrigger><SelectContent>{catOrderLabels(sort).map((label,i)=><SelectItem key={i} value={i?'desc':'asc'}>{label}</SelectItem>)}</SelectContent></Select></div>
+  </div>;
+}
+
 export default function CatsList() {
   const { isFoster } = useFosterAccount();
   const [params, setParams] = useSearchParams();
   const search = params.get('q') || '';
   const sort = catSortOf(params.get('sort'));
   const descending = params.get('direction') === 'desc';
-  const { data, isLoading, isError, refetch } = useCatBrowser(search, sort, descending);
+  const borrowedSort=catSortOf(params.get('borrowedSort'));
+  const borrowedDescending=params.get('borrowedDirection')==='desc';
+  const retiredSort=catSortOf(params.get('retiredSort'));
+  const retiredDescending=params.get('retiredDirection')==='desc';
+  const { data, isLoading, isError, refetch } = useCatBrowser(search, 'name', false);
   const cats = data?.cats ?? [];
   const change = (key: string, value: string) => setParams(previous => {
     const next = new URLSearchParams(previous);
@@ -60,9 +74,9 @@ export default function CatsList() {
 
   const [showRetired, setShowRetired] = useState(false);
   const [showBorrowed, setShowBorrowed] = useState(false);
-  const retiredCats = cats.filter(cat => cat.retired);
-  const borrowedCats = cats.filter(cat => !cat.retired && cat.loanStatus === 'borrowed');
-  const active = cats.filter(cat => !cat.retired && cat.loanStatus !== 'borrowed');
+  const retiredCats = sortCatSection(cats.filter(cat => cat.retired),retiredSort,retiredDescending);
+  const borrowedCats = sortCatSection(cats.filter(cat => !cat.retired && cat.loanStatus === 'borrowed'),borrowedSort,borrowedDescending);
+  const active = sortCatSection(cats.filter(cat => !cat.retired && cat.loanStatus !== 'borrowed'),sort,descending);
   const femaleCats = active.filter(cat => cat.gender === 'female');
   const maleCats = active.filter(cat => cat.gender === 'male');
 
@@ -117,10 +131,9 @@ export default function CatsList() {
         </Button>}
       </div>
 
-      <div className="grid gap-3 rounded-lg border bg-card p-3 sm:grid-cols-3">
+      <div className="grid gap-3 rounded-lg border bg-card p-3 sm:grid-cols-3" aria-label="Sortering av mine katter">
         <div className="space-y-1"><Label htmlFor="cat-search">Søk etter katt</Label><Input id="cat-search" type="search" placeholder="Søk på kattens navn" value={search} onChange={e => change('q', e.target.value)} /></div>
-        <div className="space-y-1"><Label htmlFor="cat-sort">Sorter etter</Label><Select value={sort} onValueChange={v => change('sort', v)}><SelectTrigger id="cat-sort"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(CAT_SORTS).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></div>
-        <div className="space-y-1"><Label htmlFor="cat-order">Rekkefølge</Label><Select value={descending ? 'desc' : 'asc'} onValueChange={v => change('direction', v)}><SelectTrigger id="cat-order"><SelectValue /></SelectTrigger><SelectContent>{catOrderLabels(sort).map((label,i) => <SelectItem key={i} value={i ? 'desc' : 'asc'}>{label}</SelectItem>)}</SelectContent></Select></div>
+        <div className="sm:col-span-2"><SectionSort section="Mine katter" sort={sort} descending={descending} change={change}/></div>
       </div>
       {isLoading ? <div role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" />Henter katter…</div> : isError ? <div role="alert" className="space-y-2"><p>Kunne ikke hente kattene.</p><Button variant="outline" onClick={() => refetch()}>Prøv igjen</Button></div> : cats.length === 0 && !!search ? <div className="empty-state"><p>Ingen katter passer til søket.</p><Button variant="outline" onClick={() => change('q', '')}>Tøm søk</Button></div> : cats.length === 0 ? (
         <div className="empty-state">
@@ -179,8 +192,11 @@ export default function CatsList() {
             Andre oppdretteres katter ({borrowedCats.length})
           </Button>
           {(showBorrowed || !!search) && (
-            <div className="grid md:grid-cols-2 gap-3 opacity-80">
+            <div className="space-y-3" role="region" aria-label="Andre oppdretteres katter">
+              <SectionSort section="Andre oppdretteres katter" sort={borrowedSort} descending={borrowedDescending} change={change}/>
+              <div className="grid md:grid-cols-2 gap-3 opacity-80">
               {borrowedCats.map(cat => <CatCard key={cat.id} cat={cat} />)}
+              </div>
             </div>
           )}
         </div>
@@ -196,8 +212,11 @@ export default function CatsList() {
             Kastrert / ikke lenger i avl ({retiredCats.length})
           </button>
           {(showRetired || !!search) && (
-            <div className="grid md:grid-cols-2 gap-3 opacity-80">
+            <div className="space-y-3" role="region" aria-label="Kastrert / ikke lenger i avl">
+              <SectionSort section="Kastrert / ikke lenger i avl" sort={retiredSort} descending={retiredDescending} change={change}/>
+              <div className="grid md:grid-cols-2 gap-3 opacity-80">
               {retiredCats.map(cat => <CatCard key={cat.id} cat={cat} />)}
+              </div>
             </div>
           )}
         </div>

@@ -37,7 +37,7 @@ interface Props {
   embedded?: boolean;
 }
 
-/** «Helsetester»: ticked tests, DNA reports, HD x-rays (left and right hip), vaccinations and other health records for one cat. */
+/** «Helsetester / vaksiner»: ticked tests, DNA reports, HD x-rays (left and right hip), vaccinations and other health records for one cat. */
 export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) {
   const taken = tests.filter((t) => t.completed || t.date);
   const { data: records = [], isLoading, isError, refetch } = useCatHealthRecords(catId);
@@ -69,11 +69,11 @@ export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) 
   };
 
   return (
-    <section className={embedded ? 'rounded-lg border bg-background p-3' : 'stat-card'} aria-label={embedded ? 'Pass, vaksiner, rapporter og HD-røntgen' : 'Helsetester'}>
+    <section className={embedded ? 'rounded-lg border bg-background p-3' : 'stat-card'} aria-label={embedded ? 'Pass, vaksiner, rapporter og HD-røntgen' : 'Helsetester / vaksiner'}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         {embedded
           ? <h3 className="text-sm font-medium">Pass, vaksiner, rapporter og HD-røntgen</h3>
-          : <h2 className="flex items-center gap-2 text-lg font-semibold"><HeartPulse className="h-5 w-5 text-muted-foreground" />Helsetester</h2>}
+          : <h2 className="flex items-center gap-2 text-lg font-semibold"><HeartPulse className="h-5 w-5 text-muted-foreground" />Helsetester / vaksiner</h2>}
         <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => setDraft(emptyDraft('vaccination'))}><Plus className="mr-1 h-4 w-4" />Ny registrering</Button>
       </div>
       {taken.length > 0 && (

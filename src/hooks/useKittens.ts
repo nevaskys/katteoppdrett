@@ -13,6 +13,7 @@ export interface WeightEntry {
   weights?: number[];
   /** Optional time of day, HH:mm */
   time?: string;
+  readings?: { weight: number; time?: string }[];
 }
 
 export interface DbKitten {

@@ -1,5 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { commonWeightTime, kittenWeightSeries } from './kittenWeightSeries';
+import { commonWeightTime, kittenWeightSeries, kittenWeightAge } from './kittenWeightSeries';
+
+describe('age on the weighing date', () => {
+  it('counts complete weeks and remaining days, starting at zero on birth', () => {
+    expect(kittenWeightAge('2026-12-01', '2026-12-01')).toBe('0 uker');
+    expect(kittenWeightAge('2026-12-08', '2026-12-01')).toBe('1 uke');
+    expect(kittenWeightAge('2026-12-09', '2026-12-01')).toBe('1 uke og 1 dag');
+    expect(kittenWeightAge('2026-12-25', '2026-12-01')).toBe('3 uker og 3 dager');
+  });
+  it('does not guess when birth is missing, invalid or after weighing', () => {
+    expect(kittenWeightAge('2026-12-25')).toBe('');
+    expect(kittenWeightAge('invalid', '2026-12-01')).toBe('');
+    expect(kittenWeightAge('2026-11-30', '2026-12-01')).toBe('');
+  });
+  it('uses calendar days across daylight-saving boundaries', () => {
+    expect(kittenWeightAge('2026-03-30', '2026-03-23')).toBe('1 uke');
+  });
+});
 
 describe('kittenWeightSeries', () => {
   it('starts with the birth weight and sorts the days', () => {

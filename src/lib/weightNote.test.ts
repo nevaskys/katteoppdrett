@@ -1,5 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { dayWeight, matchKittenId, mergeNoteIntoWeights, parseWeightsText } from './weightNote';
+import { dayWeight, matchKittenId, mergeNoteIntoWeights, parseWeightsText, mergeManualWeight, weightReadings } from './weightNote';
+
+describe('separate manual weighings', () => {
+  it('adds a new time and corrects the same time without duplicating or losing other readings', () => {
+    const original = [{ date: '2026-12-25', weight: 120, time: '08:30' }];
+    const twice = mergeManualWeight(original, '2026-12-25', 130, '18:45');
+    expect(weightReadings(twice[0])).toEqual([{ weight: 120, time: '08:30' }, { weight: 130, time: '18:45' }]);
+    const corrected = mergeManualWeight(twice, '2026-12-25', 121, '08:30');
+    expect(weightReadings(corrected[0])).toEqual([{ weight: 121, time: '08:30' }, { weight: 130, time: '18:45' }]);
+    expect(corrected[0].weight).toBe(130);
+    expect(mergeManualWeight(corrected, '2026-12-25', 121, '08:30')).toEqual(corrected);
+  });
+  it('keeps optional untimed readings and does not duplicate an unchanged daily value', () => {
+    const log = mergeManualWeight([{ date: '2026-12-25', weight: 120 }], '2026-12-25', 130);
+    expect(weightReadings(log[0])).toEqual([{ weight: 120 }, { weight: 130 }]);
+    expect(mergeManualWeight(log, '2026-12-25', 130)).toEqual(log);
+  });
+  it('keeps all imported readings and other dates, also on the birth date', () => {
+    const other = { date: '2026-12-26', weight: 140, weights: [135, 140] };
+    const log = mergeManualWeight([{ date: '2026-12-25', weight: 110, weights: [100, 105, 110] }, other], '2026-12-25', 120, '12:00');
+    expect(log[0].weights).toEqual([100, 105, 110, 120]);
+    expect(log[1]).toEqual(other);
+    expect(log[0]).not.toHaveProperty('birthWeight');
+  });
+});
 
 describe('weight note', () => {
   it('reads several weighings per day and skips dashes', () => {

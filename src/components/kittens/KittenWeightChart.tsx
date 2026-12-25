@@ -1,11 +1,14 @@
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { format, parseISO } from 'date-fns';
 import { nb } from 'date-fns/locale';
-import { WeightPoint } from '@/lib/kittenWeightSeries';
+import { WeightPoint, kittenWeightAge } from '@/lib/kittenWeightSeries';
+import { weightReadings } from '@/lib/weightNote';
 
-const label = (date: string) => format(parseISO(date), 'd. MMM', { locale: nb });
-
-export function KittenWeightChart({ series, color }: { series: WeightPoint[]; color: string }) {
+export function KittenWeightChart({ series, color, birthDate }: { series: WeightPoint[]; color: string; birthDate?: string | null }) {
+  const label = (date: string) => {
+    const age = kittenWeightAge(date, birthDate);
+    return `${format(parseISO(date), 'd. MMM', { locale: nb })}${age ? ` (${age})` : ''}`;
+  };
   if (series.length === 0) {
     return <p className="rounded-lg border border-dashed py-8 text-center text-sm text-muted-foreground">Ingen vekter registrert ennå</p>;
   }
@@ -40,6 +43,18 @@ export function KittenWeightChart({ series, color }: { series: WeightPoint[]; co
           </ResponsiveContainer>
         </div>
       )}
+      <section aria-label="Alle veiinger" className="text-sm">
+        <h3 className="mb-2 font-medium">Alle veiinger</h3>
+        <p className="mb-2 text-xs text-muted-foreground">Kurven viser dagens siste vekt. Alle registrerte veiinger står nedenfor.</p>
+        <ul className="divide-y divide-border">
+          {series.flatMap(point => weightReadings(point).map((reading, index) => (
+            <li key={`${point.date}-${index}`} className="flex flex-wrap justify-between gap-2 py-2">
+              <span>{label(point.date)} · {reading.time ? `kl. ${reading.time}` : 'uten klokkeslett'}</span>
+              <strong>{reading.weight} g</strong>
+            </li>
+          )))}
+        </ul>
+      </section>
     </div>
   );
 }

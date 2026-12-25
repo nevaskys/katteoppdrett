@@ -1,13 +1,30 @@
+import { differenceInCalendarDays, isValid, parseISO } from 'date-fns';
+import { weightReadings, type LoggedWeight } from './weightNote';
+
+/** Age on the weighing date; never infer a missing birth date. */
+export function kittenWeightAge(date: string, birthDate?: string | null): string {
+  if (!birthDate) return '';
+  const weighing = parseISO(date);
+  const birth = parseISO(birthDate);
+  if (!isValid(weighing) || !isValid(birth)) return '';
+  const days = differenceInCalendarDays(weighing, birth);
+  if (days < 0) return '';
+  const weeks = Math.floor(days / 7);
+  const rest = days % 7;
+  return `${weeks} ${weeks === 1 ? 'uke' : 'uker'}${rest ? ` og ${rest} ${rest === 1 ? 'dag' : 'dager'}` : ''}`;
+}
+
 // One point per day for a single kitten's weight curve: the birth weight on the
 // birth date (unless that day is already logged) followed by each day's weight.
 export interface WeightPoint {
   date: string;
   weight: number;
   time?: string;
+  readings?: { weight: number; time?: string }[];
 }
 
 export function kittenWeightSeries(
-  kitten: { birth_weight: number | null; weight_log: { date: string; weight: number; time?: string }[] | null },
+  kitten: { birth_weight: number | null; weight_log: LoggedWeight[] | null },
   birthDate?: string | null,
 ): WeightPoint[] {
   const byDate = new Map<string, WeightPoint>();
@@ -18,7 +35,8 @@ export function kittenWeightSeries(
   for (const entry of kitten.weight_log ?? []) {
     if (entry?.date && typeof entry.weight === 'number' && entry.weight > 0) {
       const date = entry.date.slice(0, 10);
-      byDate.set(date, { date, weight: entry.weight, ...(entry.time ? { time: entry.time } : {}) });
+      const readings = weightReadings(entry);
+      byDate.set(date, { date, weight: entry.weight, ...(entry.time ? { time: entry.time } : {}), ...(readings.length > 1 ? { readings } : {}) });
     }
   }
   return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));

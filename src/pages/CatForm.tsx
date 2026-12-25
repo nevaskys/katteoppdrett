@@ -724,9 +724,9 @@ function CatFormInner({ existingCat }: { existingCat: Cat | null | undefined }) 
             </div>
           )}
 
-          {/* Helsetester */}
+          {/* Helsetester / vaksiner */}
           <div className="space-y-4 sm:col-span-2">
-            <Label>Helsetester</Label>
+            <Label>Helsetester / vaksiner</Label>
             <div className="space-y-3">
               {healthTests.map((test) => (
                 <div key={test.id} className="flex items-center gap-4 p-3 rounded-lg border bg-background">
@@ -789,7 +789,7 @@ function CatFormInner({ existingCat }: { existingCat: Cat | null | undefined }) 
             </div>
             {existingCat
               ? <CatHealthRecords catId={existingCat.id} embedded />
-              : <p className="text-sm text-muted-foreground">DNA-rapporter, HD-røntgen (venstre og høyre hofte) og vaksiner legger du inn her under Helsetester så snart katten er lagret.</p>}
+              : <p className="text-sm text-muted-foreground">DNA-rapporter, HD-røntgen (venstre og høyre hofte) og vaksiner legger du inn her under Helsetester / vaksiner så snart katten er lagret.</p>}
           </div>
 
           <div className="space-y-2 sm:col-span-2">

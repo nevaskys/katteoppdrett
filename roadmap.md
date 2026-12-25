@@ -1,5 +1,11 @@
 # Roadmap
 
+## Helse og kattungevekter
+- [x] Helsetester / vaksiner og dato med alder i uker
+- [x] Bevare separate veiinger; samme dato og tid retter samme veiing
+- [x] Vise alle veiinger i historikken og kontrollere begge manuelle skjemaer; prøvd på mobil og stor skjerm uten å endre ekte data
+
+
 ## Venus – juniortittel og rekkefølge
 - [x] Kontrollere NRR/FIFe § 4.2 og § 5.4: JCH krever tre CACJ fra tre ulike dommere før fylte 12 måneder
 - [x] Aldersriktig neste tittel og frist i begge katteoversikter; nyeste resultater først

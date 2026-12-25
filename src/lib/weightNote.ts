@@ -24,6 +24,33 @@ export interface LoggedWeight {
   weights?: number[];
   /** Optional time of day, HH:mm */
   time?: string;
+  readings?: { weight: number; time?: string }[];
+}
+
+/** Expand old imports as well as timed manual weighings without losing history. */
+export function weightReadings(entry: LoggedWeight): { weight: number; time?: string }[] {
+  if (entry.readings?.length) return entry.readings.map(r => ({ ...r }));
+  const weights = entry.weights?.length ? entry.weights : [entry.weight];
+  return weights.map((weight, index) => ({ weight, ...(index === weights.length - 1 && entry.time ? { time: entry.time } : {}) }));
+}
+
+export function mergeManualWeight(log: LoggedWeight[], date: string, weight: number, time?: string): LoggedWeight[] {
+  if (!Number.isFinite(weight) || weight <= 0) return log;
+  const previous = log.find(e => e.date === date);
+  const readings = previous ? weightReadings(previous) : [];
+  const match = time ? readings.findIndex(r => r.time === time) : -1;
+  if (match >= 0) readings[match] = { weight, time };
+  else if (!time && previous?.weight === weight) return log;
+  else readings.push({ weight, ...(time ? { time } : {}) });
+  // Untimed readings keep their original order. Timed readings follow the clock.
+  if (readings.every(r => r.time)) readings.sort((a, b) => a.time!.localeCompare(b.time!));
+  const last = readings[readings.length - 1];
+  const entry: LoggedWeight = { date, weight: last.weight, ...(last.time ? { time: last.time } : {}) };
+  if (readings.length > 1) {
+    entry.weights = readings.map(r => r.weight);
+    entry.readings = readings;
+  }
+  return [...log.filter(e => e.date !== date), entry].sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export type DayWeightRule = 'last' | 'first' | 'max';

@@ -6,7 +6,7 @@ import { KittenWeightTracker } from './KittenWeightTracker';
 const { mutate, data } = vi.hoisted(() => ({
   mutate: vi.fn(),
   data: [
-    { id: 'one', name: '1', complication_type: null, weight_log: [] as { date: string; weight: number; weights?: number[]; time?: string }[] },
+    { id: 'one', name: '1', complication_type: null, weight_log: [] as { date: string; weight: number; weights?: number[]; time?: string; readings?: { weight: number; time?: string }[] }[] },
     { id: 'two', name: '2', complication_type: 'complications', weight_log: [] },
     { id: 'dead', name: '3', complication_type: 'deceased', weight_log: [{ date: '2026-12-19', weight: 110 }] },
     { id: 'stillborn', name: '4', complication_type: 'stillborn', weight_log: [] },
@@ -20,6 +20,15 @@ vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect()
 afterEach(() => { cleanup(); mutate.mockClear(); data[0].weight_log = []; vi.useRealTimers(); });
 
 describe('Vektregistrering uten døde kattunger', () => {
+  it('retter siste veiing i tabellen uten å miste tidligere veiinger', () => {
+    data[0].weight_log = [{ date: '2026-12-25', weight: 130, weights: [120, 130], time: '18:45', readings: [{ weight: 120, time: '08:30' }, { weight: 130, time: '18:45' }] }];
+    render(<KittenWeightTracker litterId="3B" birthDate="2026-12-01" />);
+    fireEvent.click(screen.getByRole('button', { name: /^Vektutvikling$/ }));
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Tabell' }), { button: 0, ctrlKey: false });
+    fireEvent.change(screen.getByRole('spinbutton', { name: /Vekt for 1 25.12.2026/ }), { target: { value: '131' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Lagre alle$/ }));
+    expect(mutate.mock.calls[0][0][0].weightLog[0].readings).toEqual([{ weight: 120, time: '08:30' }, { weight: 131, time: '18:45' }]);
+  });
   it('registrerer bare de to levende, også når en har komplikasjoner, og beholder død kattunges historikk', () => {
     render(<KittenWeightEditor litterId="3B" />);
     fireEvent.click(screen.getByRole('button', { name: 'Registrer vekt' }));
@@ -42,7 +51,7 @@ describe('Vektregistrering uten døde kattunger', () => {
     expect(mutate.mock.calls[0][0].map((u: { weightLog: { time?: string }[] }) => u.weightLog[0].time)).toEqual(['08:30', '08:30']);
   });
 
-  it('beholder andre dagers veiinger når hurtigskjemaet endrer fødselsdatoens vekt og tid', () => {
+  it('beholder både samme dags og andre dagers veiinger i hurtigskjemaet', () => {
     data[0].weight_log = [
       { date: '2026-12-22', weight: 101, weights: [100, 101], time: '07:00' },
       { date: '2026-12-23', weight: 110, weights: [108, 110], time: '07:15' },
@@ -54,7 +63,7 @@ describe('Vektregistrering uten døde kattunger', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Lagre$/ }));
     const update = mutate.mock.calls[0][0][0];
     expect(update.weightLog).toEqual([
-      { date: '2026-12-22', weight: 123, time: '08:30' },
+      { date: '2026-12-22', weight: 123, time: '08:30', weights: [100, 101, 123], readings: [{ weight: 100 }, { weight: 101, time: '07:00' }, { weight: 123, time: '08:30' }] },
       { date: '2026-12-23', weight: 110, weights: [108, 110], time: '07:15' },
     ]);
     expect(update).not.toHaveProperty('birthWeight');
@@ -76,7 +85,7 @@ describe('Vektregistrering uten døde kattunger', () => {
     expect(data[2].weight_log).toEqual([{ date: '2026-12-19', weight: 110 }]);
   });
 
-  it('beholder andre dagers veiinger når registreringsfanen endrer dagens vekt og tid', () => {
+  it('beholder både samme dags og andre dagers veiinger i registreringsfanen', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-22T12:00:00Z'));
     data[0].weight_log = [
@@ -91,7 +100,7 @@ describe('Vektregistrering uten døde kattunger', () => {
     fireEvent.click(screen.getByRole('button', { name: /Lagre vekter for/ }));
     const update = mutate.mock.calls[0][0][0];
     expect(update.weightLog).toEqual([
-      { date: '2026-12-22', weight: 124, time: '18:45' },
+      { date: '2026-12-22', weight: 124, time: '18:45', weights: [100, 101, 124], readings: [{ weight: 100 }, { weight: 101, time: '07:00' }, { weight: 124, time: '18:45' }] },
       { date: '2026-12-23', weight: 110, weights: [108, 110], time: '07:15' },
     ]);
   });

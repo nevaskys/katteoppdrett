@@ -29,7 +29,8 @@ import { format, parseISO, addDays } from 'date-fns';
 import { nb } from 'date-fns/locale';
 import { kittenColors } from '@/lib/kittenColor';
 import { isDeadKitten } from '@/lib/kittenCounts';
-import { commonWeightTime } from '@/lib/kittenWeightSeries';
+import { commonWeightTime, kittenWeightAge } from '@/lib/kittenWeightSeries';
+import { mergeManualWeight, weightReadings } from '@/lib/weightNote';
 import {
   LineChart,
   Line,
@@ -318,7 +319,10 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
         const weight = tableWeights[date]?.[kitten.id];
         if (typeof weight === 'number' && weight > 0) {
           // Keep all the day's weighings when the day's weight is unchanged
-          newLog.push(previous && previous.weight === weight ? previous : { date, weight });
+          const merged = previous && previous.weight === weight ? previous : mergeManualWeight(previous ? [previous] : [], date, weight, previous?.time).find(e => e.date === date)!;
+          newLog.push(merged);
+        } else if (previous) {
+          newLog.push(previous);
         }
       });
       
@@ -359,16 +363,9 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
       const currentLog = kitten.weight_log || [];
       const newWeight = weights[kitten.id];
       
-      // Remove existing entry for this date
-      const filteredLog = currentLog.filter(e => e.date !== selectedDate);
-      
-      // Add new entry if weight is provided
-      if (newWeight !== '' && newWeight !== undefined) {
-        filteredLog.push({ date: selectedDate, weight: Number(newWeight), ...(selectedTime ? { time: selectedTime } : {}) });
-      }
-      
-      // Sort by date
-      filteredLog.sort((a, b) => a.date.localeCompare(b.date));
+      const filteredLog = typeof newWeight === 'number'
+        ? mergeManualWeight(currentLog, selectedDate, newWeight, selectedTime || undefined)
+        : currentLog;
       
       return {
         kittenId: kitten.id,
@@ -388,7 +385,8 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
 
   const formatDateLabel = (dateStr: string) => {
     try {
-      return format(parseISO(dateStr), 'dd.MM.yyyy', { locale: nb });
+      const age = kittenWeightAge(dateStr, birthDate);
+      return `${format(parseISO(dateStr), 'dd.MM.yyyy', { locale: nb })}${age ? ` (${age})` : ''}`;
     } catch {
       return dateStr;
     }
@@ -516,7 +514,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
             <TabsContent value="table" className="space-y-4">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <p className="text-sm text-muted-foreground">
-                  Klikk i cellene for å redigere vekter direkte
+                  Klikk i cellene for å rette dagens siste veiing. Tidligere veiinger beholdes; tomme felt sletter ikke historikk.
                 </p>
                 <div className="flex gap-2">
                   <Button
@@ -610,6 +608,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                                     style={{ backgroundColor: `${colors[index]}10` }}
                                   >
                                     <span className="text-muted-foreground">{kitten.birth_weight}g</span>
+                                    {previous && <div className="mt-1 text-xs text-muted-foreground">{weightReadings(previous).map((r, i) => <div key={i}>{r.weight} g · {r.time ? `kl. ${r.time}` : 'uten klokkeslett'}</div>)}</div>}
                                   </TableCell>
                                 );
                               }
@@ -639,6 +638,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                                     className="h-8 text-center w-full min-w-[70px] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                   />
                                   {savedTime && <span className="mt-1 block text-[11px] text-muted-foreground">kl. {savedTime}</span>}
+                                  {previous && weightReadings(previous).length > 1 && <div className="mt-1 text-xs text-muted-foreground">{weightReadings(previous).map((r, i) => <div key={i}>{r.weight} g · {r.time ? `kl. ${r.time}` : 'uten klokkeslett'}</div>)}</div>}
                                 </TableCell>
                               );
                             })}
@@ -690,6 +690,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                     onChange={(e) => handleDateChange(e.target.value)}
                     className="max-w-xs"
                   />
+                  {kittenWeightAge(selectedDate, birthDate) && <p className="text-xs text-muted-foreground">{kittenWeightAge(selectedDate, birthDate)}</p>}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="tracker-weight-time">Klokkeslett (valgfritt)</Label>
@@ -697,10 +698,18 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                     id="tracker-weight-time"
                     type="time"
                     value={selectedTime}
-                    onChange={(e) => setSelectedTime(e.target.value)}
+                    onChange={(e) => {
+                      const time = e.target.value;
+                      setSelectedTime(time);
+                      setWeights(Object.fromEntries(kittens.map(k => {
+                        const entry = k.weight_log?.find(r => r.date === selectedDate);
+                        const reading = entry && weightReadings(entry).find(r => r.time === time);
+                        return [k.id, reading?.weight ?? ''];
+                      })));
+                    }}
                     className="max-w-xs"
                   />
-                  <p className="text-xs text-muted-foreground">Brukes for kattungene du lagrer nå.</p>
+                  <p className="text-xs text-muted-foreground">Nytt klokkeslett legger til en veiing. Samme dato og klokkeslett retter den veiingen. Tidligere vekter beholdes også uten klokkeslett.</p>
                 </div>
               </div>
 

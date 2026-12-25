@@ -26,6 +26,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { isDeadKitten } from '@/lib/kittenCounts';
 import { commonWeightTime } from '@/lib/kittenWeightSeries';
+import { mergeManualWeight, weightReadings } from '@/lib/weightNote';
 
 interface KittenWeightEditorProps {
   litterId: string;
@@ -86,14 +87,7 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
         const newWeight = weights[k.id] as number;
         const existingLog = k.weight_log || [];
         
-        // Remove any existing entry for this date
-        const filteredLog = existingLog.filter(entry => entry.date !== dateStr);
-        
-        // Add the new entry
-        const updatedLog: WeightEntry[] = [
-          ...filteredLog,
-          { date: dateStr, weight: newWeight, ...(weightTime ? { time: weightTime } : {}) }
-        ].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        const updatedLog = mergeManualWeight(existingLog, dateStr, newWeight, weightTime || undefined);
         
         return {
           kittenId: k.id,
@@ -177,10 +171,19 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
             id="kitten-weight-time"
             type="time"
             value={weightTime}
-            onChange={(event) => setWeightTime(event.target.value)}
+            onChange={(event) => {
+              const time = event.target.value;
+              setWeightTime(time);
+              const date = format(weightDate, 'yyyy-MM-dd');
+              setWeights(Object.fromEntries(kittens.map(k => {
+                const entry = k.weight_log?.find(e => e.date === date);
+                const reading = entry && weightReadings(entry).find(r => r.time === time);
+                return [k.id, reading?.weight ?? ''];
+              })));
+            }}
             className="w-full sm:w-40"
           />
-          <p className="mt-1 text-xs text-muted-foreground">Brukes for kattungene du lagrer nå. La feltet stå tomt hvis du ikke vil registrere tid.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Nytt klokkeslett legger til en veiing. Samme dato og klokkeslett retter den veiingen. Uten klokkeslett beholdes også tidligere vekter.</p>
         </div>
         
         {isLoading ? (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  EMPTY_INSURANCE_FORM, applySuggestions, checklistDone, insuranceFormError, insurancePayload, insuranceTotals,
+  EMPTY_INSURANCE_FORM, applySuggestions, checklistDone, insuranceFormError, insurancePayload, insuranceSaveError, insuranceTotals,
   kittenInsuranceStatus, policyState, termsInForce, type InsurancePolicy,
 } from './insurance';
 
@@ -12,6 +12,14 @@ const policy = (over: Partial<InsurancePolicy>): InsurancePolicy => ({
 });
 
 describe('forsikring', () => {
+  it('skiller feil ved innlogging, vedlegg og lagring uten å vise private servermeldinger', () => {
+    expect(insuranceSaveError(null, 'session')).toMatch(/Innloggingen/);
+    expect(insuranceSaveError({ statusCode: '413' }, 'file')).toMatch(/for stort/);
+    expect(insuranceSaveError(new TypeError('Failed to fetch'), 'file')).toMatch(/forsikringsbeviset/);
+    expect(insuranceSaveError({ code: '23514', message: 'private document contents' }, 'policy')).toMatch(/feilkode 23514/);
+    expect(insuranceSaveError({ code: '42501' }, 'policy')).toMatch(/tilhører kontoen/);
+    expect(insuranceSaveError({ message: 'private document contents' }, 'policy')).not.toContain('private document');
+  });
   it('status følger startdato, karenstid og utløpsdato', () => {
     const p = { start_date: '2026-12-01', waiting_days: 20, end_date: '2027-11-30' };
     expect(policyState(p, '2026-11-30')).toBe('upcoming');

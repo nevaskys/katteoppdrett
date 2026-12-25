@@ -230,5 +230,24 @@ export function termsInForce<T extends Pick<InsuranceTerms, 'valid_from' | 'crea
 }
 
 export const INSURANCE_TASK_KINDS = ['renewal', 'expiry', 'waiting', 'breeding', 'litter_insurance', 'litter_delivery_insurance'];
+/** Explain the failed step without exposing document contents or raw server messages. */
+export function insuranceSaveError(error: unknown, step: 'session' | 'file' | 'policy'): string {
+  const e = error as { code?: string; status?: number; statusCode?: string | number; message?: string } | null;
+  const status = Number(e?.status ?? e?.statusCode);
+  const code = e?.code;
+  if (step === 'session' || status === 401 || code === 'PGRST301')
+    return 'Innloggingen kunne ikke bekreftes. Kopier opplysningene før du laster siden på nytt og logger inn igjen.';
+  const detail = code && /^[A-Z0-9]{5,12}$/.test(code) ? ` (feilkode ${code})` : '';
+  if (step === 'file') {
+    if (status === 413) return 'Vedlegget er for stort. Velg en mindre fil og prøv igjen.';
+    if (status === 403) return 'Vedlegget kunne ikke lastes opp med denne innloggingen. Opplysningene står fortsatt i skjemaet.';
+    return 'Kunne ikke laste opp forsikringsbeviset. Prøv igjen, eller fjern vedlegget og lagre opplysningene først.';
+  }
+  if (code === '42501' || status === 403)
+    return `Forsikringen kunne ikke lagres med denne innloggingen. Kontroller at katten eller kullet tilhører kontoen din.${detail}`;
+  if (code === '23514' || code === '22007' || code === '22008' || code === '22P02')
+    return `Et beløp, en dato eller en annen opplysning kunne ikke lagres. Kontroller feltene og prøv igjen.${detail}`;
+  return `Kunne ikke lagre forsikringsopplysningene. De står fortsatt i skjemaet, så du kan prøve igjen.${detail}`;
+}
 export const INSURANCE_DISCLAIMER =
   'BreedingBoard garanterer ikke forsikringsdekning og tolker ikke vilkårene. Det som står her er dine egne notater – gjeldende forsikringsavtale er alltid styrende.';

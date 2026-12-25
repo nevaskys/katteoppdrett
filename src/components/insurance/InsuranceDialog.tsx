@@ -65,8 +65,8 @@ export function InsuranceDialog({ target, policy, onClose }: { target: Insurance
     try {
       await save.mutateAsync({ form, keptFiles: kept, removedFiles: (policy?.files ?? []).filter((path) => !kept.includes(path)), newFiles });
       onClose();
-    } catch {
-      setError('Kunne ikke lagre. Opplysningene står her fortsatt, så du kan prøve igjen.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Kunne ikke lagre. Opplysningene står her fortsatt, så du kan prøve igjen.');
     }
   };
 

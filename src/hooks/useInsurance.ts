@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { compressImage } from '@/lib/imageCompress';
 import { healthFileName } from '@/lib/catHealth';
 import {
-  insurancePayload, type InsuranceCost, type InsuranceForm, type InsurancePolicy, type InsuranceScope,
+  insurancePayload, insuranceSaveError, type InsuranceCost, type InsuranceForm, type InsurancePolicy, type InsuranceScope,
   type InsuranceSuggestion, type InsuranceTerms,
 } from '@/lib/insurance';
 
@@ -56,11 +56,13 @@ export function useSaveInsurancePolicy(target: InsuranceTarget) {
   const refresh = useRefresh();
   return useMutation({
     mutationFn: async ({ form, keptFiles, removedFiles, newFiles }: { form: InsuranceForm; keptFiles: string[]; removedFiles: string[]; newFiles: File[] }) => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Not authenticated');
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user) throw new Error(insuranceSaveError(authError, 'session'));
       const added: string[] = [];
+      let step: 'file' | 'policy' = 'file';
       try {
         for (const file of newFiles) added.push(await upload(user.id, 'bevis', file));
+        step = 'policy';
         const payload = { ...insurancePayload(form), files: [...keptFiles, ...added] };
         const { error } = form.id
           ? await supabase.from('insurance_policies').update(payload).eq('id', form.id).select('id').single()
@@ -70,8 +72,9 @@ export function useSaveInsurancePolicy(target: InsuranceTarget) {
             }).select('id').single();
         if (error) throw error;
       } catch (error) {
-        if (added.length) await supabase.storage.from(BUCKET).remove(added);
-        throw error;
+        // Cleanup must not hide the original reason saving failed.
+        if (added.length) await supabase.storage.from(BUCKET).remove(added).catch(() => undefined);
+        throw new Error(insuranceSaveError(error, step));
       }
       if (removedFiles.length) await supabase.storage.from(BUCKET).remove(removedFiles);
     },

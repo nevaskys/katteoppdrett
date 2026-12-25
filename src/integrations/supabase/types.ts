@@ -1209,6 +1209,7 @@ export type Database = {
           address: string | null
           cattery_name: string | null
           cattery_prefix: string | null
+          colour_reference_breed: string | null
           contact_email: string | null
           contact_phone: string | null
           created_at: string
@@ -1223,6 +1224,7 @@ export type Database = {
           address?: string | null
           cattery_name?: string | null
           cattery_prefix?: string | null
+          colour_reference_breed?: string | null
           contact_email?: string | null
           contact_phone?: string | null
           created_at?: string
@@ -1236,6 +1238,7 @@ export type Database = {
           address?: string | null
           cattery_name?: string | null
           cattery_prefix?: string | null
+          colour_reference_breed?: string | null
           contact_email?: string | null
           contact_phone?: string | null
           created_at?: string

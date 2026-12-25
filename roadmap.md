@@ -57,3 +57,12 @@
 - [x] Legge til, redigere og slette enkeltveiinger i alle kattungevektvisninger uten å miste andre veiinger
 - [x] Redigere mors veiinger fra kull, beholde eksisterende kattelogg og fôrvertbegrensninger
 - [x] Teste endringer og kontrollere mobil og stor skjerm – simulerte data, ingen ekte veiinger endret; 289 tester bestod
+
+## Fargegenetikk for alle raser
+- [x] Kontrollert alle 50 FIFe-raser, EMS-nettsiden og rasestandardene samt UC Davis-kilder; kommende 2027-dokumenter merkes særskilt
+- [x] Seks faner, søkbart rasevalg med egne raser først og sist valgte rase i privat brukerprofil
+- [x] Strukturert felles arvelære, raseoversikter og eksempel for hver rase; Neva Masquerade-artikkelen og kalkulatoren er urørt
+- [x] 300 tester bestod; alle faner, rasesøk, gjenåpning med lagret valg, EMS-søk og snarvei kontrollert på 1280 og 390 px med simulerte preferanser
+- [ ] Ikke prøvd: ekte lagring av rasevalg på kontoen (lagring er simulert; felt og eierregler kontrollert)
+- [ ] Faglig avgrensning: korte raseoversikter, ikke fullstendig gjengivelse av alle godkjente kombinasjonstabeller; FIFes daterte standard er styrende
+- [ ] Utenfor bestillingen: eksisterende lange forsikringsoppgaver gir sideveis bredde på Oversikt på mobil; selve fargeoppslagsverket passer innenfor sin bredde

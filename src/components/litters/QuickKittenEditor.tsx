@@ -53,14 +53,16 @@ export function QuickKittenEditor({ litterId, birthDate, primary }: QuickKittenE
   const updateLitter = useUpdateLitterNew();
   const [kittens, setKittens] = useState<LocalKitten[]>([]);
   const [date, setDate] = useState('');
+  // The saved kittens the dialog opened with; only these can be removed by it.
+  const [existingIds, setExistingIds] = useState<Set<string>>(new Set());
   const saving = saveKittens.isPending || updateLitter.isPending;
-  const existingIds = new Set(existingKittens.map(k => k.id));
   const colors = kittenColors(kittens.map(k => ({ name: k.name, color_code: k.colorCode })));
 
   const handleOpen = (isOpen: boolean) => {
     setOpen(isOpen);
     if (isOpen) {
       setDate(birthDate || '');
+      setExistingIds(new Set(existingKittens.map(k => k.id)));
       setKittens(existingKittens.map(k => ({
         id: k.id,
         name: k.name || '',
@@ -91,6 +93,7 @@ export function QuickKittenEditor({ litterId, birthDate, primary }: QuickKittenE
     if (!isSuccess) return;
     const kittensToSave: KittenInput[] = kittens.map(k => ({
       id: existingIds.has(k.id) ? k.id : undefined,
+      newId: existingIds.has(k.id) ? undefined : k.id,
       litterId,
       name: k.name,
       gender: k.gender,
@@ -99,7 +102,8 @@ export function QuickKittenEditor({ litterId, birthDate, primary }: QuickKittenE
       birthWeight: k.birthWeight,
     }));
     try {
-      await saveKittens.mutateAsync({ litterId, kittens: kittensToSave, syncCount: true });
+      const removedIds = [...existingIds].filter(id => !kittens.some(k => k.id === id));
+      await saveKittens.mutateAsync({ litterId, kittens: kittensToSave, removedIds, syncCount: true });
       if ((date || null) !== (birthDate || null)) await updateLitter.mutateAsync({ id: litterId, birthDate: date || null });
       toast.success('Kattunger oppdatert');
       setOpen(false);
@@ -111,7 +115,7 @@ export function QuickKittenEditor({ litterId, birthDate, primary }: QuickKittenE
   return (
     <Dialog open={open} onOpenChange={handleOpen}>
       <DialogTrigger asChild>
-        {/* Saving removes kittens missing from the list, so the editor only opens once the saved kittens are loaded. */}
+        {/* The editor starts from the saved kittens, so it only opens once they are loaded. */}
         <Button variant={primary ? 'default' : 'outline'} size="sm" className="min-h-11" disabled={!isSuccess}>
           <Cat className="h-4 w-4 mr-2" />
           Kattunger

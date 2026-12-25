@@ -68,9 +68,10 @@ export default function LitterForm() {
   const { id } = useParams<{ id: string }>();
   const catsQuery = useCats();
   const litterQuery = useLitterById(id);
-  const kittensQuery = useKittensByLitter(id);
+  // Same prepared list as the Kattunger page, so the form never fills in its own blank copies.
+  const kittensQuery = useKittensByLitter(id, { prepareFromLitter: true });
 
-  if (catsQuery.isLoading || (id && (litterQuery.isLoading || kittensQuery.isLoading))) {
+  if (catsQuery.isLoading || (id && (litterQuery.isLoading || kittensQuery.isLoading || !kittensQuery.isFetchedAfterMount))) {
     return <div className="flex items-center justify-center h-64"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>;
   }
 
@@ -112,6 +113,8 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
     reservedBy: k.reserved_by || '',
     notes: k.notes || '',
   })));
+  // The saved kittens the form opened with; only removing one of these deletes it.
+  const [loadedIds] = useState(() => new Set(existingKittens.map(k => k.id)));
   const [litterImages, setLitterImages] = useState<string[]>(() => existingLitter?.images ?? []);
   
   const isEditing = !!existingLitter;
@@ -174,7 +177,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
 
   const onSubmit = (data: LitterFormData) => {
     // An existing list may become empty when the last kitten is explicitly removed.
-    const savesKittenList = kittensData.length > 0 || existingKittens.length > 0;
+    const savesKittenList = kittensData.length > 0 || loadedIds.size > 0;
     const litterData = {
       name: data.name,
       status: data.status as LitterStatus,
@@ -209,8 +212,9 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
         await saveKittensMutation.mutateAsync({
           litterId,
           syncCount: true,
+          removedIds: [...loadedIds].filter(id => !kittensData.some(k => k.id === id)),
           kittens: kittensData.map(k => ({
-            id: k.id,
+            ...(loadedIds.has(k.id) ? { id: k.id } : { newId: k.id }),
             litterId,
             name: k.name,
             gender: k.gender,

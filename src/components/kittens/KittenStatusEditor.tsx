@@ -4,6 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { DbKitten, useUpdateKitten } from '@/hooks/useKittens';
 import { canKeepKitten } from '@/lib/kittenStatus';
+import { announceKittenSave } from '@/lib/keptKitten';
 import { KITTEN_STATUS_CHOICES, CHOICE_LABEL, CHOICE_CLASS, KittenStatusChoice, statusChoice, statusChoicePayload } from '@/lib/kittenStatusChoice';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -37,7 +38,7 @@ export function KittenStatusEditor({ kitten }: { kitten: StatusKitten }) {
           e.preventDefault();
           if (status === 'keeping' && !canKeep) { toast.error('Legg inn navn og kjønn før du velger «Beholder selv».'); return; }
           update.mutate({ id: kitten.id, litterId: kitten.litter_id, ...statusChoicePayload(status, kitten.status), complicationNotes: description, ...(isFoster ? {} : { reservedBy: buyer.trim() }) }, {
-            onSuccess: () => { setOpen(false); toast.success(isFoster ? 'Status er lagret' : 'Status og interessert person er lagret'); },
+            onSuccess: ({ catId }) => { setOpen(false); announceKittenSave(catId, isFoster ? 'Status er lagret' : 'Status og interessert person er lagret', isFoster); },
             onError: () => toast.error('Kunne ikke lagre. Prøv igjen.'),
           });
         }}>

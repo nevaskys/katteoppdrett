@@ -38,7 +38,10 @@ export interface DbKitten {
 }
 
 export interface KittenInput {
+  /** A saved kitten; it is updated, and stays removed if someone removed it meanwhile. */
   id?: string;
+  /** A kitten not saved yet; inserted with this id, so saving again does not add it twice. */
+  newId?: string;
   litterId: string;
   name: string;
   gender: 'male' | 'female' | null;
@@ -53,32 +56,41 @@ export interface KittenInput {
   complicationNotes?: string | null;
 }
 
+async function fetchKittens(litterId: string) {
+  const { data, error } = await supabase
+    .from('kittens')
+    .select('*')
+    .eq('litter_id', litterId)
+    .order('created_at', { ascending: true })
+    // Kittens saved together share a timestamp; the id keeps their order stable between fetches.
+    .order('id', { ascending: true });
+
+  if (error) throw error;
+  const kittens = (data || []).map(k => ({
+    ...k,
+    weight_log: (k.weight_log as unknown as WeightEntry[]) || [],
+    complication_type: (k.complication_type as ComplicationType) || null,
+  })) as DbKitten[];
+  return attachKittenBuyers(kittens);
+}
+
 export function useKittensByLitter(litterId: string | undefined, options?: { prepareFromLitter?: boolean }) {
+  const queryClient = useQueryClient();
+  const prepare = !!options?.prepareFromLitter;
   return useQuery({
-    queryKey: ['kittens', litterId],
+    // Preparation has its own entry, so a plain read can never stand in for it.
+    queryKey: prepare ? ['kittens', litterId, 'prepared'] : ['kittens', litterId],
     queryFn: async () => {
       if (!litterId) return [];
+      if (!prepare) return fetchKittens(litterId);
 
-      if (options?.prepareFromLitter) {
-        const { error } = await supabase.rpc('prepare_litter_kittens', { _litter_id: litterId });
-        if (error) throw error;
-      }
-      
-      const { data, error } = await supabase
-        .from('kittens')
-        .select('*')
-        .eq('litter_id', litterId)
-        .order('created_at', { ascending: true })
-        // Kittens saved together share a timestamp; the id keeps their order stable between fetches.
-        .order('id', { ascending: true });
-      
+      const { error } = await supabase.rpc('prepare_litter_kittens', { _litter_id: litterId });
       if (error) throw error;
-      const kittens = (data || []).map(k => ({
-        ...k,
-        weight_log: (k.weight_log as unknown as WeightEntry[]) || [],
-        complication_type: (k.complication_type as ComplicationType) || null,
-      })) as DbKitten[];
-      return attachKittenBuyers(kittens);
+      const kittens = await fetchKittens(litterId);
+      // Dialogs on the same page read the common list: drop an older read of it and hand them this one.
+      await queryClient.cancelQueries({ queryKey: ['kittens', litterId], exact: true });
+      queryClient.setQueryData(['kittens', litterId], kittens);
+      return kittens;
     },
     enabled: !!litterId,
   });
@@ -117,7 +129,7 @@ export function useSaveKittens() {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: async ({ litterId, kittens, syncCount }: { litterId: string; kittens: KittenInput[]; syncCount?: boolean }) => {
+    mutationFn: async ({ litterId, kittens, removedIds = [], syncCount }: { litterId: string; kittens: KittenInput[]; removedIds?: string[]; syncCount?: boolean }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
       
@@ -130,11 +142,17 @@ export function useSaveKittens() {
       if (fetchError) throw fetchError;
       
       const existingIds = new Set((existingKittens || []).map(k => k.id));
-      const newKittenIds = new Set(kittens.filter(k => k.id).map(k => k.id));
-      
-      // Delete kittens that are no longer in the list
-      const toDelete = [...existingIds].filter(id => !newKittenIds.has(id));
+      const saveCount = async (count: number) => {
+        const { error } = await supabase.from('litters').update({ kitten_count: count }).eq('id', litterId);
+        if (error) throw error;
+      };
+
+      // Only kittens the breeder removed are deleted. One that is merely missing from the form
+      // (added by a photo import after it opened) is left alone, with its weight history.
+      const toDelete = removedIds.filter(id => existingIds.has(id));
       if (toDelete.length > 0) {
+        // Lowered first, so the Kattunger page does not prepare a replacement in between.
+        if (syncCount) await saveCount(existingIds.size - toDelete.length);
         const { error: deleteError } = await supabase
           .from('kittens')
           .delete()
@@ -143,32 +161,33 @@ export function useSaveKittens() {
         if (deleteError) throw deleteError;
       }
       
-      // Upsert all kittens
+      let added = 0;
       for (const kitten of kittens) {
         const kittenData = kittenToDb({ ...kitten, litterId });
+        // A saved kitten that is gone now was removed elsewhere and is not brought back.
+        if (kitten.id && !existingIds.has(kitten.id)) continue;
+        const savedId = kitten.id ?? (kitten.newId && existingIds.has(kitten.newId) ? kitten.newId : undefined);
         
-        if (kitten.id && existingIds.has(kitten.id)) {
+        if (savedId) {
           // Update existing
           const { error } = await supabase
             .from('kittens')
             .update(kittenData)
-            .eq('id', kitten.id);
+            .eq('id', savedId);
           
           if (error) throw error;
         } else {
           // Insert new with user_id
           const { error } = await supabase
             .from('kittens')
-            .insert({ ...kittenData, user_id: user.id });
+            .insert({ ...kittenData, user_id: user.id, ...(kitten.newId ? { id: kitten.newId } : {}) });
           
           if (error) throw error;
+          added += 1;
         }
       }
       
-      if (syncCount) {
-        const { error } = await supabase.from('litters').update({ kitten_count: kittens.length }).eq('id', litterId);
-        if (error) throw error;
-      }
+      if (syncCount) await saveCount(existingIds.size - toDelete.length + added);
       return true;
     },
     onSuccess: (_, { litterId }) => {
@@ -183,13 +202,20 @@ export function useSaveKittens() {
   });
 }
 
-/** Saves the given fields of one kitten; fields left out are not touched. */
+/**
+ * Saves the given fields of one kitten; fields left out are not touched.
+ * When the kitten is kept, `catId` is its cat under Mine katter, or null if none was found.
+ */
 export function useUpdateKitten() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, ...fields }: KittenPayloadInput & { id: string }) => {
       const { error } = await supabase.from('kittens').update(kittenToDb(fields)).eq('id', id);
       if (error) throw error;
+      if (fields.status !== 'keeping' || fields.complicationType) return { catId: undefined };
+      // The database adds the cat; only finding it shows that it did. The kitten is saved either way.
+      const { data: cat } = await supabase.from('cats').select('id').eq('source_kitten_id', id).maybeSingle();
+      return { catId: cat?.id ?? null };
     },
     onSuccess: () => {
       for (const key of ['kittens', 'litters', 'cats', 'kitten-cat', 'cat-litters', 'kitten-deaths', 'litter-stats']) {

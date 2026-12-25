@@ -1,15 +1,19 @@
 import { Link } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Cat, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
+import { useFosterAccount } from '@/hooks/useFoster';
+import { useUpdateKitten } from '@/hooks/useKittens';
+import { canKeepKitten } from '@/lib/kittenStatus';
+import { announceKittenSave } from '@/lib/keptKitten';
 
-interface Props { id: string; name: string | null; gender: string | null; status: string | null }
+interface Props { id: string; litterId: string; name: string | null; gender: string | null; status: string | null }
 
-export function KeepKittenControl({ id, name, gender, status }: Props) {
-  const qc = useQueryClient();
-  const valid = !!name?.trim() && (gender === 'male' || gender === 'female');
+export function KeepKittenControl({ id, litterId, name, gender, status }: Props) {
+  const { isFoster } = useFosterAccount();
+  const valid = canKeepKitten(name, gender);
   const { data: cat } = useQuery({
     queryKey: ['kitten-cat', id],
     enabled: status === 'keeping',
@@ -19,18 +23,24 @@ export function KeepKittenControl({ id, name, gender, status }: Props) {
       return data;
     },
   });
-  const keep = useMutation({
-    mutationFn: async () => {
-      if (!valid) throw new Error('Legg inn navn og kjønn først.');
-      const { error } = await supabase.from('kittens').update({ status: 'keeping', in_breeding: true }).eq('id', id);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      for (const key of ['cats', 'kitten-cat', 'kittens', 'cat-litters']) qc.invalidateQueries({ queryKey: [key] });
-      toast.success('Kattungen er lagt til blant dine katter');
-    },
-    onError: () => toast.error('Kunne ikke legge til katten. Prøv igjen.'),
-  });
+  // Saves the same way as choosing «Beholder selv» in the status menu.
+  const keep = useUpdateKitten();
+  // Only the breeder adds cats to the cattery.
+  if (isFoster) return null;
   if (cat) return <Button asChild variant="outline" size="sm" className="min-h-11"><Link to={`/cats/${cat.id}`}><ExternalLink className="h-4 w-4 mr-1" />Åpne katt</Link></Button>;
-  return <Button variant="outline" size="sm" className="min-h-11" disabled={!valid || keep.isPending} title={!valid ? 'Legg inn navn og kjønn først' : 'I avl i eget oppdrett'} onClick={() => keep.mutate()}><Cat className="h-4 w-4 mr-1" />{keep.isPending ? 'Lagrer…' : 'Behold til avl'}</Button>;
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      className="min-h-11"
+      disabled={!valid || keep.isPending}
+      title={!valid ? 'Legg inn navn og kjønn først' : 'I avl i eget oppdrett'}
+      onClick={() => keep.mutate({ id, litterId, status: 'keeping' }, {
+        onSuccess: ({ catId }) => announceKittenSave(catId, 'Status er lagret', false),
+        onError: () => toast.error('Kunne ikke lagre. Prøv igjen.'),
+      })}
+    >
+      <Cat className="h-4 w-4 mr-1" />{keep.isPending ? 'Lagrer…' : 'Behold til avl'}
+    </Button>
+  );
 }

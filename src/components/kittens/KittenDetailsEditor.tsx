@@ -13,6 +13,7 @@ import { DbKitten, useUpdateKitten } from '@/hooks/useKittens';
 import { KittenBuyerPicker } from './KittenBuyerPicker';
 import { ColorCodeSelect } from './ColorCodeSelect';
 import { canKeepKitten } from '@/lib/kittenStatus';
+import { announceKittenSave } from '@/lib/keptKitten';
 import { KITTEN_STATUS_CHOICES, CHOICE_LABEL, KittenStatusChoice, statusChoice, statusChoicePayload } from '@/lib/kittenStatusChoice';
 
 const formOf = (k: DbKitten) => ({
@@ -56,7 +57,7 @@ export function KittenDetailsEditor({ kitten }: { kitten: DbKitten }) {
         notes: form.notes.trim(),
       },
       {
-        onSuccess: () => { toast.success('Kattungen er lagret'); setOpen(false); },
+        onSuccess: ({ catId }) => { announceKittenSave(catId, 'Kattungen er lagret', isFoster); setOpen(false); },
         onError: () => toast.error('Kunne ikke lagre. Prøv igjen.'),
       },
     );
@@ -96,7 +97,7 @@ export function KittenDetailsEditor({ kitten }: { kitten: DbKitten }) {
               </SelectContent>
             </Select>
           </div>
-          {form.status === 'keeping' && (
+          {form.status === 'keeping' && !isFoster && (
             <p className="text-xs text-muted-foreground sm:col-span-2">Kattungen legges automatisk til blant dine katter.</p>
           )}
           <div className="space-y-2">

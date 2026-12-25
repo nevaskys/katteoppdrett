@@ -183,7 +183,7 @@ export function CatLitters({ catId, isMale }: Props) {
                         {(!k.complication_type || k.complication_type === 'none') && <>
                           <Label htmlFor={`avl-${k.id}`} className="text-xs shrink-0">I avl</Label>
                           <Switch id={`avl-${k.id}`} checked={k.in_breeding} disabled={setKittenBreeding.isPending} onCheckedChange={(value) => setKittenBreeding.mutate({ id: k.id, value })} />
-                          <KeepKittenControl id={k.id} name={k.name} gender={k.gender} status={k.status} />
+                          <KeepKittenControl id={k.id} litterId={k.litter_id} name={k.name} gender={k.gender} status={k.status} />
                         </>}
                       </li>
                     ))}

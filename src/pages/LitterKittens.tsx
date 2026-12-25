@@ -33,13 +33,15 @@ export default function LitterKittens() {
   const { id } = useParams<{ id: string }>();
   const [params] = useSearchParams();
   const { data: litter, isLoading: litterLoading } = useLitterById(id);
-  const { data: kittens = [], isLoading: kittensLoading, isFetching, isError, refetch } = useKittensByLitter(id, { prepareFromLitter: true });
+  const { data: kittens = [], isLoading: kittensLoading, isFetching, isFetchedAfterMount, isError, refetch } = useKittensByLitter(id, { prepareFromLitter: true });
   const { data: photos, isLoading: photosLoading } = useKittenPhotos(kittens);
   const { isFoster } = useFosterAccount();
   const enteredBy = useEnteredBy();
 
-  // A saved zero count is already complete, even while the empty-list editor refetches.
-  if (litterLoading || kittensLoading || (isFetching && kittens.length === 0 && (litter?.kittenCount ?? 0) > 0 && !isError)) {
+  // A saved zero count is already complete, even while the empty-list editor refetches. A shorter list
+  // left from an earlier visit is not shown before preparation has run again.
+  const stillPreparing = isFetching && !isError && kittens.length < (litter?.kittenCount ?? 0) && (kittens.length === 0 || !isFetchedAfterMount);
+  if (litterLoading || kittensLoading || stillPreparing) {
     return <div className="flex h-64 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>;
   }
   if (!litter || isError) {
@@ -159,7 +161,7 @@ export default function LitterKittens() {
                 <div className="mt-3 flex flex-wrap gap-2">
                   <KittenDetailsEditor key={selected.id} kitten={selected} />
                   {!isFoster && !selected.complication_type && (
-                    <KeepKittenControl id={selected.id} name={selected.name} gender={selected.gender} status={selected.status} />
+                    <KeepKittenControl id={selected.id} litterId={selected.litter_id} name={selected.name} gender={selected.gender} status={selected.status} />
                   )}
                   {!isFoster && !isDeadKitten(selected) && <OwnerSummaryButton litter={litter} kittens={kittens} kittenId={selected.id} />}
                 </div>

@@ -4,7 +4,7 @@ import LitterForm from './LitterForm';
 
 const state = vi.hoisted(() => ({
   litter: { data: undefined as Record<string, unknown> | undefined, isLoading: true, isError: false, refetch: vi.fn() },
-  kittens: { data: [] as Record<string, unknown>[], isLoading: true, isError: false, refetch: vi.fn() },
+  kittens: { data: [] as Record<string, unknown>[], isLoading: true, isError: false, isFetchedAfterMount: true, refetch: vi.fn() },
   update: vi.fn(),
   create: vi.fn(),
   saveKittens: vi.fn().mockResolvedValue(undefined),
@@ -56,7 +56,7 @@ function editor() {
 beforeEach(() => {
   vi.clearAllMocks();
   state.litter = { data: { ...litter }, isLoading: false, isError: false, refetch: vi.fn() };
-  state.kittens = { data: [], isLoading: false, isError: false, refetch: vi.fn() };
+  state.kittens = { data: [], isLoading: false, isError: false, isFetchedAfterMount: true, refetch: vi.fn() };
 });
 
 it('preserves saved information when litter data arrives before the kittens', async () => {
@@ -119,8 +119,20 @@ it.each([2, 1])('saves the remaining list and its count after removing one of %i
   await act(async () => { await state.update.mock.calls[0][1].onSuccess(); });
   expect(state.saveKittens).toHaveBeenCalledWith({
     litterId: 'litter-1', syncCount: true,
+    removedIds: [`kitten-${count - 1}`],
     kittens: count === 1 ? [] : [expect.objectContaining({ id: 'kitten-0' })],
   });
+});
+
+it('does not remove a kitten that arrived after the form was opened', async () => {
+  state.kittens.data = [{ id: 'kitten-0', name: 'Rosa' }];
+  const view = render(editor());
+  state.kittens.data = [{ id: 'kitten-0', name: 'Rosa' }, { id: 'from-photo', name: 'Blå' }];
+  view.rerender(editor());
+  fireEvent.submit(screen.getByRole('textbox', { name: 'Navn på kull *' }).closest('form') as HTMLFormElement);
+  await waitFor(() => expect(state.update).toHaveBeenCalled());
+  await act(async () => { await state.update.mock.calls[0][1].onSuccess(); });
+  expect(state.saveKittens.mock.calls[0][0].removedIds).toEqual([]);
 });
 
 it('preserves the entered birth count when no kitten list exists yet', async () => {

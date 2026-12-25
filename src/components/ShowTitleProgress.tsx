@@ -23,8 +23,11 @@ function StepLine({ step }: { step: TitleStep }) {
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        Dommere: {step.judges} av {judgesNeed}
+        {step.cert} fra {step.judges} av minst {judgesNeed} ulike dommere.
         {step.count > 0 && ` · Land: ${step.countries.join(', ')}`}
+      </p>
+      <p className="text-xs text-muted-foreground">
+        Bare dommere som har gitt {step.cert}, telles her. Flere {step.cert} fra samme dommer teller som flere sertifikater, men dommeren telles bare én gang.
       </p>
       {step.emsCodes.length > 0 && (
         <p className="text-xs text-muted-foreground">

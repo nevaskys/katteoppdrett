@@ -8,5 +8,5 @@ export function announceKittenSave(catId: string | null | undefined, savedMessag
   if (catId === undefined) toast.success(savedMessage);
   else if (catId) toast.success('Kattungen er lagret og ligger under Mine katter');
   else if (isFoster) toast.warning('Status er lagret. Bare oppdretteren kan legge kattungen til under Mine katter.');
-  else toast.warning('Status er lagret, men vi kunne ikke bekrefte at kattungen ligger under Mine katter. Sjekk der, eller trykk «Behold til avl».');
+  else toast.warning('Status er lagret, men vi kunne ikke bekrefte at kattungen ligger under Mine katter. Sjekk der, eller velg «Beholder selv» i statusmenyen og lagre på nytt.');
 }

@@ -21,7 +21,6 @@ import { KittenWeightNotice } from '@/components/kittens/KittenWeightNotice';
 import { KittenPhotos } from '@/components/kittens/KittenPhotos';
 import { KittenWeightChart } from '@/components/kittens/KittenWeightChart';
 import { KittenComplicationTag } from '@/components/litters/KittenComplicationTag';
-import { KeepKittenControl } from '@/components/litters/KeepKittenControl';
 import { QuickKittenEditor } from '@/components/litters/QuickKittenEditor';
 import { KittenWeightEditor } from '@/components/litters/KittenWeightEditor';
 import { KittenWeightTracker } from '@/components/litters/KittenWeightTracker';
@@ -161,9 +160,6 @@ export default function LitterKittens() {
                 {enteredBy(selected.updated_by, 'Sist endret') && <p className="mt-2 text-xs text-muted-foreground">{enteredBy(selected.updated_by, 'Sist endret')}</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
                   <KittenDetailsEditor key={selected.id} kitten={selected} />
-                  {!isFoster && !selected.complication_type && (
-                    <KeepKittenControl id={selected.id} litterId={selected.litter_id} name={selected.name} gender={selected.gender} status={selected.status} />
-                  )}
                   {!isFoster && !isDeadKitten(selected) && <OwnerSummaryButton litter={litter} kittens={kittens} kittenId={selected.id} />}
                 </div>
               </section>

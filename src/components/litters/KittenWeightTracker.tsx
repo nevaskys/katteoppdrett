@@ -1,3 +1,4 @@
+import { KittenWeighings } from '@/components/kittens/KittenWeighings';
 import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { useState, useMemo, useEffect } from 'react';
 import { Scale, Loader2, TrendingUp, AlertTriangle, TrendingDown, Plus, Save, Trash2 } from 'lucide-react';
@@ -30,7 +31,7 @@ import { nb } from 'date-fns/locale';
 import { kittenColors } from '@/lib/kittenColor';
 import { isDeadKitten } from '@/lib/kittenCounts';
 import { commonWeightTime, kittenWeightAge } from '@/lib/kittenWeightSeries';
-import { mergeManualWeight, weightReadings } from '@/lib/weightNote';
+import { changeWeightReading, mergeManualWeight, weightReadings } from '@/lib/weightNote';
 import {
   LineChart,
   Line,
@@ -63,6 +64,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
   const [tableWeights, setTableWeights] = useState<Record<string, Record<string, number | ''>>>({});
   const [extraDates, setExtraDates] = useState<string[]>([]);
   const [hasTableChanges, setHasTableChanges] = useState(false);
+  const [dirtyCells, setDirtyCells] = useState<Set<string>>(new Set());
 
   // Get all unique dates from all kittens' weight logs
   const allDates = useMemo(() => {
@@ -227,6 +229,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
       // Reset on close
       setExtraDates([]);
       setHasTableChanges(false);
+    setDirtyCells(new Set());
     }
   };
 
@@ -246,6 +249,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
     });
     setTableWeights(initial);
     setHasTableChanges(false);
+    setDirtyCells(new Set());
   };
 
   // Re-initialize when kittens or dates change
@@ -253,9 +257,9 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
     if (open && kittens.length > 0) {
       const newTableWeights: Record<string, Record<string, number | ''>> = {};
       allDates.forEach(date => {
-        newTableWeights[date] = tableWeights[date] || {};
+        newTableWeights[date] = { ...(tableWeights[date] || {}) };
         kittens.forEach(kitten => {
-          if (newTableWeights[date][kitten.id] === undefined) {
+          if (!dirtyCells.has(`${date}:${kitten.id}`)) {
             if (date === birthDate && kitten.birth_weight) {
               newTableWeights[date][kitten.id] = kitten.birth_weight;
             } else {
@@ -267,9 +271,10 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
       });
       setTableWeights(newTableWeights);
     }
-  }, [allDates, kittens, open]);
+  }, [allDates, kittens, open, dirtyCells]);
 
   const handleTableWeightChange = (date: string, kittenId: string, value: string) => {
+    setDirtyCells(prev => new Set([...prev, `${date}:${kittenId}`]));
     setTableWeights(prev => ({
       ...prev,
       [date]: {
@@ -310,6 +315,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
       
       allDates.forEach(date => {
         const previous = (kitten.weight_log || []).find(e => e.date === date);
+        if (!dirtyCells.has(`${date}:${kitten.id}`)) { if (previous) newLog.push(previous); return; }
         // Birth date is stored separately as birth weight; keep any weighings noted that day
         if (date === birthDate) {
           if (previous) newLog.push(previous);
@@ -319,7 +325,8 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
         const weight = tableWeights[date]?.[kitten.id];
         if (typeof weight === 'number' && weight > 0) {
           // Keep all the day's weighings when the day's weight is unchanged
-          const merged = previous && previous.weight === weight ? previous : mergeManualWeight(previous ? [previous] : [], date, weight, previous?.time).find(e => e.date === date)!;
+          const readings = previous ? weightReadings(previous) : [];
+          const merged = previous && previous.weight === weight ? previous : previous ? changeWeightReading([previous], { date, index: readings.length - 1, reading: readings[readings.length - 1] }, { date, weight, time: previous.time })[0] : mergeManualWeight([], date, weight)[0];
           newLog.push(merged);
         } else if (previous) {
           newLog.push(previous);
@@ -339,6 +346,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
       onSuccess: () => {
         toast.success('Alle vekter lagret');
         setHasTableChanges(false);
+        setDirtyCells(new Set());
         setExtraDates([]);
       },
       onError: () => {
@@ -420,7 +428,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
         ) : (
-          <Tabs defaultValue="chart" className="space-y-4">
+          <div className="space-y-3"><div className="flex flex-wrap gap-2">{kittens.map((kitten, index) => <KittenWeighings key={kitten.id} kittenId={kitten.id} litterId={litterId} name={kitten.name || `Kattunge ${index + 1}`} birthDate={birthDate} />)}</div><Tabs defaultValue="chart" className="space-y-4">
             <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="chart">Diagram</TabsTrigger>
               <TabsTrigger value="table">Tabell</TabsTrigger>
@@ -617,7 +625,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                                     style={{ backgroundColor: `${colors[index]}10` }}
                                   >
                                     <span className="text-muted-foreground">{kitten.birth_weight}g</span>
-                                    {previous && <div className="mt-1 text-xs text-muted-foreground">{weightReadings(previous).map((r, i) => <div key={i}>{r.weight} g · {r.time ? `kl. ${r.time}` : 'uten klokkeslett'}</div>)}</div>}
+                                    {previous && <div className="mt-1 text-xs text-muted-foreground">{weightReadings(previous).map((r, i) => <div key={i}>{r.weight} g{r.time ? ` kl. ${r.time}` : ''}</div>)}</div>}
                                   </TableCell>
                                 );
                               }
@@ -647,7 +655,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                                     className="h-8 text-center w-full min-w-[70px] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                   />
                                   {savedTime && <span className="mt-1 block text-[11px] text-muted-foreground">kl. {savedTime}</span>}
-                                  {previous && weightReadings(previous).length > 1 && <div className="mt-1 text-xs text-muted-foreground">{weightReadings(previous).map((r, i) => <div key={i}>{r.weight} g · {r.time ? `kl. ${r.time}` : 'uten klokkeslett'}</div>)}</div>}
+                                  {previous && weightReadings(previous).length > 1 && <div className="mt-1 text-xs text-muted-foreground">{weightReadings(previous).map((r, i) => <div key={i}>{r.weight} g{r.time ? ` kl. ${r.time}` : ''}</div>)}</div>}
                                 </TableCell>
                               );
                             })}
@@ -718,7 +726,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                     }}
                     className="max-w-xs"
                   />
-                  <p className="text-xs text-muted-foreground">Nytt klokkeslett legger til en veiing. Samme dato og klokkeslett retter den veiingen. Tidligere vekter beholdes også uten klokkeslett.</p>
+                  <p className="text-xs text-muted-foreground">Nytt klokkeslett legger til en veiing. Samme dato og klokkeslett retter den veiingen. Klokkeslett er valgfritt, og tidligere vekter beholdes.</p>
                 </div>
               </div>
 
@@ -874,7 +882,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                 </div>
               </div>
             </TabsContent>
-          </Tabs>
+          </Tabs></div>
         )}
 
         <DialogFooter>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayWeight, matchKittenId, mergeNoteIntoWeights, parseWeightsText, mergeManualWeight, weightReadings } from './weightNote';
+import { changeWeightReading, dayWeight, matchKittenId, mergeNoteIntoWeights, parseWeightsText, mergeManualWeight, weightReadings } from './weightNote';
 
 describe('separate manual weighings', () => {
   it('adds a new time and corrects the same time without duplicating or losing other readings', () => {
@@ -94,5 +94,38 @@ describe('weight note', () => {
       { date: '2026-11-26', weight: 96, weights: [97, 96] },
       { date: '2026-11-30', weight: 140, time: '08:30' },
     ]);
+  });
+});
+
+describe('changing exactly one weighing', () => {
+  const log = [{ date: '2026-12-25', weight: 130, readings: [{ weight: 120, time: '08:30' }, { weight: 130, time: '18:45' }] }, { date: '2026-12-26', weight: 140 }];
+  const target = { date: '2026-12-25', index: 1, reading: { weight: 130, time: '18:45' } };
+  it('deletes only the selected weighing and recalculates the daily value', () => {
+    expect(changeWeightReading(log, target)).toEqual([{ date: '2026-12-25', weight: 120, time: '08:30' }, log[1]]);
+    expect(log[0].readings).toHaveLength(2);
+  });
+  it('removes the day only when its last weighing is deleted', () => {
+    expect(changeWeightReading([log[1]], { date: '2026-12-26', index: 0, reading: { weight: 140 } })).toEqual([]);
+  });
+  it('edits weight and time without duplicating a weighing', () => {
+    const changed = changeWeightReading(log, target, { date: target.date, weight: 135, time: '19:00' });
+    expect(weightReadings(changed[0])).toEqual([{ weight: 120, time: '08:30' }, { weight: 135, time: '19:00' }]);
+    expect(changed[0].weight).toBe(135);
+    expect(changed[1]).toEqual(log[1]);
+  });
+  it('moves a weighing to another date while preserving both days', () => {
+    const changed = changeWeightReading(log, target, { date: '2026-12-26', weight: 135, time: '19:00' });
+    expect(weightReadings(changed[0])).toEqual([{ weight: 120, time: '08:30' }]);
+    expect(weightReadings(changed[1])).toEqual([{ weight: 140 }, { weight: 135, time: '19:00' }]);
+  });
+  it('edits an untimed imported weighing by its position', () => {
+    const imported = [{ date: target.date, weight: 110, weights: [100, 105, 110] }];
+    const changed = changeWeightReading(imported, { date: target.date, index: 1, reading: { weight: 105 } }, { date: target.date, weight: 106 });
+    expect(changed[0].weights).toEqual([100, 106, 110]);
+  });
+  it('rejects a changed target, invalid weight and duplicate time', () => {
+    expect(() => changeWeightReading(log, { ...target, reading: { weight: 1 } })).toThrow('endret');
+    expect(() => changeWeightReading(log, target, { date: target.date, weight: 0 })).toThrow('større enn null');
+    expect(() => changeWeightReading(log, target, { date: target.date, weight: 140, time: '08:30' })).toThrow('allerede');
   });
 });

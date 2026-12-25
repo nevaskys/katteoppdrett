@@ -51,3 +51,9 @@
 - [x] Legge inn epikrise på katten ved veterinærbesøk, gjenbruke private helsevedlegg
 - [x] Teste søk/sortering og epikrise uten å endre ekte opplysninger; søk etter Venus også prøvd mot ekte data
 - [ ] Ikke prøvd: ekte epikriseopplasting og åpning av vedlegg; lagring/opplasting er prøvd med simulerte tjenester
+
+## Redigerbare veiinger
+- [x] Fjern «uten klokkeslett» i vekthistorikk og tabell
+- [x] Legge til, redigere og slette enkeltveiinger i alle kattungevektvisninger uten å miste andre veiinger
+- [x] Redigere mors veiinger fra kull, beholde eksisterende kattelogg og fôrvertbegrensninger
+- [x] Teste endringer og kontrollere mobil og stor skjerm – simulerte data, ingen ekte veiinger endret; 289 tester bestod

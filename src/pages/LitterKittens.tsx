@@ -184,7 +184,7 @@ export default function LitterKittens() {
 
               <section className="rounded-lg border bg-card p-4 sm:p-6">
                 <h2 className="mb-3 text-lg font-semibold">Vektutvikling</h2>
-                <KittenWeightChart series={kittenWeightSeries(selected, litter.birthDate)} color={colors[selectedIndex]} birthDate={litter.birthDate} />
+                <KittenWeightChart kitten={selected} series={kittenWeightSeries(selected, litter.birthDate)} color={colors[selectedIndex]} birthDate={litter.birthDate} />
               </section>
             </div>
           )}

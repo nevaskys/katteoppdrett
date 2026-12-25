@@ -12,7 +12,7 @@ vi.mock('@/hooks/useCatWeightEntries', () => ({
 }));
 vi.mock('./MotherWeightCurve', () => ({ MotherWeightCurve: () => null }));
 const litter = { id: 'l1', motherId: 'm1', matingDateFrom: '2026-09-22', birthDate: '2026-11-25' } as Litter;
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => { vi.clearAllMocks(); vi.spyOn(window, 'confirm').mockReturnValue(true); });
 const renderLog = () => render(<MemoryRouter><QueryClientProvider client={new QueryClient()}><LitterMotherWeight litter={litter} /></QueryClientProvider></MemoryRouter>);
 
 describe('Vekt på mor med delt kattelogg', () => {
@@ -46,4 +46,16 @@ describe('Vekt på mor med delt kattelogg', () => {
     expect(mocks.remove).toHaveBeenCalledTimes(1);
     expect(mocks.write).not.toHaveBeenCalled();
   });
+});
+it('retter en eksisterende morsveiing via dens opprinnelige oppføring', async () => {
+  renderLog();
+  fireEvent.click(screen.getByRole('button', { name: 'Registrer vekt på mor' }));
+  const dialog = within(screen.getByRole('dialog'));
+  fireEvent.click(dialog.getByRole('button', { name: 'Rediger veiing 2026-11-01' }));
+  fireEvent.change(dialog.getByLabelText('Vekt (gram)'), { target: { value: '4300' } });
+  fireEvent.click(dialog.getByRole('button', { name: 'Oppdater veiing' }));
+  fireEvent.click(dialog.getByRole('button', { name: /^Lagre$/ }));
+  await waitFor(() => expect(mocks.write).toHaveBeenCalledWith('m1', { date: '2026-11-01', weight: '4.3', notes: 'Drektighet' }, expect.objectContaining({ sourceLitterId: 'l1', sourceEntryId: 'w1' })));
+  expect(mocks.write).toHaveBeenCalledTimes(1);
+  expect(mocks.remove).not.toHaveBeenCalled();
 });

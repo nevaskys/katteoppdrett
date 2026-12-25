@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { nb } from 'date-fns/locale';
-import { Plus, Trash2, Scale, TrendingUp } from 'lucide-react';
+import { Plus, Trash2, Scale, TrendingUp, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -20,6 +20,7 @@ interface MotherWeightLogProps {
 }
 
 export function MotherWeightLog({ entries, onChange, readOnly = false, canDelete = true, matingDate, birthDate }: MotherWeightLogProps) {
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [newDate, setNewDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [newWeight, setNewWeight] = useState('');
   const [newNotes, setNewNotes] = useState('');
@@ -29,22 +30,24 @@ export function MotherWeightLog({ entries, onChange, readOnly = false, canDelete
   );
 
   const handleAdd = () => {
-    if (!newWeight || !newDate) return;
+    if (!newDate || !Number.isFinite(Number(newWeight)) || Number(newWeight) <= 0) return;
 
     const entry: MotherWeightEntry = {
-      id: crypto.randomUUID(),
+      id: editingId || crypto.randomUUID(),
       date: newDate,
       weight: parseFloat(newWeight),
       notes: newNotes || undefined,
     };
 
-    onChange([...entries, entry]);
+    onChange(editingId ? entries.map(e => e.id === editingId ? { ...e, ...entry } : e) : [...entries, entry]);
+    setEditingId(null);
     setNewWeight('');
     setNewNotes('');
     setNewDate(format(new Date(), 'yyyy-MM-dd'));
   };
 
   const handleDelete = (id: string) => {
+    if (!window.confirm('Slette denne veiingen?')) return;
     onChange(entries.filter(e => e.id !== id));
   };
 
@@ -107,10 +110,11 @@ export function MotherWeightLog({ entries, onChange, readOnly = false, canDelete
                 className="w-full h-9"
               >
                 <Plus className="h-4 w-4 mr-1" />
-                Legg til
+                {editingId ? 'Oppdater veiing' : 'Legg til'}
               </Button>
             </div>
           </div>
+          {editingId && <Button type="button" variant="outline" onClick={() => { setEditingId(null); setNewWeight(''); setNewNotes(''); }}>Avbryt redigering</Button>}
           {motherWeightDayLabel(newDate, matingDate, birthDate) && (
             <p className="text-sm text-muted-foreground" aria-live="polite">{motherWeightDayLabel(newDate, matingDate, birthDate)}</p>
           )}
@@ -161,6 +165,7 @@ export function MotherWeightLog({ entries, onChange, readOnly = false, canDelete
                     <p className="basis-full text-xs text-muted-foreground">{motherWeightDayLabel(entry.date, matingDate, birthDate)}</p>
                   )}
                 </div>
+                {!readOnly && <Button type="button" variant="ghost" size="icon" className="h-11 w-11" aria-label={`Rediger veiing ${entry.date}`} onClick={() => { setEditingId(entry.id); setNewDate(entry.date); setNewWeight(String(entry.weight)); setNewNotes(entry.notes || ''); }}><Pencil className="h-4 w-4" /></Button>}
                 {!readOnly && canDelete && (
                   <Button
                     type="button"

@@ -126,3 +126,46 @@ export function mergeNoteIntoWeights(
     weightLog: Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date)),
   };
 }
+
+export interface ReadingTarget {
+  date: string;
+  index: number;
+  reading: { weight: number; time?: string };
+}
+
+/** Change exactly one weighing; never remove its siblings or the birth weight. */
+export function changeWeightReading(log: LoggedWeight[], target: ReadingTarget, replacement?: { date: string; weight: number; time?: string }): LoggedWeight[] {
+  const entry = log.find(e => e.date === target.date);
+  const readings = entry ? weightReadings(entry) : [];
+  const current = readings[target.index];
+  if (!current || current.weight !== target.reading.weight || current.time !== target.reading.time) {
+    throw new Error('Veiingen er endret siden du åpnet den. Lukk og åpne igjen.');
+  }
+  if (replacement && (!/^\d{4}-\d{2}-\d{2}$/.test(replacement.date) || !Number.isFinite(replacement.weight) || replacement.weight <= 0)) {
+    throw new Error('Oppgi dato og en vekt større enn null.');
+  }
+  const result = log.filter(e => e.date !== target.date);
+  readings.splice(target.index, 1);
+  const put = (date: string, items: { weight: number; time?: string }[]) => {
+    if (!items.length) return;
+    if (items.every(r => r.time)) items.sort((a, b) => a.time!.localeCompare(b.time!));
+    const last = items[items.length - 1];
+    result.push({ date, weight: last.weight, ...(last.time ? { time: last.time } : {}), ...(items.length > 1 ? { weights: items.map(r => r.weight), readings: items } : {}) });
+  };
+  if (replacement?.date === target.date) {
+    if (replacement.time && readings.some(r => r.time === replacement.time)) throw new Error('Det finnes allerede en veiing med dette klokkeslettet. Rediger den i stedet.');
+    readings.splice(Math.min(target.index, readings.length), 0, { weight: replacement.weight, ...(replacement.time ? { time: replacement.time } : {}) });
+    put(target.date, readings);
+  } else {
+    put(target.date, readings);
+    if (replacement) {
+      const destination = result.find(e => e.date === replacement.date);
+      const items = destination ? weightReadings(destination) : [];
+      if (replacement.time && items.some(r => r.time === replacement.time)) throw new Error('Det finnes allerede en veiing med dette klokkeslettet. Rediger den i stedet.');
+      if (destination) result.splice(result.indexOf(destination), 1);
+      items.push({ weight: replacement.weight, ...(replacement.time ? { time: replacement.time } : {}) });
+      put(replacement.date, items);
+    }
+  }
+  return result.sort((a, b) => a.date.localeCompare(b.date));
+}

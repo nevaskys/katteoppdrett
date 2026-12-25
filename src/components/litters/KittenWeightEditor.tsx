@@ -1,3 +1,4 @@
+import { KittenWeighings } from '@/components/kittens/KittenWeighings';
 import { useState, useEffect, useMemo } from 'react';
 import { Scale, Loader2, Cat, CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
@@ -183,7 +184,7 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
             }}
             className="w-full sm:w-40"
           />
-          <p className="mt-1 text-xs text-muted-foreground">Nytt klokkeslett legger til en veiing. Samme dato og klokkeslett retter den veiingen. Uten klokkeslett beholdes også tidligere vekter.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Nytt klokkeslett legger til en veiing. Samme dato og klokkeslett retter den veiingen. Klokkeslett er valgfritt, og tidligere vekter beholdes.</p>
         </div>
         
         {isLoading ? (
@@ -198,7 +199,7 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
         ) : (
           <div className="space-y-3">
             {kittens.map((kitten, index) => (
-              <div key={kitten.id} className="flex items-center gap-3">
+              <div key={kitten.id} className="flex flex-wrap items-center gap-3">
                 <div
                   className="flex items-center justify-center h-8 w-8 rounded-full text-sm font-medium text-white shrink-0"
                   style={{ backgroundColor: kittenColors(kittens)[index] }}
@@ -215,6 +216,7 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
                   {kitten.color && (
                     <p className="text-xs text-muted-foreground truncate">{kitten.color}</p>
                   )}
+                <KittenWeighings kittenId={kitten.id} litterId={litterId} name={kitten.name || `Kattunge ${index + 1}`} birthDate={birthDate} />
                 </div>
                 <div className="w-24 shrink-0">
                   <Input

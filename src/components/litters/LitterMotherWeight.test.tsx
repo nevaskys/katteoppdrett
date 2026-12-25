@@ -38,3 +38,14 @@ describe('Vekt på mor fra kullsiden', () => {
     expect(mutate).not.toHaveBeenCalled();
   });
 });
+
+it('retter en eksisterende veiing uten å legge til en ny eller endre andre registreringer', () => {
+  render(<MemoryRouter><LitterMotherWeight litter={litter} /></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'Registrer vekt på mor' }));
+  const dialog = within(screen.getByRole('dialog'));
+  fireEvent.click(dialog.getByRole('button', { name: 'Rediger veiing 2026-10-01' }));
+  fireEvent.change(dialog.getByLabelText('Vekt (gram)'), { target: { value: '4250' } });
+  fireEvent.click(dialog.getByRole('button', { name: 'Oppdater veiing' }));
+  fireEvent.click(dialog.getByRole('button', { name: /^Lagre$/ }));
+  expect(mutate.mock.calls[0][0]).toEqual({ id: 'l1', motherWeightLog: [{ ...existing, weight: 4250 }] });
+});

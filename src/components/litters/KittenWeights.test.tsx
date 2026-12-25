@@ -1,5 +1,8 @@
-import { fireEvent, render, screen, cleanup } from '@testing-library/react';
+import { fireEvent, render as renderWithTestingLibrary, screen, cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+const render = (ui: ReactNode) => renderWithTestingLibrary(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>);
 import { KittenWeightEditor } from './KittenWeightEditor';
 import { KittenWeightTracker } from './KittenWeightTracker';
 
@@ -28,6 +31,15 @@ describe('Vektregistrering uten døde kattunger', () => {
     fireEvent.change(screen.getByRole('spinbutton', { name: /Vekt for 1 25.12.2026/ }), { target: { value: '131' } });
     fireEvent.click(screen.getByRole('button', { name: /^Lagre alle$/ }));
     expect(mutate.mock.calls[0][0][0].weightLog[0].readings).toEqual([{ weight: 120, time: '08:30' }, { weight: 131, time: '18:45' }]);
+  });
+  it('retter en siste veiing uten tid og bevarer alle andre i tabellen', () => {
+    data[0].weight_log = [{ date: '2026-12-25', weight: 130, weights: [120, 130] }];
+    render(<KittenWeightTracker litterId="3B" birthDate="2026-12-01" />);
+    fireEvent.click(screen.getByRole('button', { name: /^Vektutvikling$/ }));
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Tabell' }), { button: 0, ctrlKey: false });
+    fireEvent.change(screen.getByRole('spinbutton', { name: /Vekt for 1 25.12.2026/ }), { target: { value: '131' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Lagre alle$/ }));
+    expect(mutate.mock.calls[0][0][0].weightLog[0].readings).toEqual([{ weight: 120 }, { weight: 131 }]);
   });
   it('registrerer bare de to levende, også når en har komplikasjoner, og beholder død kattunges historikk', () => {
     render(<KittenWeightEditor litterId="3B" />);

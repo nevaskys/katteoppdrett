@@ -2,21 +2,23 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import { format, parseISO } from 'date-fns';
 import { nb } from 'date-fns/locale';
 import { WeightPoint, kittenWeightAge } from '@/lib/kittenWeightSeries';
+import { KittenWeighings } from './KittenWeighings';
 import { weightReadings } from '@/lib/weightNote';
 
-export function KittenWeightChart({ series, color, birthDate }: { series: WeightPoint[]; color: string; birthDate?: string | null }) {
+export function KittenWeightChart({ series, color, birthDate, kitten }: { kitten?: { id: string; litter_id: string; name: string | null }; series: WeightPoint[]; color: string; birthDate?: string | null }) {
   const label = (date: string, previousDate?: string) => {
     const age = kittenWeightAge(date, birthDate, previousDate);
     return `${format(parseISO(date), 'd. MMM', { locale: nb })}${age ? ` (${age})` : ''}`;
   };
   if (series.length === 0) {
-    return <p className="rounded-lg border border-dashed py-8 text-center text-sm text-muted-foreground">Ingen vekter registrert ennå</p>;
+    return <div className="space-y-3"><p className="rounded-lg border border-dashed py-8 text-center text-sm text-muted-foreground">Ingen vekter registrert ennå</p>{kitten && <KittenWeighings kittenId={kitten.id} litterId={kitten.litter_id} name={kitten.name || "Kattunge"} birthDate={birthDate} />}</div>;
   }
   const first = series[0];
   const last = series[series.length - 1];
   const readings = series.flatMap(point => weightReadings(point).map(reading => ({ ...reading, date: point.date })));
   return (
     <div className="space-y-3">
+      {kitten && <KittenWeighings kittenId={kitten.id} litterId={kitten.litter_id} name={kitten.name || "Kattunge"} birthDate={birthDate} />}
       <dl className="grid grid-cols-3 gap-2 text-center">
         <div className="rounded-md bg-muted/40 p-2">
           <dt className="text-xs text-muted-foreground">Første</dt>
@@ -55,7 +57,7 @@ export function KittenWeightChart({ series, color, birthDate }: { series: Weight
           {readings.map((reading, index) => (
             <li key={`${reading.date}-${index}`} className="flex flex-wrap justify-between gap-2 py-2">
               <span>
-                <span className="block">{format(parseISO(reading.date), 'd. MMM', { locale: nb })} · {reading.time ? `kl. ${reading.time}` : 'uten klokkeslett'}</span>
+                <span className="block">{format(parseISO(reading.date), 'd. MMM', { locale: nb })}{reading.time ? ` kl. ${reading.time}` : ''}</span>
                 {kittenWeightAge(reading.date, birthDate, readings[index - 1]?.date) && <span className="block text-xs text-muted-foreground">{kittenWeightAge(reading.date, birthDate, readings[index - 1]?.date)}</span>}
               </span>
               <strong>{reading.weight} g</strong>

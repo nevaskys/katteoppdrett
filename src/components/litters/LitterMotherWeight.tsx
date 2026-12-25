@@ -30,7 +30,10 @@ function SharedMotherWeight({ litter }: { litter: Litter }) {
     mutationFn: async () => {
       if (!draft) return;
       for (const entry of draft.entries) {
-        if (!draft.original.some(row => row.id === entry.id)) {
+        const original = draft.original.find(row => row.id === entry.id);
+        if (original && (original.entry_date !== entry.date || Math.round(original.weight_kg! * 1000) !== entry.weight || (original.notes ?? '') !== (entry.notes ?? ''))) {
+          await writeCatWeight(litter.motherId!, { date: entry.date, weight: String(entry.weight / 1000), notes: entry.notes ?? '' }, original);
+        } else if (!original) {
           await writeCatWeight(litter.motherId!, { date: entry.date, weight: String(entry.weight / 1000), notes: entry.notes ?? '', newId: entry.id });
         }
       }

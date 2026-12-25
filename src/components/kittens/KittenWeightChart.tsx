@@ -23,7 +23,7 @@ export function KittenWeightChart({ series, color, birthDate }: { series: Weight
           <dd className="font-semibold">{first.weight} g</dd>
         </div>
         <div className="rounded-md bg-muted/40 p-2">
-          <dt className="text-xs text-muted-foreground">Siste ({label(last.date)}{last.time ? ` kl. ${last.time}` : ''})</dt>
+          <dt className="text-xs text-muted-foreground">Siste ({format(parseISO(last.date), 'd. MMM', { locale: nb })}{last.time ? ` kl. ${last.time}` : ''})<span className="block">{kittenWeightAge(last.date, birthDate)}</span></dt>
           <dd className="font-semibold">{last.weight} g</dd>
         </div>
         <div className="rounded-md bg-muted/40 p-2">
@@ -36,7 +36,11 @@ export function KittenWeightChart({ series, color, birthDate }: { series: Weight
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={series} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-              <XAxis dataKey="date" tickFormatter={(date: string) => label(date, series[series.findIndex(point => point.date === date) - 1]?.date)} className="text-xs" />
+              <XAxis dataKey="date" height={48} tick={({ x, y, payload }) => {
+                const date = String(payload.value);
+                const age = kittenWeightAge(date, birthDate, series[series.findIndex(point => point.date === date) - 1]?.date);
+                return <text x={x} y={y} textAnchor="middle" fill="currentColor"><tspan x={x} dy="16">{format(parseISO(date), 'd. MMM', { locale: nb })}</tspan>{age && <tspan x={x} dy="14">{age}</tspan>}</text>;
+              }} className="text-xs" />
               <YAxis className="text-xs" domain={['auto', 'auto']} />
               <Tooltip labelFormatter={(date) => label(String(date))} formatter={(value: number) => [`${value} g`, 'Vekt']} />
               <Line type="monotone" dataKey="weight" stroke={color} strokeWidth={2} dot={{ r: 3 }} />
@@ -50,7 +54,10 @@ export function KittenWeightChart({ series, color, birthDate }: { series: Weight
         <ul className="divide-y divide-border">
           {readings.map((reading, index) => (
             <li key={`${reading.date}-${index}`} className="flex flex-wrap justify-between gap-2 py-2">
-              <span>{label(reading.date, readings[index - 1]?.date)} · {reading.time ? `kl. ${reading.time}` : 'uten klokkeslett'}</span>
+              <span>
+                <span className="block">{format(parseISO(reading.date), 'd. MMM', { locale: nb })} · {reading.time ? `kl. ${reading.time}` : 'uten klokkeslett'}</span>
+                {kittenWeightAge(reading.date, birthDate, readings[index - 1]?.date) && <span className="block text-xs text-muted-foreground">{kittenWeightAge(reading.date, birthDate, readings[index - 1]?.date)}</span>}
+              </span>
               <strong>{reading.weight} g</strong>
             </li>
           ))}

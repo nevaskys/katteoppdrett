@@ -482,7 +482,13 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                       <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                       <XAxis 
                         dataKey="date" 
-                        tickFormatter={formatDateLabel}
+                        tick={({ x, y, payload }) => {
+                          const date = String(payload.value);
+                          const index = allDates.indexOf(date);
+                          const age = kittenWeightAge(date, birthDate, allDates[index - 1]);
+                          return <text x={x} y={y} textAnchor="middle" fill="currentColor"><tspan x={x} dy="16">{format(parseISO(date), 'dd.MM.yyyy')}</tspan>{age && <tspan x={x} dy="14">{age}</tspan>}</text>;
+                        }}
+                        height={48}
                         className="text-xs"
                       />
                       <YAxis 
@@ -490,7 +496,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                         className="text-xs"
                       />
                       <Tooltip 
-                        labelFormatter={formatDateLabel}
+                        labelFormatter={(date) => formatDateLabel(String(date))}
                         formatter={(value: number) => [`${value}g`, '']}
                       />
                       <Legend />
@@ -585,7 +591,10 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                           <TableRow key={date}>
                             <TableCell className="font-medium">
                               <div className="flex items-center gap-2">
-                                {formatDateLabel(date, allDates[dateIndex - 1])}
+                                <span>
+                                  <span className="block whitespace-nowrap">{format(parseISO(date), 'dd.MM.yyyy', { locale: nb })}</span>
+                                  {kittenWeightAge(date, birthDate, allDates[dateIndex - 1]) && <span className="block text-xs font-normal text-muted-foreground">{kittenWeightAge(date, birthDate, allDates[dateIndex - 1])}</span>}
+                                </span>
                                 {isBirthDate && (
                                   <span className="text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded">
                                     Fødsel

@@ -343,6 +343,8 @@ export type Database = {
           entry_date: string | null
           id: string
           insurance_policy_id: string | null
+          is_unpaid: boolean
+          kitten_id: string | null
           litter_id: string | null
           receipt_images: string[]
           related_to: string | null
@@ -364,6 +366,8 @@ export type Database = {
           entry_date?: string | null
           id?: string
           insurance_policy_id?: string | null
+          is_unpaid?: boolean
+          kitten_id?: string | null
           litter_id?: string | null
           receipt_images?: string[]
           related_to?: string | null
@@ -384,6 +388,8 @@ export type Database = {
           entry_date?: string | null
           id?: string
           insurance_policy_id?: string | null
+          is_unpaid?: boolean
+          kitten_id?: string | null
           litter_id?: string | null
           receipt_images?: string[]
           related_to?: string | null
@@ -405,6 +411,13 @@ export type Database = {
             columns: ["insurance_policy_id"]
             isOneToOne: false
             referencedRelation: "insurance_policies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cost_entries_kitten_id_fkey"
+            columns: ["kitten_id"]
+            isOneToOne: false
+            referencedRelation: "kittens"
             referencedColumns: ["id"]
           },
           {

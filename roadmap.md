@@ -71,3 +71,9 @@
 - [x] Erstatte raseoversikt og rasevelger med generell guide og seks pedagogiske faner
 - [x] Gjenbruke kildebasert innhold, forklare skjulte egenskaper og DNA, merke kompleks arv og vise enkle arveskjemaer
 - [x] Kontrollere søk, alle faner, gamle lenker og kalkulatorsnarvei på 1280 og 390 px uten å endre ekte data; kalkulatorfiler urørt og alle 302 tester bestod
+
+## Klikkbare summer i økonomien
+- [x] Kategorier, diagram, totaler, år/måned, kull, katt, kattunge og utestående åpner filtrert postliste med datofilter beholdt
+- [x] Knytte post til kattunge og merke «Ikke betalt ennå»
+- [x] Ubetalte beløp teller først i inntekter, utgifter og «Til overs» når de er betalt (eiers svar 26.12.2026), også på kull og forsikring
+- [x] Teste og prøve i appen på mobil og stor skjerm

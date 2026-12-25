@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useCostEntries, formatKr, type CostEntry } from '@/hooks/useCostEntries';
 import { ReceiptThumbs } from '@/components/economy/ReceiptPicker';
 import { CostEntryDialog } from '@/components/economy/CostEntryDialog';
+import { sumEntries } from '@/lib/economy';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -19,9 +20,7 @@ export function LitterCosts({ litterId }: Props) {
   const [editing, setEditing] = useState<CostEntry | undefined>();
   const mine = entries.filter((e) => e.litterId === litterId);
 
-  const ut = mine.filter((e) => e.direction === 'expense').reduce((s, e) => s + e.amount, 0);
-  const inn = mine.filter((e) => e.direction === 'income').reduce((s, e) => s + e.amount, 0);
-  const diff = inn - ut;
+  const { ut, inn, diff, unpaidIn, unpaidOut } = sumEntries(mine);
 
   return (
     <Card>
@@ -50,28 +49,29 @@ export function LitterCosts({ litterId }: Props) {
         ) : (
           <>
             <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-lg bg-muted/60 p-2">
-                <p className="text-[11px] text-muted-foreground">Utgifter</p>
-                <p className="text-sm font-semibold text-rose-700">{formatKr(ut)}</p>
-              </div>
-              <div className="rounded-lg bg-muted/60 p-2">
-                <p className="text-[11px] text-muted-foreground">Inntekter</p>
-                <p className="text-sm font-semibold text-emerald-700">{formatKr(inn)}</p>
-              </div>
-              <div className="rounded-lg bg-muted/60 p-2">
-                <p className="text-[11px] text-muted-foreground">Til overs</p>
-                <p className={cn('text-sm font-semibold', diff >= 0 ? 'text-emerald-700' : 'text-rose-700')}>
-                  {formatKr(diff)}
-                </p>
-              </div>
+              {([
+                ['Utgifter', ut, 'text-rose-700', '&direction=expense'],
+                ['Inntekter', inn, 'text-emerald-700', '&direction=income'],
+                ['Til overs', diff, diff >= 0 ? 'text-emerald-700' : 'text-rose-700', ''],
+              ] as const).map(([label, sum, tone, query]) => (
+                <Link key={label} to={`/economy?view=poster&litter=${litterId}${query}`} aria-label={`Vis poster for ${label.toLowerCase()}: ${formatKr(sum)}`} className="rounded-lg bg-muted/60 p-2 hover:bg-accent">
+                  <p className="text-[11px] text-muted-foreground">{label}</p>
+                  <p className={cn('text-sm font-semibold', tone)}>{formatKr(sum)}</p>
+                </Link>
+              ))}
             </div>
+            {(unpaidIn > 0 || unpaidOut > 0) && (
+              <Link to={`/economy?view=poster&litter=${litterId}&unpaid=1`} className="block text-xs text-muted-foreground underline underline-offset-2">
+                Ikke betalt: å betale {formatKr(unpaidOut)} · å få inn {formatKr(unpaidIn)}
+              </Link>
+            )}
             <div className="divide-y">
               {mine.map((e) => (
                 <div key={e.id} className="flex items-start justify-between gap-2 py-1.5 text-sm">
                   <div className="min-w-0">
                     <p className="truncate">
                       {e.title}
-                      <span className="text-xs text-muted-foreground"> · {e.category}</span>
+                      <span className="text-xs text-muted-foreground"> · {e.category}{e.isUnpaid ? ' · ikke betalt' : ''}</span>
                     </p>
                     {e.relatedTo && <p className="text-xs text-muted-foreground">{e.relatedTo}</p>}
                     {e.description && <p className="text-xs text-muted-foreground whitespace-pre-wrap break-words">{e.description}</p>}

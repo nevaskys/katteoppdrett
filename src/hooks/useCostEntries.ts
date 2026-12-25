@@ -18,6 +18,8 @@ export interface CostEntry {
   catId: string | null;
   relatedTo: string | null;
   receiptImages: string[];
+  kittenId: string | null;
+  isUnpaid: boolean;
 }
 
 interface DbCostEntry {
@@ -34,6 +36,8 @@ interface DbCostEntry {
   cat_id: string | null;
   related_to: string | null;
   receipt_images: string[] | null;
+  kitten_id: string | null;
+  is_unpaid: boolean;
 }
 
 function dbToEntry(db: DbCostEntry): CostEntry {
@@ -51,6 +55,8 @@ function dbToEntry(db: DbCostEntry): CostEntry {
     catId: db.cat_id,
     relatedTo: db.related_to,
     receiptImages: db.receipt_images || [],
+    kittenId: db.kitten_id,
+    isUnpaid: db.is_unpaid,
   };
 }
 
@@ -95,6 +101,8 @@ export function useAddCostEntry() {
         related_to: input.relatedTo || null,
         receipt_images: input.receiptImages || [],
         insurance_policy_id: input.insurancePolicyId || null,
+        kitten_id: input.kittenId || null,
+        is_unpaid: input.isUnpaid ?? false,
       }).select('id').single();
       if (error) throw error;
       return data.id;

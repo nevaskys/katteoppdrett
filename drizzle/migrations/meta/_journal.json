@@ -330,6 +330,13 @@
       "when": 1798238348950,
       "tag": "0046_colour_reference_breed_preference",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798240915317,
+      "tag": "0047_cost_entry_kitten_and_unpaid",
+      "breakpoints": true
     }
   ]
 }

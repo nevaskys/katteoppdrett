@@ -169,7 +169,7 @@ export function useInsuranceCosts(enabled = true) {
     queryFn: async (): Promise<InsuranceCost[]> => {
       const rows: InsuranceCost[] = [];
       for (let offset = 0; ; ) {
-        const { data, error } = await supabase.from('cost_entries').select('id, insurance_policy_id, amount, direction, category')
+        const { data, error } = await supabase.from('cost_entries').select('id, insurance_policy_id, amount, direction, category, is_unpaid')
           .not('insurance_policy_id', 'is', null).order('id').range(offset, offset + 499);
         if (error) throw error;
         if (!data.length) return rows;

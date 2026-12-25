@@ -9,12 +9,14 @@ import { PrivacyHint } from '@/components/PrivacyHint';
 import { ReceiptPicker } from './ReceiptPicker';
 import { useCats } from '@/hooks/useCats';
 import { useLittersGrouped } from '@/hooks/useLittersNew';
+import { useKittenNamesByLitters } from '@/hooks/useKittens';
+import { Checkbox } from '@/components/ui/checkbox';
 import { COST_CATEGORIES, useAddCostEntry, useUpdateCostEntry, type CostEntry } from '@/hooks/useCostEntries';
 import { parseCostAmount } from '@/lib/costEntry';
 
 export interface CostEntryPreset {
   title?: string; amount?: string; date?: string; direction?: 'expense' | 'income'; category?: string;
-  litterId?: string; catId?: string; relatedTo?: string; insurancePolicyId?: string;
+  litterId?: string; catId?: string; kittenId?: string; relatedTo?: string; insurancePolicyId?: string;
 }
 
 /** `preset` prefills a new entry, for example a premium from an insurance; everything stays editable. */
@@ -32,7 +34,10 @@ export function CostEntryDialog({ entry, litterId = '', preset, onClose }: { ent
     category: entry?.category ?? preset?.category ?? 'annet', description: entry?.description ?? '',
     litterId: entry?.litterId ?? preset?.litterId ?? litterId, catId: entry?.catId ?? preset?.catId ?? '',
     relatedTo: entry?.relatedTo ?? preset?.relatedTo ?? '',
+    kittenId: entry?.kittenId ?? preset?.kittenId ?? '', isUnpaid: entry?.isUnpaid ?? false,
   });
+  const { data: kittensByLitter = {} } = useKittenNamesByLitters(form.litterId ? [form.litterId] : []);
+  const kittens = kittensByLitter[form.litterId] ?? [];
   const submit = async () => {
     const amount = parseCostAmount(form.amount);
     if (!form.title.trim() || amount === null) {
@@ -44,6 +49,7 @@ export function CostEntryDialog({ entry, litterId = '', preset, onClose }: { ent
       category: form.direction === 'income' ? 'inntekt' : form.category,
       description: form.description.trim() || null, litterId: form.litterId || null,
       catId: form.catId || null, relatedTo: form.relatedTo.trim() || null, receiptImages: receipts,
+      kittenId: form.litterId ? form.kittenId || null : null, isUnpaid: form.isUnpaid,
     };
     setError('');
     try {
@@ -68,8 +74,10 @@ export function CostEntryDialog({ entry, litterId = '', preset, onClose }: { ent
             <div><Label htmlFor="ce-direction">Retning</Label><Select value={form.direction} onValueChange={v => setForm({ ...form, direction: v as 'expense' | 'income' })}><SelectTrigger id="ce-direction"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="expense">Utgift</SelectItem><SelectItem value="income">Inntekt</SelectItem></SelectContent></Select></div>
             <div><Label htmlFor="ce-category">Kategori</Label><Select value={form.direction === 'income' ? 'inntekt' : form.category} disabled={form.direction === 'income'} onValueChange={v => setForm({ ...form, category: v })}><SelectTrigger id="ce-category"><SelectValue /></SelectTrigger><SelectContent>{COST_CATEGORIES.filter(c => form.direction === 'income' || c !== 'inntekt').map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></div>
           </div>
-          <div><Label htmlFor="ce-cat">Knytt til katt</Label><Select value={form.catId || 'none'} onValueChange={v => setForm({ ...form, catId: v === 'none' ? '' : v })}><SelectTrigger id="ce-cat"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Ikke knyttet</SelectItem>{cats.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select></div>
-          <div><Label htmlFor="ce-litter">Knytt til kull</Label><Select value={form.litterId || 'none'} onValueChange={v => setForm({ ...form, litterId: v === 'none' ? '' : v })}><SelectTrigger id="ce-litter"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Ikke knyttet</SelectItem>{(grouped?.all ?? []).map(l => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}</SelectContent></Select></div>
+          <div><Label htmlFor="ce-cat">Knytt til katt</Label><Select value={form.catId || 'none'} onValueChange={v => { if (v) setForm({ ...form, catId: v === 'none' ? '' : v }); }}><SelectTrigger id="ce-cat"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Ikke knyttet</SelectItem>{cats.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select></div>
+          <div><Label htmlFor="ce-litter">Knytt til kull</Label><Select value={form.litterId || 'none'} onValueChange={v => { const litterId = v === 'none' ? '' : v; if (v && litterId !== form.litterId) setForm({ ...form, litterId, kittenId: '' }); }}><SelectTrigger id="ce-litter"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Ikke knyttet</SelectItem>{(grouped?.all ?? []).map(l => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}</SelectContent></Select></div>
+          {form.litterId && <div><Label htmlFor="ce-kitten">Knytt til kattunge</Label><Select value={form.kittenId || 'none'} onValueChange={v => { if (v) setForm({ ...form, kittenId: v === 'none' ? '' : v }); }}><SelectTrigger id="ce-kitten"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Hele kullet / ikke knyttet</SelectItem>{kittens.map((k, i) => <SelectItem key={k.id} value={k.id}>{k.name || `Kattunge ${i + 1}`}</SelectItem>)}</SelectContent></Select></div>}
+          <div className="flex items-center gap-3 min-h-11"><Checkbox id="ce-unpaid" checked={form.isUnpaid} onCheckedChange={v => setForm({ ...form, isUnpaid: v === true })} /><Label htmlFor="ce-unpaid">Ikke betalt ennå (utestående)</Label></div>
           <div><Label htmlFor="ce-related">Annen tilknytning</Label><Input id="ce-related" value={form.relatedTo} onChange={e => setForm({ ...form, relatedTo: e.target.value })} placeholder="F.eks. utstilling, avtale eller utstyr" /></div>
           <div><Label>Kvittering</Label><ReceiptPicker images={receipts} onChange={setReceipts} /></div>
           <div><Label htmlFor="ce-desc">Kort notat</Label><Textarea id="ce-desc" rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} /></div>

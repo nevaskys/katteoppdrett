@@ -68,6 +68,8 @@ describe('forsikring', () => {
       { insurance_policy_id: 'x', amount: 5000, direction: 'expense', category: 'forsikring' },
     ];
     expect(insuranceTotals(entries, 'p')).toEqual({ premiums: 3000, vet: 1200, payouts: 900, other: 0 });
+    const unpaid = { insurance_policy_id: 'p', amount: 500, direction: 'income', category: 'inntekt', is_unpaid: true };
+    expect(insuranceTotals([...entries, unpaid], 'p').payouts).toBe(900);
   });
 
   it('oppgaven er ferdig først når alle levende kattunger er kvittert ut', () => {

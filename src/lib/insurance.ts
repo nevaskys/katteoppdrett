@@ -203,13 +203,13 @@ export function applySuggestions(form: InsuranceForm, s: InsuranceSuggestion): {
   return { form: next, fields };
 }
 
-export interface InsuranceCost { insurance_policy_id: string | null; amount: number; direction: string; category: string }
+export interface InsuranceCost { insurance_policy_id: string | null; amount: number; direction: string; category: string; is_unpaid?: boolean }
 
 /** Premiums, vet costs and payouts registered in the economy for one insurance. */
 export function insuranceTotals(entries: InsuranceCost[], policyId: string) {
   const totals = { premiums: 0, vet: 0, payouts: 0, other: 0 };
   for (const e of entries) {
-    if (e.insurance_policy_id !== policyId) continue;
+    if (e.insurance_policy_id !== policyId || e.is_unpaid) continue;
     if (e.direction === 'income') totals.payouts += Number(e.amount);
     else if (e.category === 'forsikring') totals.premiums += Number(e.amount);
     else if (e.category === 'veterinær') totals.vet += Number(e.amount);

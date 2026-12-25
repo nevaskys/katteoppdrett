@@ -128,7 +128,7 @@ export function InsurancePolicyCard({ policy, target, costs }: { policy: Insuran
   const waitEnd = waitingEnds(policy);
   const link = {
     insurancePolicyId: policy.id, date: today(), catId: policy.cat_id ?? '', litterId: policy.litter_id ?? '',
-    relatedTo: policy.scope === 'kitten' ? target.name : '',
+    kittenId: policy.kitten_id ?? '', relatedTo: policy.scope === 'kitten' ? target.name : '',
   };
   const dates = [
     policy.start_date && `Fra ${day(policy.start_date)}`,

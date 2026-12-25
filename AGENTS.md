@@ -12,7 +12,7 @@
 - Litter pages fetch selected parents with `useCat`; picker lists stay image-free. Why: parent photos without loading every cat's images.
 - Litters sired at other catteries live in `stud_litters` (offspring as jsonb, shape `StudOffspring` in `src/lib/offspring.ts`), not in `litters`; own kittens carry `kittens.in_breeding`. Why: other breeders' litters must not clutter the user's own litter list, schedule or economy.
 
-- CatLitters owns the unified cat-page litter/offspring overview and own-kitten breeding controls; CatOffspring renders the unframed external-litter subsection only. Why: each litter and the combined totals appear once, with offspring beneath their litter.
+- CatLitters owns the cat-page litter/offspring overview and own-kitten breeding controls; CatOffspring only renders external litters inside it. Why: each litter and total appears once.
 - Mating attempts live in `mating_attempts` (per `cat_id`, optional `partner_cat_id`), shown by `CatMatingLog` on both cats; counting in `src/lib/matingLog.ts`. Why: attempts never count as born litters.
 - Mating-log estimates use `matingEstimates` in `src/lib/matingLog.ts` (first mating date, hidden when not pregnant); PossibleLitters shares that cache and logic. Why: estimates never create litters or count as born.
 - Adult cat weights and dated notes live in user-owned `cat_weight_entries`, rendered by `CatWeightLog`; weights use kilograms and updates touch only that entry. Why: repeated weighings and notes must survive general cat edits without loading image-heavy cat rows.
@@ -33,3 +33,4 @@
 - Insurance and litter reminders are `tasks` rows written by the `sync_insurance_reminders` and `sync_litter_insurance_tasks` triggers (`auto_kind`, per-kitten ticks in `checked_ids`); the app only moves their date or ticks them. Why: one reminder per date that follows edits, and a date the breeder moved is not overwritten.
 
 - Shared exhibition reads use `read_shared_judging_results` and add/edit uses `save_shared_judging_result`, restricted to the current shared cat and stored under its owner; deletion stays owner-only. Why: foster access must not expose other cats or private judge/show notes.
+- Økonomi drill-downs are `/economy` URL filters (`src/lib/economy.ts`) on one entry list. Why: lists must match the clicked sum, no page per category.

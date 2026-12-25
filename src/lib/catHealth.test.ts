@@ -51,6 +51,13 @@ describe('cat health records', () => {
     expect(healthFormError(form({ kind: 'vaccination', remindDate: '2027-12-01' }))).toBeNull();
   });
 
+  it('keeps a dated veterinary epicrisis without creating a vaccine reminder', () => {
+    expect(healthPayload(form({ kind: 'veterinary', date: '2026-12-25', title: ' Kontroll ', result: ' Veterinærens oppsummering ', notes: ' Oppfølging ', remindDate: '2027-01-01' }))).toMatchObject({
+      kind: 'veterinary', record_date: '2026-12-25', title: 'Kontroll', result: 'Veterinærens oppsummering', notes: 'Oppfølging', remind_date: null,
+    });
+    expect(healthPayload(form({ kind: 'veterinary' })).title).toBe('Veterinærbesøk');
+  });
+
   it('shows the original file name', () => {
     const stored = `uid/cat/1766230000000-ab12cd-${healthFileName('Felome rapport ø.pdf')}`;
     expect(healthFileLabel(stored)).toBe('Felome_rapport_.pdf');

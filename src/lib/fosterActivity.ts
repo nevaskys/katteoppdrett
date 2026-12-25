@@ -27,6 +27,7 @@ export function activityText(a: Pick<FosterActivity, 'what' | 'action' | 'title'
     case 'litter': return `${added ? 'la til kullet' : 'endret kullet'} ${name}`.trim();
     case 'mother_weight': return `registrerte vekt på mor i kull ${name}`.trim();
     case 'birth_log': return `oppdaterte fødselsloggen for kull ${name}`.trim();
+    case 'judging_result': return `${added ? 'la til et utstillingsresultat for' : 'endret et utstillingsresultat for'} ${name}`.trim();
     case 'cat_weight': return `${added ? 'registrerte vekt eller notat på' : 'endret en vektregistrering på'} ${name}`.trim();
     case 'cat_behaviour': return `${added ? 'la inn løpetid eller adferd på' : 'endret løpetid eller adferd på'} ${name}`.trim();
     default: return `la inn eller endret noe${inLitter}`;

@@ -1,0 +1,2 @@
+ALTER TABLE public.cat_health_records DROP CONSTRAINT cat_health_records_kind_check;
+ALTER TABLE public.cat_health_records ADD CONSTRAINT cat_health_records_kind_check CHECK (kind = ANY (ARRAY['dna'::text, 'hd'::text, 'vaccination'::text, 'passport'::text, 'veterinary'::text, 'other'::text]));

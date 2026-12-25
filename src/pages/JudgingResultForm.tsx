@@ -1,4 +1,5 @@
-import { useState, useRef } from 'react';
+import { useFosterAccess } from '@/hooks/useFosterAccess';
+import { useState, useRef, useEffect } from 'react';
 import i18n from '@/i18n';
 
 import { useNavigate, useSearchParams, useParams } from 'react-router-dom';
@@ -119,12 +120,20 @@ export default function JudgingResultForm() {
   const judgingFileRef = useRef<HTMLInputElement>(null);
 
   const { data: existingResult, isLoading: resultLoading } = useJudgingResult(id);
-  const { data: cats = [], isLoading: catsLoading } = useCats();
-  const { data: judges = [], isLoading: judgesLoading } = useJudges();
-  const { data: shows = [], isLoading: showsLoading } = useShows();
+  const { isFoster, isLoading: accessLoading } = useFosterAccess();
+  const sharedCatId = existingResult?.catId || preselectedCatId;
+  const { data: loadedCats = [], isLoading: catsLoading } = useCats();
+  const cats = isFoster ? loadedCats.filter(cat => cat.id === sharedCatId) : loadedCats;
+  const { data: loadedJudges = [], isLoading: judgesLoading } = useJudges();
+  const { data: loadedShows = [], isLoading: showsLoading } = useShows();
+  // An existing shared result keeps its original judge/show without sharing private notes.
+  const judges = existingResult?.judge && !loadedJudges.some(j => j.id === existingResult.judge!.id)
+    ? [...loadedJudges, { ...existingResult.judge, createdAt: '' }] : loadedJudges;
+  const shows = existingResult?.show && !loadedShows.some(show => show.id === existingResult.show!.id)
+    ? [...loadedShows, { ...existingResult.show, createdAt: '' }] : loadedShows;
 
-  const addJudgingResult = useAddJudgingResult();
-  const updateJudgingResult = useUpdateJudgingResult();
+  const addJudgingResult = useAddJudgingResult({ shared: isFoster });
+  const updateJudgingResult = useUpdateJudgingResult({ shared: isFoster });
   const addJudge = useAddJudge();
   const addShow = useAddShow();
   const addCat = useAddCat({ reuseExisting: true });
@@ -162,9 +171,13 @@ export default function JudgingResultForm() {
     },
   });
 
-  // Update form when existing result loads
-  useState(() => {
-    if (existingResult) {
+  const isLoading = accessLoading || catsLoading || judgesLoading || showsLoading || (isEditing && resultLoading);
+
+  // Initialise once after the result arrives; refetching must not replace unsaved edits.
+  const initializedResult = useRef<string | null>(null);
+  useEffect(() => {
+    if (!isLoading && existingResult && initializedResult.current !== existingResult.id) {
+      initializedResult.current = existingResult.id;
       form.reset({
         catId: existingResult.catId,
         judgeId: existingResult.judgeId || '',
@@ -176,10 +189,14 @@ export default function JudgingResultForm() {
         notes: existingResult.notes || '',
       });
       setImages(existingResult.images);
+      setStructuredResult(existingResult.structuredResult || null);
     }
-  });
+  }, [existingResult, form, isLoading]);
 
-  const isLoading = catsLoading || judgesLoading || showsLoading || (isEditing && resultLoading);
+  useEffect(() => {
+    if (!isLoading && isFoster && sharedCatId) form.setValue('catId', sharedCatId);
+  }, [isLoading, isFoster, sharedCatId, form]);
+
 
   const handleAddJudge = async () => {
     if (!newJudgeName.trim()) return;
@@ -294,7 +311,7 @@ export default function JudgingResultForm() {
       }
       
       // Try to match or create cat
-      if (data.catName && !form.getValues('catId')) {
+      if (data.catName && !form.getValues('catId') && !isFoster) {
         const matchedCat = matchCatName(cats, data.catName);
         if (matchedCat) {
           form.setValue('catId', matchedCat.id);
@@ -476,6 +493,10 @@ export default function JudgingResultForm() {
   };
 
   const onSubmit = async (data: FormData) => {
+    if (isFoster && (!sharedCatId || data.catId !== sharedCatId)) {
+      toast.error('Du kan bare lagre resultater for den delte katten.');
+      return;
+    }
     try {
       const payload = {
         catId: data.catId,
@@ -498,8 +519,8 @@ export default function JudgingResultForm() {
         toast.success('Utstillingsresultat lagt til');
       }
       
-      if (preselectedCatId) {
-        navigate(`/cats/${preselectedCatId}`);
+      if (isFoster || preselectedCatId) {
+        navigate(`/cats/${data.catId}`);
       } else {
         navigate('/judging-results');
       }
@@ -516,11 +537,8 @@ export default function JudgingResultForm() {
     );
   }
 
-  if (existingResult?.sharedReadOnly) {
-    return <div className="empty-state">
-      <p>Du har lesetilgang til utstillingsresultatene for denne katten.</p>
-      <Button asChild className="mt-4"><Link to={`/cats/${existingResult.catId}`}>Tilbake til katten</Link></Button>
-    </div>;
+  if (isEditing && !existingResult) {
+    return <div className="empty-state"><p>Utstillingsresultat ikke funnet.</p><Button asChild className="mt-4"><Link to="/cats">Tilbake til katter</Link></Button></div>;
   }
 
   const rating = form.watch('myRating');
@@ -533,7 +551,7 @@ export default function JudgingResultForm() {
     <div className="space-y-6 max-w-2xl mx-auto">
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="icon" asChild>
-          <Link to={preselectedCatId ? `/cats/${preselectedCatId}` : '/judging-results'}>
+          <Link to={(isFoster && sharedCatId) || preselectedCatId ? `/cats/${sharedCatId || preselectedCatId}` : '/judging-results'}>
             <ArrowLeft className="h-5 w-5" />
           </Link>
         </Button>
@@ -767,7 +785,9 @@ export default function JudgingResultForm() {
         </div>
 
         {/* The back side belongs to the cat already read from the front side. */}
-        {showDiplomaCat ? (
+        {isFoster ? (
+          <div className="space-y-2"><Label>Katt</Label><p className="rounded-md border bg-muted/40 p-3 font-medium">{cats.find(cat => cat.id === sharedCatId)?.name || existingResult?.cat?.name || 'Delt katt'}</p><p className="text-xs text-muted-foreground">Resultatet lagres på den delte katten.</p></div>
+        ) : showDiplomaCat ? (
           <div className="space-y-2">
             <Label>Katt</Label>
             <div className="rounded-md border bg-muted/40 p-3">
@@ -791,8 +811,8 @@ export default function JudgingResultForm() {
             <Label>Katt *</Label>
             <Select
               value={selectedCatId}
-              onValueChange={(v) => form.setValue('catId', v)}
-              disabled={!!preselectedCatId}
+              onValueChange={(v) => { if (v) form.setValue('catId', v); }}
+              disabled={!!preselectedCatId || isFoster}
             >
               <SelectTrigger>
                 <SelectValue placeholder="Velg katt" />
@@ -836,7 +856,7 @@ export default function JudgingResultForm() {
           <div className="flex gap-2">
             <Select
               value={form.watch('judgeId') || ''}
-              onValueChange={(v) => form.setValue('judgeId', v === 'none' ? '' : v)}
+              onValueChange={(v) => { if (v) form.setValue('judgeId', v === 'none' ? '' : v); }}
             >
               <SelectTrigger className="flex-1">
                 <SelectValue placeholder="Velg dommer (valgfritt)" />
@@ -892,7 +912,7 @@ export default function JudgingResultForm() {
           <div className="flex gap-2">
             <Select
               value={form.watch('showId') || ''}
-              onValueChange={(v) => form.setValue('showId', v === 'none' ? '' : v)}
+              onValueChange={(v) => { if (v) form.setValue('showId', v === 'none' ? '' : v); }}
             >
               <SelectTrigger className="flex-1">
                 <SelectValue placeholder="Velg utstilling (valgfritt)" />
@@ -1001,7 +1021,7 @@ export default function JudgingResultForm() {
             {isEditing ? 'Oppdater' : 'Lagre'}
           </Button>
           <Button type="button" variant="outline" asChild>
-            <Link to={preselectedCatId ? `/cats/${preselectedCatId}` : '/judging-results'}>
+            <Link to={(isFoster && sharedCatId) || preselectedCatId ? `/cats/${sharedCatId || preselectedCatId}` : '/judging-results'}>
               Avbryt
             </Link>
           </Button>

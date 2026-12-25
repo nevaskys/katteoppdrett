@@ -41,5 +41,13 @@
 - [x] Beholde fôrvertbegrensningene på delte sider, egne funksjoner uendret; handler- og visningstester med simulerte tjenester
 - [x] Svare på utstillingstilgang: deling gir ikke tilgang til eierens utstillingsresultater; egne resultater beholdes
 - [x] Gi fôrvert lesetilgang til utstilling på den delte katten; begrenset lesefunksjon i Lovable Cloud, kontrollert på mobil og stor skjerm med simulerte data
-- [ ] Avventer eierens svar om fôrverten også skal kunne legge til og redigere utstillingsresultater
+- [x] Fôrvert kan legge til og redigere utstillingsresultater bare for den delte katten, aldri slette – eier bekreftet 25.12.2026
+- [x] Teste manuell registrering, redigering og vern mot andre katter på mobil og stor skjerm med simulerte tjenester
 - [ ] Ikke prøvd: ekte deling og tilbaketrekking med to innloggede personer; ingen ekte delinger er opprettet under testen
+
+## Mine katter og veterinærbesøk
+- [x] Søk på Mine katter
+- [x] Sortering etter fødselsdato, navn og kjønn, med valg av rekkefølge
+- [x] Legge inn epikrise på katten ved veterinærbesøk, gjenbruke private helsevedlegg
+- [x] Teste søk/sortering og epikrise uten å endre ekte opplysninger; søk etter Venus også prøvd mot ekte data
+- [ ] Ikke prøvd: ekte epikriseopplasting og åpning av vedlegg; lagring/opplasting er prøvd med simulerte tjenester

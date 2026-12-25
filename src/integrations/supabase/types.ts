@@ -774,6 +774,7 @@ export type Database = {
           show_id: string | null
           structured_result: Json | null
           updated_at: string
+          updated_by: string | null
           user_id: string
         }
         ComputedFields: never
@@ -791,6 +792,7 @@ export type Database = {
           show_id?: string | null
           structured_result?: Json | null
           updated_at?: string
+          updated_by?: string | null
           user_id: string
         }
         Update: {
@@ -807,6 +809,7 @@ export type Database = {
           show_id?: string | null
           structured_result?: Json | null
           updated_at?: string
+          updated_by?: string | null
           user_id?: string
         }
         Relationships: [
@@ -1594,6 +1597,22 @@ export type Database = {
       request_more_ai_readings: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      save_shared_judging_result: {
+        Args: {
+          _cat_id: string
+          _date: string
+          _id?: string
+          _images?: string[]
+          _judge_id?: string
+          _my_rating?: number
+          _notes?: string
+          _ocr_text?: string
+          _result?: string
+          _show_id?: string
+          _structured_result?: Json
+        }
+        Returns: Json
       }
       shared_cat_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       shared_kitten_ids: { Args: Record<PropertyKey, never>; Returns: string[] }

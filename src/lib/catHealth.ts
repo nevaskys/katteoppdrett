@@ -4,15 +4,17 @@ export const HEALTH_KINDS = {
   hd: 'HD-røntgen (hofteleddsdysplasi)',
   vaccination: 'Vaksine',
   passport: 'Pass og ID',
+  veterinary: 'Veterinærbesøk / epikrise',
   other: 'Annet',
 } as const;
 export type HealthKind = keyof typeof HEALTH_KINDS;
-export const HEALTH_KIND_ORDER: HealthKind[] = ['passport', 'vaccination', 'dna', 'hd', 'other'];
+export const HEALTH_KIND_ORDER: HealthKind[] = ['passport', 'vaccination', 'veterinary', 'dna', 'hd', 'other'];
 export const HEALTH_GROUP_TITLES: Record<HealthKind, string> = {
   dna: 'DNA-rapporter',
   hd: 'HD-røntgen',
   vaccination: 'Vaksiner',
   passport: 'Pass og identifikasjon',
+  veterinary: 'Veterinærbesøk / epikriser',
   other: 'Annet',
 };
 
@@ -65,12 +67,12 @@ const text = (value: string) => value.trim() || null;
 /** Row values for one record; fields that do not belong to the type are cleared. */
 export function healthPayload(form: HealthForm) {
   const hd = form.kind === 'hd';
-  const defaultTitle = { dna: 'DNA-rapport', hd: 'HD-røntgen', vaccination: 'Vaksine', passport: 'Pass', other: '' }[form.kind];
+  const defaultTitle = { dna: 'DNA-rapport', hd: 'HD-røntgen', vaccination: 'Vaksine', passport: 'Pass', veterinary: 'Veterinærbesøk', other: '' }[form.kind];
   return {
     kind: form.kind,
     record_date: form.date || null,
     title: hd || form.kind === 'passport' ? defaultTitle : form.title.trim() || defaultTitle,
-    result: form.kind === 'dna' || form.kind === 'other' ? text(form.result) : null,
+    result: form.kind === 'dna' || form.kind === 'other' || form.kind === 'veterinary' ? text(form.result) : null,
     hd_left: hd && form.hdLeft in HD_GRADES ? form.hdLeft : null,
     hd_right: hd && form.hdRight in HD_GRADES ? form.hdRight : null,
     notes: text(form.notes),

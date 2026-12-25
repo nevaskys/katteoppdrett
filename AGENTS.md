@@ -32,4 +32,4 @@
 - Insurance terms are rows in `insurance_terms` with no UPDATE grant; a new upload is a new row. Why: earlier versions must stay findable.
 - Insurance and litter reminders are `tasks` rows written by the `sync_insurance_reminders` and `sync_litter_insurance_tasks` triggers (`auto_kind`, per-kitten ticks in `checked_ids`); the app only moves their date or ticks them. Why: one reminder per date that follows edits, and a date the breeder moved is not overwritten.
 
-- Shared exhibition reads use `read_shared_judging_results`, restricted to the current recipient and shared cat, projecting only judge/show identification; write access stays owner-only. Why: sharing results must not expose private judge/show notes.
+- Shared exhibition reads use `read_shared_judging_results` and add/edit uses `save_shared_judging_result`, restricted to the current shared cat and stored under its owner; deletion stays owner-only. Why: foster access must not expose other cats or private judge/show notes.

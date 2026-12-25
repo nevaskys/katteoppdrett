@@ -1,0 +1,3 @@
+ALTER POLICY "Results must reference own cat on insert" ON public.judging_results WITH CHECK (EXISTS (SELECT 1 FROM public.cats c WHERE c.id = judging_results.cat_id AND c.user_id = (SELECT auth.uid())));
+ALTER POLICY "Results must reference own cat on update" ON public.judging_results USING (EXISTS (SELECT 1 FROM public.cats c WHERE c.id = judging_results.cat_id AND c.user_id = (SELECT auth.uid()))) WITH CHECK (EXISTS (SELECT 1 FROM public.cats c WHERE c.id = judging_results.cat_id AND c.user_id = (SELECT auth.uid())));
+ALTER POLICY "Results must reference own cat on delete" ON public.judging_results USING (EXISTS (SELECT 1 FROM public.cats c WHERE c.id = judging_results.cat_id AND c.user_id = (SELECT auth.uid())));

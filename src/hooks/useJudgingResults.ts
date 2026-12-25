@@ -21,7 +21,8 @@ export interface Show {
 }
 
 export interface JudgingResult {
-  sharedReadOnly?: boolean;
+  sharedAccess?: boolean;
+  updatedBy?: string;
   id: string;
   catId: string;
   judgeId?: string;
@@ -62,6 +63,7 @@ type Json = string | number | boolean | null | { [key: string]: Json | undefined
 
 interface DbJudgingResult {
   id: string;
+  updated_by?: string | null;
   cat_id: string;
   judge_id: string | null;
   show_id: string | null;
@@ -105,6 +107,7 @@ function dbToJudgingResult(db: DbJudgingResult): JudgingResult {
   return {
     id: db.id,
     catId: db.cat_id,
+    updatedBy: db.updated_by || undefined,
     judgeId: db.judge_id || undefined,
     showId: db.show_id || undefined,
     date: db.date,
@@ -215,12 +218,12 @@ export function useJudgingResults(catId?: string, options: { shared?: boolean } 
       if (options.shared && catId) {
         const { data, error } = await supabase.rpc('read_shared_judging_results', { _cat_id: catId });
         if (error) throw error;
-        return (data as unknown as DbJudgingResult[]).map(row => ({ ...dbToJudgingResult(row), sharedReadOnly: true }));
+        return (data as unknown as DbJudgingResult[]).map(row => ({ ...dbToJudgingResult(row), sharedAccess: true }));
       }
       let query = supabase
         .from('judging_results')
         .select(`
-          id, cat_id, judge_id, show_id, date, result, ocr_text, structured_result, my_rating, notes, created_at, updated_at,
+          id, cat_id, judge_id, show_id, date, result, updated_by, ocr_text, structured_result, my_rating, notes, created_at, updated_at,
           cats:cat_id(id, name),
           judges:judge_id(id, name),
           shows:show_id(id, name, location)
@@ -258,13 +261,13 @@ export function useJudgingResult(id: string | undefined) {
       const { data: shared, error: sharedError } = await supabase.rpc('read_shared_judging_results', { _result_id: id });
       if (sharedError) throw sharedError;
       const rows = shared as unknown as DbJudgingResult[];
-      return rows[0] ? { ...dbToJudgingResult(rows[0]), sharedReadOnly: true } : null;
+      return rows[0] ? { ...dbToJudgingResult(rows[0]), sharedAccess: true } : null;
     },
     enabled: !!id,
   });
 }
 
-export function useAddJudgingResult() {
+export function useAddJudgingResult(options: { shared?: boolean } = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (result: {
@@ -282,6 +285,8 @@ export function useAddJudgingResult() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
       
+      if (options.shared) return saveSharedJudgingResult(result);
+
       const { data, error } = await supabase
         .from('judging_results')
         .insert([{
@@ -308,7 +313,7 @@ export function useAddJudgingResult() {
   });
 }
 
-export function useUpdateJudgingResult() {
+export function useUpdateJudgingResult(options: { shared?: boolean } = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (result: {
@@ -324,6 +329,8 @@ export function useUpdateJudgingResult() {
       myRating?: number;
       notes?: string;
     }) => {
+      if (options.shared) return saveSharedJudgingResult(result);
+
       const { data, error } = await supabase
         .from('judging_results')
         .update({
@@ -365,4 +372,20 @@ export function useDeleteJudgingResult() {
       queryClient.invalidateQueries({ queryKey: ['judging-results'] });
     },
   });
+}
+
+interface SharedResultInput {
+  id?: string; catId: string; judgeId?: string; showId?: string; date: string; result?: string;
+  images?: string[]; ocrText?: string; structuredResult?: Json; myRating?: number; notes?: string;
+}
+
+async function saveSharedJudgingResult(result: SharedResultInput) {
+  const { data, error } = await supabase.rpc('save_shared_judging_result', {
+    _cat_id: result.catId, _date: result.date, _id: result.id || null,
+    _judge_id: result.judgeId || null, _show_id: result.showId || null,
+    _result: result.result || null, _images: result.images || [], _ocr_text: result.ocrText || null,
+    _structured_result: result.structuredResult || null, _my_rating: result.myRating ?? null, _notes: result.notes || null,
+  });
+  if (error) throw error;
+  return data as unknown as DbJudgingResult;
 }

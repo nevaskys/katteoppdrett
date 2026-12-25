@@ -65,7 +65,7 @@ export default function PrivacyPage() {
           </p>
           <p>
             Unntaket er når du selv deler en hunnkatt med en fôrvert. Da ser fôrverten den katten og kullene hennes:
-            kattunger, vekt, notater, bilder av kattungene, fødselslogg og utstillingsresultater for den delte katten. Fôrverten kan legge inn og endre, men ikke
+            kattunger, vekt, notater, bilder av kattungene, fødselslogg og utstillingsresultater for den delte katten. Fôrverten kan legge inn og endre, også utstillingsresultater for den delte katten, men ikke
             slette. Kjøpere, venteliste, økonomi, kvitteringer, helserapporter og de andre kattene dine vises ikke. Du
             kan trekke tilgangen tilbake når som helst.
           </p>

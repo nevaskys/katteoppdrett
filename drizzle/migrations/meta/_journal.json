@@ -288,6 +288,41 @@
       "when": 1798222268164,
       "tag": "0040_foster_read_shared_judging_results",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798222477490,
+      "tag": "0041_foster_write_shared_judging_results",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798222497045,
+      "tag": "0042_judging_result_owned_cat_writes",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798222505472,
+      "tag": "0043_judging_result_write_policy_initplan",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798222859783,
+      "tag": "0044_cat_veterinary_epicrisis",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1798223054330,
+      "tag": "0045_shared_judging_result_owner_variable",
+      "breakpoints": true
     }
   ]
 }

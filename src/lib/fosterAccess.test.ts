@@ -10,10 +10,12 @@ describe('fôrvertens tilgang', () => {
       expect(fosterMayOpen(path)).toBe(false);
     }
   });
-  it('åpner et resultat, men ikke hele utstillingsmodulen eller resultatredigering', () => {
+  it('åpner registrering/redigering bare når den konkrete katten eller resultatet er tilgjengelig', () => {
     const id = '12345678-1234-1234-1234-123456789abc';
     expect(fosterMayOpen(`/judging-results/${id}`)).toBe(true);
     expect(fosterMayOpen(`/judging-results/${id}/edit`)).toBe(false);
+    expect(fosterMayOpen(`/judging-results/${id}/edit`, true)).toBe(true);
+    expect(fosterMayOpen('/judging-results/new', true)).toBe(true);
     expect(fosterMayOpen('/judging-results/new')).toBe(false);
     expect(fosterMayOpen('/judging-results')).toBe(false);
   });

@@ -21,14 +21,14 @@ export function CatJudgingResults({ catId, catName = 'Katt', birthDate }: CatJud
     <div className="stat-card">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 className="text-lg font-semibold">Utstillingsresultater</h2>
-        {!isFoster && <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
           <BulkResultsImport catId={catId} catName={catName} />
           <Button asChild variant="outline" size="sm">
             <Link to={`/judging-results/new?catId=${catId}`}>
               <Plus className="h-4 w-4 mr-2" /> Legg til
             </Link>
           </Button>
-        </div>}
+        </div>
       </div>
 
       {isLoading ? (

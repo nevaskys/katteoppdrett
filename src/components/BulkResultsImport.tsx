@@ -1,3 +1,4 @@
+import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { useState, useRef } from 'react';
 import { Upload, Camera, Loader2, Check, X, FileSpreadsheet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -42,7 +43,8 @@ export function BulkResultsImport({ catId, catName }: BulkResultsImportProps) {
   
   const { data: judges = [] } = useJudges();
   const { data: shows = [] } = useShows();
-  const addJudgingResult = useAddJudgingResult();
+  const { isFoster } = useFosterAccess();
+  const addJudgingResult = useAddJudgingResult({ shared: isFoster });
   const addJudge = useAddJudge();
   const addShow = useAddShow();
 

@@ -11,6 +11,11 @@ describe('varsel om det fôrverten har gjort', () => {
     expect(activityText({ what: 'cat_weight', action: 'added', title: 'Una', litter_name: null })).toBe('registrerte vekt eller notat på Una');
     expect(activityText({ what: 'litter', action: 'added', title: '4A', litter_name: null })).toBe('la til kullet 4A');
   });
+  it('forteller om registrering og redigering av utstillingsresultater', () => {
+    expect(activityText({ what: 'judging_result', action: 'added', title: 'Una', litter_name: null })).toBe('la til et utstillingsresultat for Una');
+    expect(activityText({ what: 'judging_result', action: 'edited', title: 'Una', litter_name: null })).toBe('endret et utstillingsresultat for Una');
+    expect(activityLink({ what: 'judging_result', cat_id: 'c', litter_id: null, kitten_id: null })).toBe('/cats/c');
+  });
   it('lenker til kattungen, kullet, fødselsloggen eller katten', () => {
     expect(activityLink({ what: 'kitten_weight', cat_id: null, litter_id: 'l', kitten_id: 'k' })).toBe('/litters/l/kittens?kitten=k');
     expect(activityLink({ what: 'birth_log', cat_id: 'c', litter_id: 'l', kitten_id: null })).toBe('/litters/l/birth');

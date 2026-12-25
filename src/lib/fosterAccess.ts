@@ -1,8 +1,9 @@
 /** What a foster-only account may open, and how "entered by" is worded. */
 
 /** A foster home works only with the shared cat and her litters; it never adds or edits a cat. */
-export function fosterMayOpen(path: string): boolean {
+export function fosterMayOpen(path: string, hasRecordAccess = false): boolean {
   if (path === '/cats/new' || /^\/cats\/[^/]+\/edit\/?$/.test(path)) return false;
+  if (path === '/judging-results/new' || /^\/judging-results\/[0-9a-f-]{36}\/edit\/?$/i.test(path)) return hasRecordAccess;
   if (/^\/judging-results\/[0-9a-f-]{36}\/?$/i.test(path)) return true;
   return /^\/(cats|litters)(\/|$)/.test(path);
 }

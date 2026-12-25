@@ -1,3 +1,4 @@
+import { CAT_PAGE_SIZE, CatSort, catSearchPattern, catSortColumn } from '@/lib/catBrowsing';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
@@ -87,6 +88,33 @@ export function useCats(options: { images?: boolean; pedigree?: boolean } = {}) 
       
       if (error) throw error;
       return (data as unknown as DbCat[]).map(dbToCat);
+    },
+  });
+}
+
+/** Search and ordered pages for Mine katter, with the caller's existing row-level access. */
+export function useCatBrowser(search: string, sort: CatSort, descending: boolean, page: number) {
+  return useQuery({
+    queryKey: ['cats', 'browser', search, sort, descending, page],
+    queryFn: async () => {
+      const rows: DbCat[] = [];
+      const offset = (page - 1) * CAT_PAGE_SIZE;
+      let total = 0;
+      // Keep filling a page even if the service's row cap is lower than our requested page size.
+      while (rows.length < CAT_PAGE_SIZE) {
+        let query = supabase.from('cats').select(CAT_LIST_COLUMNS + ', images', { count: 'exact' });
+        if (search.trim()) query = query.ilike('name', catSearchPattern(search));
+        query = query.order(catSortColumn(sort), { ascending: !descending, nullsFirst: false });
+        if (sort !== 'name') query = query.order('name', { ascending: true });
+        query = query.order('id').range(offset + rows.length, offset + CAT_PAGE_SIZE - 1);
+        const { data, error, count } = await query;
+        if (error) throw error;
+        total = count ?? 0;
+        if (!data?.length) break;
+        rows.push(...data as unknown as DbCat[]);
+        if (offset + rows.length >= total) break;
+      }
+      return { cats: rows.map(dbToCat), total };
     },
   });
 }

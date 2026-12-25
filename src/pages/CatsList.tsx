@@ -1,12 +1,16 @@
 import { useFosterAccount } from '@/hooks/useFoster';
 import { useState } from 'react';
 import { CatsCategoryIcon } from '@/components/CategoryCatIcons';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 import { Plus, Cat as CatIcon, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { useCats } from '@/hooks/useCats';
+import { useCatBrowser } from '@/hooks/useCats';
+import { CAT_PAGE_SIZE, CAT_SORTS, catSortOf, catOrderLabels } from '@/lib/catBrowsing';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Cat } from '@/types';
@@ -40,7 +44,20 @@ function useLitterLettersByCat() {
 
 export default function CatsList() {
   const { isFoster } = useFosterAccount();
-  const { data: cats = [], isLoading } = useCats({ images: true });
+  const [params, setParams] = useSearchParams();
+  const search = params.get('q') || '';
+  const sort = catSortOf(params.get('sort'));
+  const descending = params.get('direction') === 'desc';
+  const page = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
+  const { data, isLoading, isError, refetch } = useCatBrowser(search, sort, descending, page);
+  const cats = data?.cats ?? [];
+  const total = data?.total ?? 0;
+  const change = (key: string, value: string) => setParams(previous => {
+    const next = new URLSearchParams(previous);
+    if (value) next.set(key, value); else next.delete(key);
+    if (key !== 'page') next.delete('page');
+    return next;
+  }, { replace: true });
   const { data: litterLetters } = useLitterLettersByCat();
 
   const [showRetired, setShowRetired] = useState(false);
@@ -51,13 +68,6 @@ export default function CatsList() {
   const femaleCats = active.filter(cat => cat.gender === 'female');
   const maleCats = active.filter(cat => cat.gender === 'male');
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
 
   const CatCard = ({ cat }: { cat: Cat }) => {
     const letters = litterLetters?.get(cat.id) ?? [];
@@ -109,7 +119,12 @@ export default function CatsList() {
         </Button>}
       </div>
 
-      {cats.length === 0 ? (
+      <div className="grid gap-3 rounded-lg border bg-card p-3 sm:grid-cols-3">
+        <div className="space-y-1"><Label htmlFor="cat-search">Søk etter katt</Label><Input id="cat-search" type="search" placeholder="Søk på kattens navn" value={search} onChange={e => change('q', e.target.value)} /></div>
+        <div className="space-y-1"><Label htmlFor="cat-sort">Sorter etter</Label><Select value={sort} onValueChange={v => change('sort', v)}><SelectTrigger id="cat-sort"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(CAT_SORTS).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></div>
+        <div className="space-y-1"><Label htmlFor="cat-order">Rekkefølge</Label><Select value={descending ? 'desc' : 'asc'} onValueChange={v => change('direction', v)}><SelectTrigger id="cat-order"><SelectValue /></SelectTrigger><SelectContent>{catOrderLabels(sort).map((label,i) => <SelectItem key={i} value={i ? 'desc' : 'asc'}>{label}</SelectItem>)}</SelectContent></Select></div>
+      </div>
+      {isLoading ? <div role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" />Henter katter…</div> : isError ? <div role="alert" className="space-y-2"><p>Kunne ikke hente kattene.</p><Button variant="outline" onClick={() => refetch()}>Prøv igjen</Button></div> : cats.length === 0 && !!search ? <div className="empty-state"><p>Ingen katter passer til søket.</p><Button variant="outline" onClick={() => change('q', '')}>Tøm søk</Button></div> : cats.length === 0 ? (
         <div className="empty-state">
           <CatIcon className="h-12 w-12 mb-4 text-muted-foreground/50" />
           <p className="text-lg font-medium">{isFoster ? 'Ingen katter er delt med deg' : 'Ingen katter ennå'}</p>
@@ -118,10 +133,12 @@ export default function CatsList() {
             <Link to="/cats/new"><Plus className="h-4 w-4 mr-2" /> Legg til katt</Link>
           </Button>}
         </div>
+      ) : sort !== 'gender' ? (
+        <div className="grid gap-3 md:grid-cols-2" aria-label="Sorterte katter">{active.map(cat => <CatCard key={cat.id} cat={cat} />)}</div>
       ) : (
         <div className="grid md:grid-cols-2 gap-8">
           {/* Hunnkatter */}
-          <div className="space-y-4">
+          <div className={`space-y-4 ${descending ? 'order-2' : 'order-1'}`}>
             <div className="flex items-center gap-2">
               <Badge className="bg-pink-100 text-pink-700 border-pink-200">♀ Hunnkatter</Badge>
               <span className="text-sm text-muted-foreground">({femaleCats.length})</span>
@@ -138,7 +155,7 @@ export default function CatsList() {
           </div>
 
           {/* Hannkatter */}
-          <div className="space-y-4">
+          <div className={`space-y-4 ${descending ? 'order-1' : 'order-2'}`}>
             <div className="flex items-center gap-2">
               <Badge className="bg-blue-100 text-blue-700 border-blue-200">♂ Hannkatter</Badge>
               <span className="text-sm text-muted-foreground">({maleCats.length})</span>
@@ -165,7 +182,7 @@ export default function CatsList() {
             <ChevronDown className={`h-4 w-4 transition-transform ${showBorrowed ? '' : '-rotate-90'}`} />
             Andre oppdretteres katter ({borrowedCats.length})
           </Button>
-          {showBorrowed && (
+          {(showBorrowed || !!search) && (
             <div className="grid md:grid-cols-2 gap-3 opacity-80">
               {borrowedCats.map(cat => <CatCard key={cat.id} cat={cat} />)}
             </div>
@@ -182,13 +199,14 @@ export default function CatsList() {
             <ChevronDown className={`h-4 w-4 transition-transform ${showRetired ? '' : '-rotate-90'}`} />
             Kastrert / ikke lenger i avl ({retiredCats.length})
           </button>
-          {showRetired && (
+          {(showRetired || !!search) && (
             <div className="grid md:grid-cols-2 gap-3 opacity-80">
               {retiredCats.map(cat => <CatCard key={cat.id} cat={cat} />)}
             </div>
           )}
         </div>
       )}
+      {!isLoading && total > CAT_PAGE_SIZE && <div className="flex flex-wrap items-center justify-center gap-3"><Button variant="outline" disabled={page <= 1} onClick={() => change('page', String(page-1))}>Forrige side</Button><span className="text-sm">Side {page} av {Math.ceil(total / CAT_PAGE_SIZE)}</span><Button variant="outline" disabled={page * CAT_PAGE_SIZE >= total} onClick={() => change('page', String(page+1))}>Neste side</Button></div>}
     </div>
   );
 }

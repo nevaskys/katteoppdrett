@@ -1,3 +1,4 @@
+import { useEnteredBy } from '@/hooks/useFoster';
 import { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Edit, Trash2, Star, Loader2, ZoomIn, X } from 'lucide-react';
@@ -27,6 +28,7 @@ export default function JudgingResultDetail() {
   const navigate = useNavigate();
   const { data: result, isLoading } = useJudgingResult(id);
   const deleteResult = useDeleteJudgingResult();
+  const enteredBy = useEnteredBy();
   const [zoomedImage, setZoomedImage] = useState<string | null>(null);
 
   if (isLoading) {
@@ -62,16 +64,15 @@ export default function JudgingResultDetail() {
     <div className="space-y-6">
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="icon" asChild>
-          <Link to={result.sharedReadOnly ? `/cats/${result.catId}` : "/judging-results"}><ArrowLeft className="h-5 w-5" /></Link>
+          <Link to={result.sharedAccess ? `/cats/${result.catId}` : "/judging-results"}><ArrowLeft className="h-5 w-5" /></Link>
         </Button>
         <h1 className="page-title flex-1">Utstillingsresultat</h1>
-        {!result.sharedReadOnly && <>
         <Button variant="outline" asChild>
           <Link to={`/judging-results/${result.id}/edit`}>
             <Edit className="h-4 w-4 mr-2" /> Rediger
           </Link>
         </Button>
-        <AlertDialog>
+        {!result.sharedAccess && <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="destructive" size="icon">
               <Trash2 className="h-4 w-4" />
@@ -89,10 +90,10 @@ export default function JudgingResultDetail() {
               <AlertDialogAction onClick={handleDelete}>Slett</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
-        </AlertDialog>
-        </>}
+        </AlertDialog>}
       </div>
 
+      {enteredBy(result.updatedBy, 'Sist endret') && <p className="text-xs text-muted-foreground">{enteredBy(result.updatedBy, 'Sist endret')}</p>}
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Images */}
         <div className="space-y-4">

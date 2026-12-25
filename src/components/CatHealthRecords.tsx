@@ -74,7 +74,7 @@ export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) 
         {embedded
           ? <h3 className="text-sm font-medium">Pass, vaksiner, rapporter og HD-røntgen</h3>
           : <h2 className="flex items-center gap-2 text-lg font-semibold"><HeartPulse className="h-5 w-5 text-muted-foreground" />Helsetester / vaksiner</h2>}
-        <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => setDraft(emptyDraft('vaccination'))}><Plus className="mr-1 h-4 w-4" />Ny registrering</Button>
+        <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => setDraft(emptyDraft('veterinary'))}><FileText className="mr-1 h-4 w-4" />Legg til epikrise</Button><Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => setDraft(emptyDraft('vaccination'))}><Plus className="mr-1 h-4 w-4" />Ny registrering</Button></div>
       </div>
       {taken.length > 0 && (
         <div className="mb-4" data-testid="health-tests">
@@ -92,7 +92,7 @@ export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) 
       {isLoading ? <p role="status" className="text-sm text-muted-foreground">Henter registreringer…</p> : isError ? (
         <div className="flex flex-wrap items-center gap-2"><p className="text-sm text-destructive">Kunne ikke hente helseregistreringene.</p><Button type="button" variant="outline" onClick={() => refetch()}>Prøv igjen</Button></div>
       ) : records.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Legg inn pass med ID-nummer, vaksiner, DNA-rapporter (for eksempel MyCatDNA eller Felome) og HD-røntgen for venstre og høyre hofte.</p>
+        <p className="text-sm text-muted-foreground">Legg inn pass med ID-nummer, vaksiner, DNA-rapporter (for eksempel MyCatDNA eller Felome) HD-røntgen for venstre og høyre hofte og epikriser fra veterinærbesøk.</p>
       ) : (
         <div className="space-y-4">
           {HEALTH_KIND_ORDER.map((kind) => {
@@ -169,14 +169,14 @@ export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) 
               )}
               {form.kind !== 'hd' && form.kind !== 'passport' && (
                 <div className="space-y-1">
-                  <Label htmlFor="health-title">{form.kind === 'dna' ? 'Laboratorium / test' : form.kind === 'vaccination' ? 'Vaksine' : 'Hva gjelder det?'}</Label>
+                  <Label htmlFor="health-title">{form.kind === 'dna' ? 'Laboratorium / test' : form.kind === 'vaccination' ? 'Vaksine' : form.kind === 'veterinary' ? 'Besøk / årsak (valgfritt)' : 'Hva gjelder det?'}</Label>
                   <Input id="health-title" maxLength={200} list={form.kind === 'dna' ? 'health-labs' : undefined} value={form.title} onChange={(e) => set({ title: e.target.value })}
-                    placeholder={form.kind === 'dna' ? 'For eksempel MyCatDNA eller Felome' : form.kind === 'vaccination' ? 'Navn på vaksinen' : 'For eksempel HCM-ultralyd'} />
+                    placeholder={form.kind === 'dna' ? 'For eksempel MyCatDNA eller Felome' : form.kind === 'vaccination' ? 'Navn på vaksinen' : form.kind === 'veterinary' ? 'For eksempel kontroll hos veterinær' : 'For eksempel HCM-ultralyd'} />
                   <datalist id="health-labs">{DNA_LABS.map((lab) => <option key={lab} value={lab} />)}</datalist>
                 </div>
               )}
               <div className="space-y-1">
-                <Label htmlFor="health-date">{form.kind === 'vaccination' ? 'Dato gitt' : form.kind === 'passport' ? 'Utstedt dato (valgfritt)' : 'Dato'}</Label>
+                <Label htmlFor="health-date">{form.kind === 'vaccination' ? 'Dato gitt' : form.kind === 'passport' ? 'Utstedt dato (valgfritt)' : form.kind === 'veterinary' ? 'Dato for besøket' : 'Dato'}</Label>
                 <Input id="health-date" type="date" value={form.date} onChange={(e) => set({ date: e.target.value })} />
               </div>
               {form.kind === 'vaccination' && (
@@ -203,10 +203,10 @@ export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) 
                   ))}
                 </div>
               )}
-              {(form.kind === 'dna' || form.kind === 'other') && (
+              {(form.kind === 'dna' || form.kind === 'other' || form.kind === 'veterinary') && (
                 <div className="space-y-1">
-                  <Label htmlFor="health-result">Resultat</Label>
-                  <Textarea id="health-result" rows={4} maxLength={4000} value={form.result} onChange={(e) => set({ result: e.target.value })} placeholder={form.kind === 'dna' ? 'For eksempel PKDef N/N, blodtype A' : ''} />
+                  <Label htmlFor="health-result">{form.kind === 'veterinary' ? 'Epikrise / veterinærens oppsummering' : 'Resultat'}</Label>
+                  <Textarea id="health-result" rows={form.kind === 'veterinary' ? 6 : 4} maxLength={form.kind === 'veterinary' ? 12000 : 4000} value={form.result} onChange={(e) => set({ result: e.target.value })} placeholder={form.kind === 'dna' ? 'For eksempel PKDef N/N, blodtype A' : form.kind === 'veterinary' ? 'Skriv eller lim inn veterinærens oppsummering av besøket. Du kan også legge ved epikrisen nedenfor.' : ''} />
                 </div>
               )}
               <div className="space-y-1">
@@ -228,7 +228,7 @@ export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) 
                     ))}
                   </ul>
                 )}
-                <Button type="button" variant="outline" className="min-h-11" onClick={() => fileRef.current?.click()}><Paperclip className="mr-2 h-4 w-4" />{form.kind === 'passport' ? 'Legg ved bilde av passet' : form.kind === 'vaccination' ? 'Legg ved vaksinasjonsside' : 'Legg ved rapport'}</Button>
+                <Button type="button" variant="outline" className="min-h-11" onClick={() => fileRef.current?.click()}><Paperclip className="mr-2 h-4 w-4" />{form.kind === 'passport' ? 'Legg ved bilde av passet' : form.kind === 'vaccination' ? 'Legg ved vaksinasjonsside' : form.kind === 'veterinary' ? 'Legg ved epikrise' : 'Legg ved rapport'}</Button>
                 <input ref={fileRef} type="file" accept="application/pdf,image/*" multiple className="hidden" aria-label="Legg ved rapport" onChange={(e) => addFiles(e.target.files)} />
               </div>
               <PrivacyHint />

@@ -20,16 +20,6 @@ const dailyChecklist = [
   'Registrere eventuell støttefôring i ml.',
 ];
 
-const birthWeightRows = [
-  ['Over 115 g', 'Relativt høy fødselsvekt'],
-  ['100–115 g', 'God fødselsvekt'],
-  ['90–99 g', 'Normal fødselsvekt'],
-  ['80–89 g', 'Lav fødselsvekt'],
-  ['70–79 g', 'Lav fødselsvekt – ekstra oppfølging'],
-  ['63–69 g', 'Lav fødselsvekt – særlig tett oppfølging'],
-  ['Under 63 g', 'Svært lav fødselsvekt – høy risiko'],
-];
-
 const dailyGainRows = [
   ['Over 15 g', 'Svært god'],
   ['10–15 g', 'God / ønskelig'],
@@ -82,13 +72,11 @@ const a3Rows = [
 ];
 
 const green = ['Jevn, daglig vektøkning.', 'God sugeevne.', 'Varm kropp.', 'Rolig søvn mellom måltidene.', 'Myk, passe rund mage.', 'Normal aktivitet ved håndtering.'];
-const yellow = ['Fødselsvekt under 90 gram.', 'Vektøkning under 5 % per døgn.', 'Mindre vekttap første levedøgn.', 'Avtakende vektøkning.', 'Dier nesten kontinuerlig.', 'Blir ofte skjøvet bort fra spenene.'];
-const red = ['Fødselsvekt under 63 gram.', 'Vekttap på 10 % eller mer.', 'Bekreftet vektnedgang etter første levedøgn.', 'Ingen vektøkning gjennom 24 timer.', 'Fortsatt under fødselsvekten etter 48 timer.', 'Manglende vektøkning til tross for støttefôring.', 'Vedvarende piping eller unormal stillhet.', 'Nedkjøling, slapphet eller svak sugeevne.', 'Diaré, pustevansker eller bleke slimhinner.'];
+const yellow = ['Lav fødselsvekt vurdert i forhold til rase og kull.', 'Vektøkning under 5 % per døgn.', 'Mindre vekttap første levedøgn.', 'Avtakende vektøkning.', 'Dier nesten kontinuerlig.', 'Blir ofte skjøvet bort fra spenene.'];
+const red = ['Svært lav fødselsvekt eller svak allmenntilstand.', 'Vekttap på 10 % eller mer.', 'Bekreftet vektnedgang etter første levedøgn.', 'Ingen vektøkning gjennom 24 timer.', 'Fortsatt under fødselsvekten etter 48 timer.', 'Manglende vektøkning til tross for støttefôring.', 'Vedvarende piping eller unormal stillhet.', 'Nedkjøling, slapphet eller svak sugeevne.', 'Diaré, pustevansker eller bleke slimhinner.'];
 
 const rules = [
-  'Gjennomsnittlig fødselsvekt: ca. 100 gram.',
-  'Under 90 gram: risikokattunge.',
-  'Under 63 gram: høyrisikokattunge.',
+  'Vurder fødselsvekt individuelt, ikke etter én felles grense for alle raser.',
   'Ønsket daglig økning: 10–15 gram.',
   'Normal prosentvis økning: 5–10 % per døgn.',
   '10 % vekttap: alarm.',
@@ -202,7 +190,7 @@ function WeightCalculator() {
         <div className={`rounded-lg border p-3 text-sm font-medium ${levelStyles[a.level]}`}>{a.message}</div>
       )}
       <p className="text-xs text-muted-foreground">
-        Forutsetter at det er 24 timer mellom de to siste målingene. Kalkulatoren vurderer ikke allmenntilstand eller kattungens alder.
+        Forutsetter at det er 24 timer mellom de to siste målingene. Kalkulatoren vurderer ikke allmenntilstand, rase eller kattungens alder. Den bruker fortsatt de tidligere grensene på 90 og 63 gram for fødselsvekt; disse er ikke generelle grenser for alle raser og må vurderes av veterinær.
       </p>
     </div>
   );
@@ -218,17 +206,16 @@ export function NewbornWeightGuide() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold">Huskeliste – nyfødte Neva Masquerade</h2>
-        <p className="text-sm text-muted-foreground italic">NO*NevaSky's – vektutvikling og oppfølging de første 14 levedøgnene</p>
+        <h2 className="text-lg font-bold">Huskeliste – nyfødte kattunger</h2>
+        <p className="text-sm text-muted-foreground italic">Vektutvikling og oppfølging de første 14 levedøgnene – for alle katteraser</p>
       </div>
 
       <Section n={1} title="Fødselsvekt">
         <p className="text-sm">
-          En studie fra 2023 omfattet 419 sibirkattunger fra 105 kull. Gjennomsnittlig fødselsvekt var <strong>99,3 gram</strong>, med et standardavvik på 16,7 gram. Gjennomsnittlig kullstørrelse var 4,1 kattunger.
+          Fødselsvekt må vurderes ut fra rase, kullstørrelse, drektighetslengde og kattungens allmenntilstand. Det finnes ikke én fødselsvekt eller én risikogrense som passer alle katteraser.
         </p>
-        <SimpleTable head={['Fødselsvekt', 'Vurdering']} rows={birthWeightRows} />
         <p className="text-xs text-muted-foreground">
-          De vitenskapelig etablerte risikogrensene for sibirkatt er 90 og 63 gram. De øvrige intervallene er en praktisk inndeling for oppfølging i oppdrettet. Det finnes ikke tilsvarende separate referanseverdier for Neva Masquerade.
+          Forskningen i kildelisten viser rasespesifikke forskjeller. Be veterinær vurdere lav fødselsvekt og behovet for oppfølging for den aktuelle kattungen.
         </p>
       </Section>
 
@@ -288,21 +275,21 @@ export function NewbornWeightGuide() {
         <WeightCalculator />
       </Section>
 
-      <Section n={8} title="Lærdom fra A3-kullet – Una & Quincy The King">
-        <p className="text-sm">Grønn er et godt eksempel på hvorfor det er viktig å registrere både gram og prosentvis utvikling.</p>
+      <Section n={8} title="Eksempel på registrert vektutvikling">
+        <p className="text-sm">Dette eksemplet fra et tidligere kull viser hvorfor både gram og prosentvis utvikling bør registreres. Det er ikke en normalvekttabell.</p>
         <SimpleTable head={['Dato', 'Vekt', 'Endring fra fødsel']} rows={a3Rows} />
         <p className="text-sm">
-          En betydelig vektnedgang kan snu, slik den gjorde hos grønn. Det betyr likevel ikke at det er forsvarlig å avvente ved tilsvarende vekttap i fremtidige kull.
+          En betydelig vektnedgang kan snu, slik den gjorde hos kattungen i eksemplet. Det betyr likevel ikke at det er forsvarlig å avvente ved tilsvarende vekttap i fremtidige kull.
         </p>
       </Section>
 
       <section className="rounded-lg border bg-primary/5 p-4 space-y-2">
-        <h3 className="font-semibold">De viktigste huskereglene for NevaSky's</h3>
+        <h3 className="font-semibold">De viktigste huskereglene</h3>
         <ul className="list-disc pl-5 space-y-0.5 text-sm">
           {rules.map(r => <li key={r}>{r}</li>)}
         </ul>
         <p className="text-xs text-muted-foreground">
-          Grensene er en kombinasjon av publisert forskning og konservative, praktiske oppfølgingsgrenser valgt for oppdrettet. De er ikke en egen offisiell veterinærstandard for Neva Masquerade.
+          Tallene i guiden er veiledende og ikke en universell veterinærstandard. Vurder alder, rase, vektutvikling og allmenntilstand sammen med veterinær. Guiden er ikke veterinærgodkjent.
         </p>
       </section>
 

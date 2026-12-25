@@ -27,7 +27,7 @@ export const COLOR_ENTRIES: ReferenceEntry[] = [
     ['c','Lilac (lilla)','#b9a9b7','Fortynnet sjokolade. c i EMS er fargen lilac, ikke allelet c i TYR.'],
     ['d','Rød','#d4652f','Orange-anlegget er knyttet til X-kromosomet. Mønster kan være synlig også hos genetisk non-agouti røde katter.'],
     ['e','Creme','#f0d2b0','Fortynnet rødt (d/d).'],
-    ['f','Sortskilpadde / brunskilpadde','linear-gradient(110deg,#25211f 50%,#d4652f 50%)','Mørke og røde partier. Hos Neva Masquerade kalles den brunskilpadde.'],
+    ['f','Sortskilpadde / brunskilpadde','linear-gradient(110deg,#25211f 50%,#d4652f 50%)','Mørke og røde partier. Fargenavnet kan variere med rasens betegnelser.'],
     ['g','Blåskilpadde','linear-gradient(110deg,#7d8a96 50%,#f0d2b0 50%)','Fortynnet skilpadde: blå og creme.'],
     ['h','Sjokoladeskilpadde','linear-gradient(110deg,#68422e 50%,#d4652f 50%)','Sjokolade og rødt.'],
     ['j','Lilacskilpadde','linear-gradient(110deg,#b9a9b7 50%,#f0d2b0 50%)','Lilac og creme.'],

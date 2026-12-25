@@ -239,7 +239,7 @@ const weightTexts = [
   'Kattungene bør veies morgen og kveld den første uken, spesielt ved lav fødselsvekt eller usikker diegivning.',
 ];
 
-const weightBreedNote = 'Hos Sibir / Neva er fødselsvekten ofte 90–120 g.';
+const weightBreedNote = 'Det finnes ikke én normal fødselsvekt som passer alle katteraser. Vurder kattungen individuelt og avklar relevante grenser med veterinær.';
 
 const weightWarning = 'Vekttap eller manglende vektøkning etter første levedøgn krever rask oppfølging.';
 

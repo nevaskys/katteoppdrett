@@ -95,7 +95,7 @@ export function ColorGeneticsReference() {
       <TabsContent value="patterns" className="mt-4"><Entries entries={GUIDE_PATTERN_ENTRIES} search={search} /></TabsContent>
       <TabsContent value="genetics" className="mt-4"><Entries entries={INHERITANCE_ENTRIES} search={search} /></TabsContent>
       <TabsContent value="ems" className="mt-4 space-y-3">
-        <div className="rounded-lg bg-muted/30 p-3 space-y-2"><h4 className="text-sm font-medium">Slik leser du EMS-systemet</h4><p className="text-sm text-muted-foreground">EMS betyr Easy Mind System. Først kommer rasekoden, så fargen med eventuelle modifikatorer, og til slutt tall for blant annet hvitt og mønster i stigende rekkefølge. Noen kjennetegn er underforstått i rasen og utelates.</p><p className="text-sm text-muted-foreground"><strong>MCO n 22</strong> = Maine Coon (MCO), sort grunnfarge (n), blotched tabby (22). <strong>NEM n 09</strong> = Neva Masquerade, brun (seal) solid maske med hvitt. Maskekoden 33 utelates fordi rasen allerede har maske.</p><Sources ids={['ems']} /></div>
+        <div className="rounded-lg bg-muted/30 p-3 space-y-2"><h4 className="text-sm font-medium">Slik leser du EMS-systemet</h4><p className="text-sm text-muted-foreground">EMS betyr Easy Mind System. Først kommer rasekoden, så fargen med eventuelle modifikatorer, og til slutt tall for blant annet hvitt og mønster i stigende rekkefølge. Noen kjennetegn er underforstått i rasen og utelates.</p><p className="text-sm text-muted-foreground"><strong>MCO n 22</strong> = Maine Coon (MCO), sort grunnfarge (n), blotched tabby (22).</p><Sources ids={['ems']} /></div>
         <Entries entries={EMS_ENTRIES} search={search} />
       </TabsContent>
       <TabsContent value="examples" className="mt-4 space-y-4">

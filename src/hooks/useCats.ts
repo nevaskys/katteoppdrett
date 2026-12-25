@@ -92,27 +92,26 @@ export function useCats(options: { images?: boolean; pedigree?: boolean } = {}) 
   });
 }
 
-/** Search and ordered pages for Mine katter, with the caller's existing row-level access. */
-export function useCatBrowser(search: string, sort: CatSort, descending: boolean, page: number) {
+/** All search matches on one screen, fetched in small image-bearing batches under existing RLS. */
+export function useCatBrowser(search: string, sort: CatSort, descending: boolean) {
   return useQuery({
-    queryKey: ['cats', 'browser', search, sort, descending, page],
+    queryKey: ['cats', 'browser', 'all', search, sort, descending],
     queryFn: async () => {
       const rows: DbCat[] = [];
-      const offset = (page - 1) * CAT_PAGE_SIZE;
       let total = 0;
-      // Keep filling a page even if the service's row cap is lower than our requested page size.
-      while (rows.length < CAT_PAGE_SIZE) {
+      // A short response can be the service cap, not the end of the list.
+      while (true) {
         let query = supabase.from('cats').select(CAT_LIST_COLUMNS + ', images', { count: 'exact' });
         if (search.trim()) query = query.ilike('name', catSearchPattern(search));
         query = query.order(catSortColumn(sort), { ascending: !descending, nullsFirst: false });
         if (sort !== 'name') query = query.order('name', { ascending: true });
-        query = query.order('id').range(offset + rows.length, offset + CAT_PAGE_SIZE - 1);
+        query = query.order('id').range(rows.length, rows.length + CAT_PAGE_SIZE - 1);
         const { data, error, count } = await query;
         if (error) throw error;
-        total = count ?? 0;
+        total = count ?? total;
         if (!data?.length) break;
         rows.push(...data as unknown as DbCat[]);
-        if (offset + rows.length >= total) break;
+        if (count !== null && count !== undefined && rows.length >= count) break;
       }
       return { cats: rows.map(dbToCat), total };
     },

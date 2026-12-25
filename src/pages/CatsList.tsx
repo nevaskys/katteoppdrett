@@ -7,7 +7,7 @@ import { ChevronDown } from 'lucide-react';
 import { Plus, Cat as CatIcon, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useCatBrowser } from '@/hooks/useCats';
-import { CAT_PAGE_SIZE, CAT_SORTS, catSortOf, catOrderLabels } from '@/lib/catBrowsing';
+import { CAT_SORTS, catSortOf, catOrderLabels } from '@/lib/catBrowsing';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -48,14 +48,12 @@ export default function CatsList() {
   const search = params.get('q') || '';
   const sort = catSortOf(params.get('sort'));
   const descending = params.get('direction') === 'desc';
-  const page = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
-  const { data, isLoading, isError, refetch } = useCatBrowser(search, sort, descending, page);
+  const { data, isLoading, isError, refetch } = useCatBrowser(search, sort, descending);
   const cats = data?.cats ?? [];
-  const total = data?.total ?? 0;
   const change = (key: string, value: string) => setParams(previous => {
     const next = new URLSearchParams(previous);
     if (value) next.set(key, value); else next.delete(key);
-    if (key !== 'page') next.delete('page');
+    next.delete('page');
     return next;
   }, { replace: true });
   const { data: litterLetters } = useLitterLettersByCat();
@@ -133,12 +131,10 @@ export default function CatsList() {
             <Link to="/cats/new"><Plus className="h-4 w-4 mr-2" /> Legg til katt</Link>
           </Button>}
         </div>
-      ) : sort !== 'gender' ? (
-        <div className="grid gap-3 md:grid-cols-2" aria-label="Sorterte katter">{active.map(cat => <CatCard key={cat.id} cat={cat} />)}</div>
       ) : (
         <div className="grid md:grid-cols-2 gap-8">
           {/* Hunnkatter */}
-          <div className={`space-y-4 ${descending ? 'order-2' : 'order-1'}`}>
+          <div aria-label="Hunnkatter" className={`space-y-4 ${sort === 'gender' && descending ? 'order-2' : 'order-1'}`}>
             <div className="flex items-center gap-2">
               <Badge className="bg-pink-100 text-pink-700 border-pink-200">♀ Hunnkatter</Badge>
               <span className="text-sm text-muted-foreground">({femaleCats.length})</span>
@@ -155,7 +151,7 @@ export default function CatsList() {
           </div>
 
           {/* Hannkatter */}
-          <div className={`space-y-4 ${descending ? 'order-1' : 'order-2'}`}>
+          <div aria-label="Hannkatter" className={`space-y-4 ${sort === 'gender' && descending ? 'order-1' : 'order-2'}`}>
             <div className="flex items-center gap-2">
               <Badge className="bg-blue-100 text-blue-700 border-blue-200">♂ Hannkatter</Badge>
               <span className="text-sm text-muted-foreground">({maleCats.length})</span>
@@ -206,7 +202,6 @@ export default function CatsList() {
           )}
         </div>
       )}
-      {!isLoading && total > CAT_PAGE_SIZE && <div className="flex flex-wrap items-center justify-center gap-3"><Button variant="outline" disabled={page <= 1} onClick={() => change('page', String(page-1))}>Forrige side</Button><span className="text-sm">Side {page} av {Math.ceil(total / CAT_PAGE_SIZE)}</span><Button variant="outline" disabled={page * CAT_PAGE_SIZE >= total} onClick={() => change('page', String(page+1))}>Neste side</Button></div>}
     </div>
   );
 }

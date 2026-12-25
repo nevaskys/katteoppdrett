@@ -2,7 +2,7 @@ import { differenceInCalendarDays, isValid, parseISO } from 'date-fns';
 import { weightReadings, type LoggedWeight } from './weightNote';
 
 /** Age on the weighing date; never infer a missing birth date. */
-export function kittenWeightAge(date: string, birthDate?: string | null): string {
+export function kittenWeightAge(date: string, birthDate?: string | null, previousDate?: string): string {
   if (!birthDate) return '';
   const weighing = parseISO(date);
   const birth = parseISO(birthDate);
@@ -10,8 +10,8 @@ export function kittenWeightAge(date: string, birthDate?: string | null): string
   const days = differenceInCalendarDays(weighing, birth);
   if (days < 0) return '';
   const weeks = Math.floor(days / 7);
-  const rest = days % 7;
-  return `${weeks} ${weeks === 1 ? 'uke' : 'uker'}${rest ? ` og ${rest} ${rest === 1 ? 'dag' : 'dager'}` : ''}`;
+  const age = `${weeks} ${weeks === 1 ? 'uke' : 'uker'}`;
+  return previousDate && kittenWeightAge(previousDate, birthDate) === age ? '' : age;
 }
 
 // One point per day for a single kitten's weight curve: the birth weight on the

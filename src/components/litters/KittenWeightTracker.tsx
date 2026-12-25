@@ -383,9 +383,9 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
     });
   };
 
-  const formatDateLabel = (dateStr: string) => {
+  const formatDateLabel = (dateStr: string, previousDate?: string) => {
     try {
-      const age = kittenWeightAge(dateStr, birthDate);
+      const age = kittenWeightAge(dateStr, birthDate, previousDate);
       return `${format(parseISO(dateStr), 'dd.MM.yyyy', { locale: nb })}${age ? ` (${age})` : ''}`;
     } catch {
       return dateStr;
@@ -577,7 +577,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {allDates.map(date => {
+                      {allDates.map((date, dateIndex) => {
                         const isExtraDate = extraDates.includes(date);
                         const isBirthDate = date === birthDate;
                         
@@ -585,7 +585,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                           <TableRow key={date}>
                             <TableCell className="font-medium">
                               <div className="flex items-center gap-2">
-                                {formatDateLabel(date)}
+                                {formatDateLabel(date, allDates[dateIndex - 1])}
                                 {isBirthDate && (
                                   <span className="text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded">
                                     Fødsel

@@ -2,11 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { commonWeightTime, kittenWeightSeries, kittenWeightAge } from './kittenWeightSeries';
 
 describe('age on the weighing date', () => {
-  it('counts complete weeks and remaining days, starting at zero on birth', () => {
+  it('counts only complete weeks, starting at zero on birth', () => {
     expect(kittenWeightAge('2026-12-01', '2026-12-01')).toBe('0 uker');
     expect(kittenWeightAge('2026-12-08', '2026-12-01')).toBe('1 uke');
-    expect(kittenWeightAge('2026-12-09', '2026-12-01')).toBe('1 uke og 1 dag');
-    expect(kittenWeightAge('2026-12-25', '2026-12-01')).toBe('3 uker og 3 dager');
+    expect(kittenWeightAge('2026-12-09', '2026-12-01')).toBe('1 uke');
+    expect(kittenWeightAge('2026-12-25', '2026-12-01')).toBe('3 uker');
+  });
+  it('labels a week only on its first weighing, including repeated dates', () => {
+    expect(kittenWeightAge('2026-12-08', '2026-12-01', '2026-12-07')).toBe('1 uke');
+    expect(kittenWeightAge('2026-12-08', '2026-12-01', '2026-12-08')).toBe('');
+    expect(kittenWeightAge('2026-12-14', '2026-12-01', '2026-12-08')).toBe('');
+    expect(kittenWeightAge('2026-12-15', '2026-12-01', '2026-12-14')).toBe('2 uker');
   });
   it('does not guess when birth is missing, invalid or after weighing', () => {
     expect(kittenWeightAge('2026-12-25')).toBe('');

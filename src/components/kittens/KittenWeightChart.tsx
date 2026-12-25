@@ -5,8 +5,8 @@ import { WeightPoint, kittenWeightAge } from '@/lib/kittenWeightSeries';
 import { weightReadings } from '@/lib/weightNote';
 
 export function KittenWeightChart({ series, color, birthDate }: { series: WeightPoint[]; color: string; birthDate?: string | null }) {
-  const label = (date: string) => {
-    const age = kittenWeightAge(date, birthDate);
+  const label = (date: string, previousDate?: string) => {
+    const age = kittenWeightAge(date, birthDate, previousDate);
     return `${format(parseISO(date), 'd. MMM', { locale: nb })}${age ? ` (${age})` : ''}`;
   };
   if (series.length === 0) {
@@ -14,6 +14,7 @@ export function KittenWeightChart({ series, color, birthDate }: { series: Weight
   }
   const first = series[0];
   const last = series[series.length - 1];
+  const readings = series.flatMap(point => weightReadings(point).map(reading => ({ ...reading, date: point.date })));
   return (
     <div className="space-y-3">
       <dl className="grid grid-cols-3 gap-2 text-center">
@@ -35,9 +36,9 @@ export function KittenWeightChart({ series, color, birthDate }: { series: Weight
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={series} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-              <XAxis dataKey="date" tickFormatter={label} className="text-xs" />
+              <XAxis dataKey="date" tickFormatter={(date: string) => label(date, series[series.findIndex(point => point.date === date) - 1]?.date)} className="text-xs" />
               <YAxis className="text-xs" domain={['auto', 'auto']} />
-              <Tooltip labelFormatter={label} formatter={(value: number) => [`${value} g`, 'Vekt']} />
+              <Tooltip labelFormatter={(date) => label(String(date))} formatter={(value: number) => [`${value} g`, 'Vekt']} />
               <Line type="monotone" dataKey="weight" stroke={color} strokeWidth={2} dot={{ r: 3 }} />
             </LineChart>
           </ResponsiveContainer>
@@ -47,12 +48,12 @@ export function KittenWeightChart({ series, color, birthDate }: { series: Weight
         <h3 className="mb-2 font-medium">Alle veiinger</h3>
         <p className="mb-2 text-xs text-muted-foreground">Kurven viser dagens siste vekt. Alle registrerte veiinger står nedenfor.</p>
         <ul className="divide-y divide-border">
-          {series.flatMap(point => weightReadings(point).map((reading, index) => (
-            <li key={`${point.date}-${index}`} className="flex flex-wrap justify-between gap-2 py-2">
-              <span>{label(point.date)} · {reading.time ? `kl. ${reading.time}` : 'uten klokkeslett'}</span>
+          {readings.map((reading, index) => (
+            <li key={`${reading.date}-${index}`} className="flex flex-wrap justify-between gap-2 py-2">
+              <span>{label(reading.date, readings[index - 1]?.date)} · {reading.time ? `kl. ${reading.time}` : 'uten klokkeslett'}</span>
               <strong>{reading.weight} g</strong>
             </li>
-          )))}
+          ))}
         </ul>
       </section>
     </div>

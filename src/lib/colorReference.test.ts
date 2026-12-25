@@ -1,5 +1,5 @@
 import { REFERENCE_BREEDS } from './colorReferenceBreeds';
-import { EMS_ENTRIES, EXAMPLE_ENTRIES } from './colorReferenceContent';
+import { EMS_ENTRIES, EXAMPLE_ENTRIES, GUIDE_COLOR_ENTRIES, GUIDE_PATTERN_ENTRIES, INHERITANCE_ENTRIES, GUIDE_EXAMPLE_ENTRIES } from './colorReferenceContent';
 import { ownReferenceBreeds, referenceBreedOf, referenceTraitStatus, searchReferenceEntries } from './colorReference';
 
 it('includes all 48 fully and two preliminary FIFe breeds without duplicates',()=>{
@@ -41,4 +41,15 @@ it('handles breed-specific use of mitted, snowshoe, amber and corin',()=>{
 it('limits example search to the selected breed and supplies examples for every breed',()=>{
   expect(searchReferenceEntries(EXAMPLE_ENTRIES,'',referenceBreedOf('NEM')).every(e=>e.breeds?.includes('NEM'))).toBe(true);
   expect(new Set(EXAMPLE_ENTRIES.flatMap(e=>e.breeds||[])).size).toBe(50);
+});
+it('searches the general guide without a saved breed restricting colours and patterns',()=>{
+  expect(searchReferenceEntries(GUIDE_COLOR_ENTRIES,'sjokolade').some(e=>e.code==='b')).toBe(true);
+  expect(searchReferenceEntries(GUIDE_PATTERN_ENTRIES,'amber').some(e=>e.id==='amber')).toBe(true);
+  expect(searchReferenceEntries(GUIDE_PATTERN_ENTRIES,'spotted').some(e=>e.code==='24')).toBe(true);
+});
+it('finds hidden traits and inheritance examples by accent-free words and keywords',()=>{
+  expect(searchReferenceEntries(INHERITANCE_ENTRIES,'genbærere').some(e=>e.id==='carrier')).toBe(true);
+  expect(searchReferenceEntries(INHERITANCE_ENTRIES,'DNA').some(e=>e.id==='dna')).toBe(true);
+  expect(searchReferenceEntries(GUIDE_EXAMPLE_ENTRIES,'bla Punnett').map(e=>e.id)).toEqual(['dilution-pair']);
+  expect(searchReferenceEntries(GUIDE_EXAMPLE_ENTRIES,'zzzzutenfunnet')).toEqual([]);
 });

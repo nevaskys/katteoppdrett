@@ -63,6 +63,11 @@
 - [x] Seks faner, søkbart rasevalg med egne raser først og sist valgte rase i privat brukerprofil
 - [x] Strukturert felles arvelære, raseoversikter og eksempel for hver rase; Neva Masquerade-artikkelen og kalkulatoren er urørt
 - [x] 300 tester bestod; alle faner, rasesøk, gjenåpning med lagret valg, EMS-søk og snarvei kontrollert på 1280 og 390 px med simulerte preferanser
-- [ ] Ikke prøvd: ekte lagring av rasevalg på kontoen (lagring er simulert; felt og eierregler kontrollert)
+- [x] Rasevalg er erstattet av generell guide etter ny bestilling; eksisterende lagret preferanse er urørt og brukes ikke lenger her
 - [ ] Faglig avgrensning: korte raseoversikter, ikke fullstendig gjengivelse av alle godkjente kombinasjonstabeller; FIFes daterte standard er styrende
 - [ ] Utenfor bestillingen: eksisterende lange forsikringsoppgaver gir sideveis bredde på Oversikt på mobil; selve fargeoppslagsverket passer innenfor sin bredde
+
+## Forenkling av Fargegenetikk
+- [x] Erstatte raseoversikt og rasevelger med generell guide og seks pedagogiske faner
+- [x] Gjenbruke kildebasert innhold, forklare skjulte egenskaper og DNA, merke kompleks arv og vise enkle arveskjemaer
+- [x] Kontrollere søk, alle faner, gamle lenker og kalkulatorsnarvei på 1280 og 390 px uten å endre ekte data; kalkulatorfiler urørt og alle 302 tester bestod

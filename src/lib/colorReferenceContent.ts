@@ -9,14 +9,14 @@ export const REFERENCE_SOURCES = {
   corin: { label: 'FIFe – Full recognition of Corin varieties', url: 'https://fifeweb.org/2026/06/25/full-recognition-of-corin-varieties/', version: 'Gjelder fra 01.07.2026' },
 };
 export type SourceId = keyof typeof REFERENCE_SOURCES;
-export type ReferenceTab = 'breeds' | 'colors' | 'patterns' | 'ems' | 'genetics' | 'examples';
+export type ReferenceTab = 'basics' | 'colors' | 'patterns' | 'ems' | 'genetics' | 'examples';
 export const REFERENCE_TABS: {id: ReferenceTab; label: string}[] = [
-  {id:'breeds',label:'Raseoversikt'}, {id:'colors',label:'Farger'}, {id:'patterns',label:'Mønstre og fargevarianter'},
-  {id:'ems',label:'EMS-koder'}, {id:'genetics',label:'Arvelære'}, {id:'examples',label:'Eksempler'},
+  {id:'basics',label:'Grunnleggende genetikk'}, {id:'colors',label:'Farger'}, {id:'patterns',label:'Mønstre'},
+  {id:'genetics',label:'Arvelære'}, {id:'ems',label:'EMS-koder'}, {id:'examples',label:'Eksempler'},
 ];
 export interface ReferenceEntry {
   id: string; name: string; code?: string; text: string; sources: SourceId[];
-  swatch?: string; breeds?: string[]; keywords?: string[];
+  swatch?: string; breeds?: string[]; keywords?: string[]; complexity?: 'complex' | 'uncertain';
 }
 export const COLOR_ENTRIES: ReferenceEntry[] = [
   {id:'pigment',name:'Grunnfarger og pigmenter',text:'Eumelanin gir mørke pigmenter; pheomelanin gir røde/gule pigmenter. Gener for blant annet pigmenttype, fortynning, maske og mønster virker sammen. EMS-navnet er en beskrivelse, ikke en full genotype.',sources:['vgl','orange']},
@@ -62,6 +62,7 @@ export const PATTERN_ENTRIES: ReferenceEntry[] = [
   {id:'tortie',code:'f/g/h/j/q/r',name:'Skilpaddefarger',text:'Fargeflekkene skyldes normalt ulik aktivering av X-kromosomene. De fleste skilpadder er hunner, men sjeldne hannkatter forekommer, blant annet ved kromosomvariasjon eller kimerisme. Ikke skriv «alltid hunn».',sources:['orange','glossary']},
 ];
 export const GENETIC_ENTRIES: ReferenceEntry[] = [
+  {id:'genes',name:'Hva er gener og alleler?',text:'Gener er deler av DNA som påvirker egenskaper hos katten. Alleler er ulike varianter av samme gen. Ved de fleste gensteder arver kattungen én variant fra mor og én fra far. Bokstaver som D og d brukes for å beskrive variantene; kjønnskromosomene har egne arveregler.',sources:['glossary','vgl']},
   {id:'dominant',name:'Dominant og recessiv arv',text:'Et dominant anlegg kan komme til uttrykk med én kopi. Et recessivt anlegg trenger normalt to kopier. Dominant betyr ikke vanligst eller best. Flere gener og miljø kan påvirke sluttresultatet.',sources:['glossary','vgl']},
   {id:'dilution',name:'Fortynningsgenet og genbærere',text:'Fortynning (d) er autosomalt recessiv. D/D og D/d er ikke fortynnet; D/d er bærer. d/d gir fortynnet pigment, for eksempel sort til blå eller rød til creme. To dokumenterte D/d-foreldre gir for hver kattunge 25 % D/D, 50 % D/d og 25 % d/d – ikke et garantert antall i et kull.',sources:['vgl','glossary']},
   {id:'sex',name:'Kjønnsbundet arv',text:'Orange-anlegget er X-bundet. En vanlig XY-hann arver X fra mor og Y fra far; en vanlig XX-hunn arver ett X fra hver. Ulike orange-varianter på hunnens X-kromosomer gir normalt skilpadde. Biologiske unntak finnes.',sources:['orange']},
@@ -69,7 +70,30 @@ export const GENETIC_ENTRIES: ReferenceEntry[] = [
   {id:'phenotype',name:'Fenotype og genotype',text:'Fenotype er det vi kan se eller måle; genotype er genvariantene katten har. EMS beskriver rase og utseende, men er ikke en full genetisk analyse. En blå katt kan ha samme synlige farge som en annen blå katt og likevel bære forskjellige andre anlegg.',sources:['glossary','ems']},
   {id:'carrier',name:'Genbærere – det du ikke kan se',text:'En bærer har én kopi av en recessiv variant uten nødvendigvis å vise egenskapen. Ikke sett «ikke-bærer» bare fordi katten ikke viser fargen. Foreldreopplysninger eller egnet DNA-test kan gi mer kunnskap.',sources:['glossary','vgl']},
   {id:'dna',name:'DNA-testing av fargegener',text:'UC Davis beskriver tester for blant annet ASIP (agouti), MC1R (amber), TYRP1 (sjokolade/cinnamon), TYR (colourpoint), fortynning og birmas hansker. Testen svarer bare på variantene den undersøker. Kontroller raserelevans og laboratoriets forklaring; en negativ test utelukker ikke enhver ukjent variant.',sources:['vgl','white']},
-  {id:'uncertainty',name:'Usikkerhet, sølv, golden og mønstergener',text:'Unngå å behandle synlig tipping, EMS-kode eller én golden-test som en full forklaring på alle sølv/golden- og mønsterutfall. Oppgi hvilken variant som er testet. Ved ukjent genotype er «kan være bærer» riktigere enn et sikkert prosenttall.',sources:['vgl','ems','corin']},
+  {id:'uncertainty',name:'Usikkerhet, sølv, golden og mønstergener',text:'Synlig tipping, en EMS-kode eller én golden-test gir ikke en full forklaring på alle sølv/golden- og mønsterutfall. Flere gener kan virke sammen, og ikke alle sammenhenger er avklart. Oppgi hvilken variant som er testet. Ved ukjent genotype er «kan være bærer» riktigere enn et sikkert prosenttall.',sources:['vgl','ems','corin'],complexity:'uncertain'},
+];
+/** The guide is general: breed metadata never filters these learning sections. */
+export const BASIC_ENTRIES = GENETIC_ENTRIES.filter(e=>['genes','phenotype','dominant','homo','carrier','sex'].includes(e.id));
+export const INHERITANCE_ENTRIES: ReferenceEntry[] = [
+  {id:'parents',name:'Hvordan arves farger fra foreldrene?',text:'Kattungen får genvarianter fra begge foreldrene. Flere gensteder virker sammen: ett kan påvirke grunnfargen, et annet fortynning og et tredje maske. Synlig farge alene forteller derfor ikke alle mulige utfall. Et enkelt arveskjema viser bare det genstedet vi har valgt å undersøke.',sources:['vgl','glossary']},
+  {id:'different',name:'Hvordan kan kattunger få andre farger enn foreldrene?',text:'To katter med ikke-fortynnet pels kan begge bære d uten å være blå eller creme selv. Arver en kattunge d fra begge, blir den d/d og fortynnet. Skjulte recessive anlegg kan på denne måten komme til uttrykk i neste generasjon.',sources:['vgl','glossary']},
+  ...GENETIC_ENTRIES.filter(e=>['dilution','carrier','dna','uncertainty'].includes(e.id)),
+  {id:'sex-colors',name:'Hvorfor er enkelte farger vanligere hos ett kjønn?',text:'Anlegget for rødt er X-bundet. En vanlig XY-hann får X-kromosomet fra mor; fars X går til døtrene. En vanlig XX-hunn får ett X fra hver forelder. Med både rødt og ikke-rødt anlegg blir hun normalt skilpadde, fordi ulike X-kromosomer er aktive i ulike hudområder. Derfor er skilpadder vanligvis hunner, men sjeldne hannkatter finnes.',sources:['orange','glossary']},
+];
+const complexIds = new Set(['silver','golden','corin','charcoal','white','pattern-11','pattern-12','pattern-24','pattern-25']);
+export const GUIDE_COLOR_ENTRIES: ReferenceEntry[] = [
+  ...COLOR_ENTRIES,
+  ...PATTERN_ENTRIES.filter(e=>['tortie','silver','golden','point','mink','sepia'].includes(e.id)).map(e=>({...e,complexity:complexIds.has(e.id)?'uncertain' as const:undefined})),
+  GENETIC_ENTRIES.find(e=>e.id==='dilution')!,
+];
+export const GUIDE_PATTERN_ENTRIES: ReferenceEntry[] = PATTERN_ENTRIES
+  .filter(e=>!['tortie','golden','point','mink','sepia'].includes(e.id))
+  .map(e=>({...e,complexity:complexIds.has(e.id)?(e.id==='golden'||e.id==='silver'?'uncertain':'complex') as 'complex'|'uncertain':undefined}));
+export const GUIDE_EXAMPLE_ENTRIES: ReferenceEntry[] = [
+  {id:'dilution-pair',name:'To bærere kan få en blå kattunge',text:'Eksempel: to sorte katter med dokumentert D/d. Ved fortynningsgenet har hver kattunge 25 % sannsynlighet for D/D, 50 % for D/d og 25 % for d/d. En d/d-kattunge får fortynnet pigment, men øvrige gener avgjør hele fargeuttrykket. Prosentene gjelder hver kattunge, ikke en bestemt fordeling i kullet.',sources:['vgl','glossary'],keywords:['fortynning Punnett arveskjema D/d']},
+  {id:'dilute-pair',name:'To fortynnede foreldre',text:'Ved d/d × d/d arver alle kattungene d fra begge foreldre og blir d/d. To blå katter gir derfor fortynnet pigment hos alle kattunger, men dette genstedet alene sier ikke om de også får maske, hvitt eller bestemte mønstre.',sources:['vgl'],keywords:['fortynning blå creme']},
+  {id:'point-pair',name:'Colourpoint og sepia kan gi mink',text:'Ved det aktuelle TYR-genstedet gir cˢ/cˢ × cᵇ/cᵇ cᵇ/cˢ hos alle kattungene, altså mink. Eksemplet forutsetter dokumenterte genotyper. Grunnfarge og andre egenskaper følger sine egne arveregler; genetisk mulig betyr ikke at kombinasjonen er godkjent i alle raser.',sources:['vgl','ems'],keywords:['maske Punnett arveskjema']},
+  {id:'orange-family',name:'Rød far og ikke-rød mor',text:'Forutsatt en vanlig XX-mor med to ikke-røde X-varianter og en vanlig XY-far med rødt X: døtrene får rødt fra far og ikke-rødt fra mor og blir normalt skilpadde. Sønnene får mors ikke-røde X og fars Y. Fortynning og andre gener kan endre fargenes uttrykk.',sources:['orange','glossary'],keywords:['kjønnsbundet skilpadde']},
 ];
 export const EMS_ENTRIES: ReferenceEntry[] = [
   ...COLOR_ENTRIES.filter(e=>e.code),

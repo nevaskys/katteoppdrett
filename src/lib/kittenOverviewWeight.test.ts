@@ -3,16 +3,20 @@ import { kittenOverviewWeight, overviewWeightWarnings } from './kittenOverviewWe
 
 const today = new Date('2026-12-20T12:00:00');
 const kitten = (weight: number, date = '2026-12-20') => ({ birth_weight: 100, weight_log: [{ date: '2026-12-19', weight: 120 }, { date, weight }] });
+const kinds = (weight: number) => kittenOverviewWeight(kitten(weight), '2026-12-18', today)?.alerts.map((a) => a.kind) ?? [];
+
 describe('Vektvarsler på kattungeoversikten', () => {
-  it('varsler vektnedgang', () => {
-    expect(kittenOverviewWeight(kitten(118), '2026-12-18', today)).toMatchObject({ level: 'red', gainGrams: -2 });
+  it('varsler nedgang én gang når forrige veiing var dagen før', () => {
+    expect(kinds(118)).toEqual(['drop']);
   });
-  it('varsler ingen økning', () => {
-    expect(kittenOverviewWeight(kitten(120), '2026-12-18', today)).toMatchObject({ level: 'red', gainGrams: 0 });
+  it('varsler ingen økning over et døgn', () => {
+    expect(kittenOverviewWeight(kitten(120), '2026-12-18', today)).toMatchObject({ level: 'red', alerts: [{ kind: 'daily', comparison: { grams: 0 } }] });
   });
-  it('viser lav økning etter eksisterende 5-prosentregel, men ikke normal økning', () => {
-    expect(kittenOverviewWeight(kitten(125), '2026-12-18', today)).toMatchObject({ level: 'yellow' });
-    expect(kittenOverviewWeight(kitten(126), '2026-12-18', today)).toBeNull();
+  it('beholder begge eksisterende grenser: under 5 % eller under 8 g', () => {
+    expect(kinds(127)).toEqual(['daily']); // 7 g, 5,8 %
+    expect(kinds(128)).toEqual([]); // 8 g, 6,7 %
+    const big = { birth_weight: 100, weight_log: [{ date: '2026-12-19', weight: 400 }, { date: '2026-12-20', weight: 418 }] };
+    expect(kittenOverviewWeight(big, '2026-12-01', today)?.level).toBe('yellow'); // 18 g, 4,5 %
   });
   it.each(['deceased', 'stillborn', 'died'])('varsler ikke for dødsmerking %s', (complication_type) => {
     expect(kittenOverviewWeight({ ...kitten(118), complication_type }, '2026-12-18', today)).toBeNull();
@@ -21,8 +25,9 @@ describe('Vektvarsler på kattungeoversikten', () => {
     expect(kittenOverviewWeight(kitten(118), '2026-12-18', new Date('2026-12-25T12:00:00'))).toBeNull();
     expect(kittenOverviewWeight(kitten(118), '2026-12-18', new Date('2026-12-18T12:00:00'))).toBeNull();
   });
-  it('påstår ikke døgnøkning uten to påfølgende dager', () => {
-    expect(kittenOverviewWeight(kitten(118, '2026-12-21'), '2026-12-18', new Date('2026-12-21T12:00:00'))).toBeNull();
+  it('påstår ikke noe om døgnet når dagen før mangler, men sier fra om nedgang', () => {
+    const gap = kittenOverviewWeight(kitten(118, '2026-12-21'), '2026-12-18', new Date('2026-12-21T12:00:00'));
+    expect(gap?.alerts.map((a) => a.kind)).toEqual(['drop']);
     expect(kittenOverviewWeight({ birth_weight: 100, weight_log: [] }, '2026-12-20', today)).toBeNull();
   });
   it('lister varsler på oversikten med lenke til kattungen, de alvorligste først', () => {

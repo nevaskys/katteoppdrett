@@ -77,3 +77,11 @@
 - [x] Knytte post til kattunge og merke «Ikke betalt ennå»
 - [x] Ubetalte beløp teller først i inntekter, utgifter og «Til overs» når de er betalt (eiers svar 26.12.2026), også på kull og forsikring
 - [x] Teste og prøve i appen på mobil og stor skjerm
+
+## Flere veiinger samme dag
+- [x] Endring siden forrige veiing og over ca. 24 timer med faktisk tid, vist på kattungen
+- [x] Adskilte varsler for nedgang og for lite døgnøkning, like på alle skjermer
+- [x] Ingen overskriving: bildeavlesning legger til, lagring bygger på siste logg
+- [x] Tester og kontroll i appen på mobil og stor skjerm med testdata
+- [ ] Eier: hvilken grense for lav økning (nå begge: 5 % og 8 g); faglig vurdering av grensene
+

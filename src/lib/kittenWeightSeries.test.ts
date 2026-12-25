@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commonWeightTime, kittenWeightSeries, kittenWeightAge } from './kittenWeightSeries';
+import { kittenWeightSeries, kittenWeightAge } from './kittenWeightSeries';
 
 describe('age on the weighing date', () => {
   it('counts only complete weeks, starting at zero on birth', () => {
@@ -48,15 +48,4 @@ describe('kittenWeightSeries', () => {
     ]);
   });
 
-  it('prefills a shared time only when every saved entry has the same time', () => {
-    const kittens = [
-      { weight_log: [{ date: '2026-11-25', time: '08:30' }] },
-      { weight_log: [{ date: '2026-11-25', time: '08:30' }] },
-    ];
-    expect(commonWeightTime(kittens, '2026-11-25')).toBe('08:30');
-    kittens[1].weight_log[0].time = '09:00';
-    expect(commonWeightTime(kittens, '2026-11-25')).toBe('');
-    kittens[1].weight_log[0].time = undefined;
-    expect(commonWeightTime(kittens, '2026-11-25')).toBe('');
-  });
 });

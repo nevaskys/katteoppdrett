@@ -298,7 +298,8 @@ export function KittenNoteImport({ litterId, litterName, birthDate }: Props) {
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
               Se over før du lagrer. Flere veiinger samme dag skrives med skråstrek (97/94/96). Siste veiing brukes
-              som dagens vekt{birthDate || multi ? ', og første veiing på fødselsdagen blir fødselsvekt' : ''}.
+              som dagens vekt{birthDate || multi ? ', og første veiing på fødselsdagen blir fødselsvekt hvis den mangler' : ''}.
+              Veiinger som allerede er registrert beholdes, og like verdier samme dag legges ikke inn to ganger.
             </p>
             {multi && (
               <p className="text-sm rounded-md border p-2" data-testid="note-multi-info">

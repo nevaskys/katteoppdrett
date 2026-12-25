@@ -41,14 +41,3 @@ export function kittenWeightSeries(
   }
   return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
-
-/** Prefill one time for the whole litter only when every saved entry agrees. */
-export function commonWeightTime(
-  kittens: { weight_log: { date: string; time?: string }[] | null }[],
-  date: string,
-): string {
-  const entries = kittens.map((kitten) => kitten.weight_log?.find((entry) => entry.date === date)).filter(Boolean);
-  if (!entries.length || entries.some((entry) => !entry?.time)) return '';
-  const time = entries[0]?.time;
-  return entries.every((entry) => entry?.time === time) ? time ?? '' : '';
-}

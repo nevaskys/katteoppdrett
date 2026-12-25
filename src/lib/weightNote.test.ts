@@ -74,7 +74,7 @@ describe('weight note', () => {
     ]);
   });
 
-  it('keeps days that are not in the note and replaces days that are', () => {
+  it('keeps everything already registered when a note has the same day', () => {
     const result = mergeNoteIntoWeights(
       {
         birthWeight: 90,
@@ -91,9 +91,18 @@ describe('weight note', () => {
     );
     expect(result.birthWeight).toBe(90);
     expect(result.weightLog).toEqual([
-      { date: '2026-11-26', weight: 96, weights: [97, 96] },
+      { date: '2026-11-26', weight: 96, weights: [80, 97, 96], readings: [{ weight: 80 }, { weight: 97 }, { weight: 96 }] },
       { date: '2026-11-30', weight: 140, time: '08:30' },
     ]);
+  });
+
+  it('does not add the same note twice, keeps clock times and an existing birth weight', () => {
+    const existing = { birthWeight: 90, weightLog: [{ date: '2026-11-25', weight: 96, time: '18:45' }] };
+    const note = [{ date: '2026-11-25', weights: [97, 96] }];
+    const once = mergeNoteIntoWeights(existing, note, '2026-11-25');
+    expect(once.birthWeight).toBe(90);
+    expect(weightReadings(once.weightLog[0])).toEqual([{ weight: 97 }, { weight: 96, time: '18:45' }]);
+    expect(mergeNoteIntoWeights(once, note, '2026-11-25')).toEqual(once);
   });
 });
 

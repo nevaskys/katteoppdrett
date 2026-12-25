@@ -20,14 +20,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { DbKitten, useKittensByLitter, WeightEntry } from '@/hooks/useKittens';
+import { DbKitten, useKittensByLitter } from '@/hooks/useKittens';
 import { kittenColors } from '@/lib/kittenColor';
 import { useUpdateKittenWeights } from '@/hooks/useKittenWeights';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { isDeadKitten } from '@/lib/kittenCounts';
-import { commonWeightTime } from '@/lib/kittenWeightSeries';
-import { mergeManualWeight, weightReadings } from '@/lib/weightNote';
+import { mergeManualWeight, weightReadings, type LoggedWeight } from '@/lib/weightNote';
 
 interface KittenWeightEditorProps {
   litterId: string;
@@ -43,56 +42,32 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
   const [weightTime, setWeightTime] = useState('');
   const updateWeights = useUpdateKittenWeights();
 
-  // Initialize weights and date when dialog opens
+  // Fields start empty: what is typed is a new weighing, never a resave of an old one.
   useEffect(() => {
-    if (open && kittens.length > 0) {
-      const initialWeights: Record<string, number | ''> = {};
-      kittens.forEach(k => {
-        // Check if there's already a weight entry for the selected date
-        const existingEntry = k.weight_log?.find(
-          entry => entry.date === format(weightDate, 'yyyy-MM-dd')
-        );
-        initialWeights[k.id] = existingEntry?.weight ?? '';
-      });
-      setWeights(initialWeights);
-      setWeightTime(commonWeightTime(kittens, format(weightDate, 'yyyy-MM-dd')));
-      // Default to birth date if available, otherwise today
-      if (birthDate) {
-        setWeightDate(new Date(birthDate));
-      } else {
-        setWeightDate(new Date());
-      }
-    }
-  }, [open, kittens, birthDate]);
+    if (!open) return;
+    setWeights({});
+    setWeightTime('');
+    // Default to birth date if available, otherwise today
+    setWeightDate(birthDate ? new Date(birthDate) : new Date());
+  }, [open, birthDate]);
 
-  // Update weights when date changes
-  useEffect(() => {
-    if (open && kittens.length > 0) {
-      const dateStr = format(weightDate, 'yyyy-MM-dd');
-      const updatedWeights: Record<string, number | ''> = {};
-      kittens.forEach(k => {
-        const existingEntry = k.weight_log?.find(entry => entry.date === dateStr);
-        updatedWeights[k.id] = existingEntry?.weight ?? '';
-      });
-      setWeights(updatedWeights);
-      setWeightTime(commonWeightTime(kittens, dateStr));
-    }
-  }, [weightDate, open, kittens]);
+  const registered = (kitten: DbKitten) => {
+    const entry = kitten.weight_log?.find(e => e.date === format(weightDate, 'yyyy-MM-dd'));
+    if (!entry || !weightTime) return entry?.weight;
+    return weightReadings(entry).find(r => r.time === weightTime)?.weight;
+  };
 
   const handleSave = () => {
     const dateStr = format(weightDate, 'yyyy-MM-dd');
+    const time = weightTime || undefined;
     
     const updates = kittens
       .filter(k => typeof weights[k.id] === 'number')
       .map(k => {
         const newWeight = weights[k.id] as number;
-        const existingLog = k.weight_log || [];
-        
-        const updatedLog = mergeManualWeight(existingLog, dateStr, newWeight, weightTime || undefined);
-        
         return {
           kittenId: k.id,
-          weightLog: updatedLog,
+          change: (latest: LoggedWeight[]) => mergeManualWeight(latest, dateStr, newWeight, time),
         };
       });
 
@@ -106,7 +81,7 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
         toast.success(`Vekter lagret for ${format(weightDate, 'd. MMM yyyy', { locale: nb })}`);
         setOpen(false);
       },
-      onError: () => toast.error('Kunne ikke lagre vekter'),
+      onError: (error: Error) => toast.error(error.message || 'Kunne ikke lagre vekter'),
     });
   };
 
@@ -134,7 +109,7 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
         <DialogHeader>
           <DialogTitle>Registrer vekt på kattunger</DialogTitle>
           <DialogDescription>
-            Registrer vekten i gram for hver kattunge
+            Registrer vekten i gram for hver kattunge. Et felt med grå verdi har allerede en veiing på datoen; tomme felt endrer ingenting.
           </DialogDescription>
         </DialogHeader>
         
@@ -157,7 +132,7 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
               <Calendar
                 mode="single"
                 selected={weightDate}
-                onSelect={(date) => date && setWeightDate(date)}
+                onSelect={(date) => { if (date) { setWeightDate(date); setWeights({}); setWeightTime(''); } }}
                 initialFocus
                 className="p-3 pointer-events-auto"
                 locale={nb}
@@ -172,16 +147,7 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
             id="kitten-weight-time"
             type="time"
             value={weightTime}
-            onChange={(event) => {
-              const time = event.target.value;
-              setWeightTime(time);
-              const date = format(weightDate, 'yyyy-MM-dd');
-              setWeights(Object.fromEntries(kittens.map(k => {
-                const entry = k.weight_log?.find(e => e.date === date);
-                const reading = entry && weightReadings(entry).find(r => r.time === time);
-                return [k.id, reading?.weight ?? ''];
-              })));
-            }}
+            onChange={(event) => setWeightTime(event.target.value)}
             className="w-full sm:w-40"
           />
           <p className="mt-1 text-xs text-muted-foreground">Nytt klokkeslett legger til en veiing. Samme dato og klokkeslett retter den veiingen. Klokkeslett er valgfritt, og tidligere vekter beholdes.</p>
@@ -227,7 +193,7 @@ export function KittenWeightEditor({ litterId, birthDate }: KittenWeightEditorPr
                       ...prev,
                       [kitten.id]: e.target.value === '' ? '' : parseInt(e.target.value),
                     }))}
-                    placeholder="gram"
+                    placeholder={registered(kitten) ? `${registered(kitten)} g` : 'gram'}
                     className="text-right"
                   />
                 </div>

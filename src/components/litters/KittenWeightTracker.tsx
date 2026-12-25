@@ -1,7 +1,7 @@
 import { KittenWeighings } from '@/components/kittens/KittenWeighings';
 import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { useState, useMemo, useEffect } from 'react';
-import { Scale, Loader2, TrendingUp, AlertTriangle, TrendingDown, Plus, Save, Trash2 } from 'lucide-react';
+import { Scale, Loader2, TrendingUp, AlertTriangle, Plus, Save, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -23,15 +23,18 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { DbKitten, WeightEntry, useKittensByLitter } from '@/hooks/useKittens';
+import { DbKitten, useKittensByLitter } from '@/hooks/useKittens';
 import { useUpdateKittenWeights } from '@/hooks/useKittenWeights';
 import { toast } from 'sonner';
 import { format, parseISO, addDays } from 'date-fns';
 import { nb } from 'date-fns/locale';
 import { kittenColors } from '@/lib/kittenColor';
 import { isDeadKitten } from '@/lib/kittenCounts';
-import { commonWeightTime, kittenWeightAge } from '@/lib/kittenWeightSeries';
-import { changeWeightReading, mergeManualWeight, weightReadings } from '@/lib/weightNote';
+import { kittenWeightAge } from '@/lib/kittenWeightSeries';
+import { changeWeightReading, mergeManualWeight, weightReadings, type LoggedWeight } from '@/lib/weightNote';
+import { analyseKittenWeighings } from '@/lib/kittenWeightAnalysis';
+import { kittenOverviewWeight } from '@/lib/kittenOverviewWeight';
+import { WeightAlertList } from '@/components/kittens/WeightAlertList';
 import {
   LineChart,
   Line,
@@ -118,110 +121,36 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
     return Array.from(dateMap.values());
   }, [kittens, allDates, birthDate]);
 
-  // Calculate weight warnings for each kitten
-  interface WeightWarning {
-    kittenId: string;
-    kittenName: string;
-    date: string;
-    previousWeight: number;
-    currentWeight: number;
-    change: number;
-    type: 'decrease' | 'no_change' | 'low_gain';
-  }
+  // Current warnings, the same as on the kitten pages and the overview
+  const weightWarnings = kittens.flatMap((kitten, index) => {
+    const warning = kittenOverviewWeight(kitten, birthDate ?? null);
+    return warning ? [{ kittenId: kitten.id, kittenName: getKittenLabel(kitten, index), ...warning }] : [];
+  });
+  const warningCount = weightWarnings.reduce((sum, w) => sum + w.alerts.length, 0);
 
-  const weightWarnings = useMemo(() => {
-    const warnings: WeightWarning[] = [];
-    
-    // Only show warnings from the last 2 days
-    const today = new Date();
-    const twoDaysAgo = new Date(today);
-    twoDaysAgo.setDate(today.getDate() - 2);
-    const cutoffDate = format(twoDaysAgo, 'yyyy-MM-dd');
-    
-    kittens.forEach((kitten, index) => {
-      const kittenLabel = getKittenLabel(kitten, index);
-      
-      // Build sorted weight entries including birth weight
-      const entries: { date: string; weight: number }[] = [];
-      
-      if (birthDate && kitten.birth_weight) {
-        entries.push({ date: birthDate, weight: kitten.birth_weight });
-      }
-      
-      (kitten.weight_log || []).forEach(entry => {
-        // The birth date is already covered by the birth weight
-        if (birthDate && kitten.birth_weight && entry.date === birthDate) return;
-        if (entry.weight) {
-          entries.push({ date: entry.date, weight: entry.weight });
-        }
+  // Days in the last two with a weighing that gave a warning, for the table
+  const flaggedCells = useMemo(() => {
+    const cells = new Map<string, 'decrease' | 'no_change' | 'low_gain'>();
+    const cutoff = format(addDays(new Date(), -2), 'yyyy-MM-dd');
+    kittens.forEach(kitten => {
+      analyseKittenWeighings(kitten, birthDate).forEach(w => {
+        if (w.date < cutoff || (!w.dropAlert && !w.dailyAlert)) return;
+        const key = `${kitten.id}:${w.date}`;
+        const grams = w.daily?.grams ?? 0;
+        const type = w.dropAlert || grams < 0 ? 'decrease' : grams === 0 ? 'no_change' : 'low_gain';
+        if (cells.get(key) !== 'decrease') cells.set(key, type);
       });
-      
-      entries.sort((a, b) => a.date.localeCompare(b.date));
-      
-      // Check consecutive days
-      for (let i = 1; i < entries.length; i++) {
-        const prev = entries[i - 1];
-        const curr = entries[i];
-        const change = curr.weight - prev.weight;
-        
-        // Skip warnings older than 2 days
-        if (curr.date < cutoffDate) continue;
-        
-        if (change < 0) {
-          warnings.push({
-            kittenId: kitten.id,
-            kittenName: kittenLabel,
-            date: curr.date,
-            previousWeight: prev.weight,
-            currentWeight: curr.weight,
-            change,
-            type: 'decrease',
-          });
-        } else if (change === 0) {
-          warnings.push({
-            kittenId: kitten.id,
-            kittenName: kittenLabel,
-            date: curr.date,
-            previousWeight: prev.weight,
-            currentWeight: curr.weight,
-            change,
-            type: 'no_change',
-          });
-        } else if (change > 0 && change < 8) {
-          warnings.push({
-            kittenId: kitten.id,
-            kittenName: kittenLabel,
-            date: curr.date,
-            previousWeight: prev.weight,
-            currentWeight: curr.weight,
-            change,
-            type: 'low_gain',
-          });
-        }
-      }
     });
-    
-    return warnings.sort((a, b) => b.date.localeCompare(a.date));
+    return cells;
   }, [kittens, birthDate]);
-
-  // Helper to get warning for a specific kitten and date
-  const getWarningForCell = (kittenId: string, date: string) => {
-    return weightWarnings.find(w => w.kittenId === kittenId && w.date === date);
-  };
 
   const handleOpen = (isOpen: boolean) => {
     setOpen(isOpen);
     if (isOpen) {
-      // Initialize weights for today
-      const today = format(new Date(), 'yyyy-MM-dd');
-      setSelectedDate(today);
-      const initialWeights: Record<string, number | ''> = {};
-      kittens.forEach(kitten => {
-        const todayEntry = (kitten.weight_log || []).find(e => e.date === today);
-        initialWeights[kitten.id] = todayEntry?.weight ?? '';
-      });
-      setWeights(initialWeights);
-      setSelectedTime(commonWeightTime(kittens, today));
+      // The fields start empty: what is typed is a new weighing
+      setSelectedDate(format(new Date(), 'yyyy-MM-dd'));
+      setWeights({});
+      setSelectedTime('');
       
       // Initialize table weights
       initializeTableWeights();
@@ -311,34 +240,24 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
 
   const saveTableWeights = () => {
     const updates = kittens.map(kitten => {
-      const newLog: WeightEntry[] = [];
-      
-      allDates.forEach(date => {
-        const previous = (kitten.weight_log || []).find(e => e.date === date);
-        if (!dirtyCells.has(`${date}:${kitten.id}`)) { if (previous) newLog.push(previous); return; }
-        // Birth date is stored separately as birth weight; keep any weighings noted that day
-        if (date === birthDate) {
-          if (previous) newLog.push(previous);
-          return;
-        }
-        
+      // Only the cells the breeder changed; the birth date is stored separately as birth weight
+      const edits = allDates.flatMap(date => {
+        if (date === birthDate || !dirtyCells.has(`${date}:${kitten.id}`)) return [];
         const weight = tableWeights[date]?.[kitten.id];
-        if (typeof weight === 'number' && weight > 0) {
-          // Keep all the day's weighings when the day's weight is unchanged
-          const readings = previous ? weightReadings(previous) : [];
-          const merged = previous && previous.weight === weight ? previous : previous ? changeWeightReading([previous], { date, index: readings.length - 1, reading: readings[readings.length - 1] }, { date, weight, time: previous.time })[0] : mergeManualWeight([], date, weight)[0];
-          newLog.push(merged);
-        } else if (previous) {
-          newLog.push(previous);
-        }
+        const seen = (kitten.weight_log || []).find(e => e.date === date);
+        if (typeof weight !== 'number' || weight <= 0 || seen?.weight === weight) return [];
+        return [{ date, weight, seen }];
       });
-      
-      // Sort by date
-      newLog.sort((a, b) => a.date.localeCompare(b.date));
-      
+
       return {
         kittenId: kitten.id,
-        weightLog: newLog,
+        change: (latest: LoggedWeight[]) => edits.reduce((log, { date, weight, seen }) => {
+          if (!seen) return mergeManualWeight(log, date, weight);
+          // Correct the weighing the breeder saw as the day's last one, and no other
+          const readings = weightReadings(seen);
+          const index = readings.length - 1;
+          return changeWeightReading(log, { date, index, reading: readings[index] }, { date, weight, time: readings[index].time });
+        }, latest),
       };
     });
 
@@ -349,44 +268,45 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
         setDirtyCells(new Set());
         setExtraDates([]);
       },
-      onError: () => {
-        toast.error('Kunne ikke lagre vekter');
+      onError: (error: Error) => {
+        toast.error(error.message || 'Kunne ikke lagre vekter');
       },
     });
   };
 
   const handleDateChange = (date: string) => {
     setSelectedDate(date);
-    const newWeights: Record<string, number | ''> = {};
-    kittens.forEach(kitten => {
-      const entry = (kitten.weight_log || []).find(e => e.date === date);
-      newWeights[kitten.id] = entry?.weight ?? '';
-    });
-    setWeights(newWeights);
-    setSelectedTime(commonWeightTime(kittens, date));
+    setWeights({});
+    setSelectedTime('');
+  };
+
+  // What is already registered for the chosen date (and time), shown in the empty field
+  const registeredWeight = (kitten: DbKitten) => {
+    const entry = (kitten.weight_log || []).find(e => e.date === selectedDate);
+    if (!entry || !selectedTime) return entry?.weight;
+    return weightReadings(entry).find(r => r.time === selectedTime)?.weight;
   };
 
   const handleSaveWeights = () => {
+    const date = selectedDate;
+    const time = selectedTime || undefined;
     const updates = kittens.map(kitten => {
-      const currentLog = kitten.weight_log || [];
       const newWeight = weights[kitten.id];
-      
-      const filteredLog = typeof newWeight === 'number'
-        ? mergeManualWeight(currentLog, selectedDate, newWeight, selectedTime || undefined)
-        : currentLog;
-      
       return {
         kittenId: kitten.id,
-        weightLog: filteredLog,
+        change: (latest: LoggedWeight[]) => typeof newWeight === 'number'
+          ? mergeManualWeight(latest, date, newWeight, time)
+          : latest,
       };
     });
 
     updateWeights.mutate(updates, {
       onSuccess: () => {
         toast.success('Vekter oppdatert');
+        setWeights({});
       },
-      onError: () => {
-        toast.error('Kunne ikke lagre vekter');
+      onError: (error: Error) => {
+        toast.error(error.message || 'Kunne ikke lagre vekter');
       },
     });
   };
@@ -439,38 +359,18 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
             <TabsContent value="chart" className="space-y-4">
               {/* Warnings banner */}
               {weightWarnings.length > 0 && (
-                <div className="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-lg p-4">
+                <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-4" role="status">
                   <div className="flex items-start gap-3">
-                    <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-red-900 dark:text-red-100 mb-2">
-                        ⚠️ Vektvarsler ({weightWarnings.length})
-                      </h4>
-                      <div className="space-y-1 text-sm max-h-32 overflow-y-auto">
-                        {weightWarnings.slice(0, 5).map((warning, i) => (
-                          <div key={i} className={`flex items-center gap-2 ${
-                            warning.type === 'decrease' 
-                              ? 'text-red-700 dark:text-red-300' 
-                              : warning.type === 'no_change'
-                                ? 'text-amber-700 dark:text-amber-300'
-                                : 'text-orange-700 dark:text-orange-300'
-                          }`}>
-                            {warning.type === 'decrease' ? (
-                              <TrendingDown className="h-4 w-4" />
-                            ) : (
-                              <AlertTriangle className="h-4 w-4" />
-                            )}
-                            <span>
-                              <strong>{warning.kittenName}</strong> ({formatDateLabel(warning.date)}): 
-                              {warning.type === 'decrease' && ` Vektnedgang ${warning.change}g (${warning.previousWeight}g → ${warning.currentWeight}g)`}
-                              {warning.type === 'no_change' && ` Ingen vektøkning (${warning.currentWeight}g)`}
-                              {warning.type === 'low_gain' && ` Lav økning +${warning.change}g (${warning.previousWeight}g → ${warning.currentWeight}g)`}
-                            </span>
+                    <AlertTriangle className="h-5 w-5 flex-shrink-0 mt-0.5 text-destructive" />
+                    <div className="min-w-0 flex-1">
+                      <h4 className="mb-2 font-semibold">Vektvarsler ({warningCount})</h4>
+                      <div className="max-h-48 space-y-3 overflow-y-auto text-sm">
+                        {weightWarnings.map(warning => (
+                          <div key={warning.kittenId}>
+                            <strong className="block">{warning.kittenName}</strong>
+                            <WeightAlertList alerts={warning.alerts} />
                           </div>
                         ))}
-                        {weightWarnings.length > 5 && (
-                          <p className="text-muted-foreground">...og {weightWarnings.length - 5} flere varsler</p>
-                        )}
                       </div>
                     </div>
                   </div>
@@ -612,7 +512,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                             </TableCell>
                             {kittens.map((kitten, index) => {
                               const value = tableWeights[date]?.[kitten.id] ?? '';
-                              const warning = getWarningForCell(kitten.id, date);
+                              const warning = flaggedCells.get(`${kitten.id}:${date}`);
                               const previous = (kitten.weight_log || []).find((entry) => entry.date === date);
                               const savedTime = previous && previous.weight === value ? previous.time : undefined;
                               
@@ -634,11 +534,11 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                                 <TableCell 
                                   key={kitten.id} 
                                   className={`text-center p-1 ${
-                                    warning?.type === 'decrease' 
+                                    warning === 'decrease' 
                                       ? 'bg-destructive/10' 
-                                      : warning?.type === 'no_change'
+                                      : warning === 'no_change'
                                         ? 'bg-amber-100 dark:bg-amber-900/40'
-                                        : warning?.type === 'low_gain'
+                                        : warning === 'low_gain'
                                           ? 'bg-orange-50 dark:bg-orange-900/20'
                                           : ''
                                   }`}
@@ -715,15 +615,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                     id="tracker-weight-time"
                     type="time"
                     value={selectedTime}
-                    onChange={(e) => {
-                      const time = e.target.value;
-                      setSelectedTime(time);
-                      setWeights(Object.fromEntries(kittens.map(k => {
-                        const entry = k.weight_log?.find(r => r.date === selectedDate);
-                        const reading = entry && weightReadings(entry).find(r => r.time === time);
-                        return [k.id, reading?.weight ?? ''];
-                      })));
-                    }}
+                    onChange={(e) => setSelectedTime(e.target.value)}
                     className="max-w-xs"
                   />
                   <p className="text-xs text-muted-foreground">Nytt klokkeslett legger til en veiing. Samme dato og klokkeslett retter den veiingen. Klokkeslett er valgfritt, og tidligere vekter beholdes.</p>
@@ -755,7 +647,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                       <Input
                         aria-label={`Vekt for ${getKittenLabel(kitten, index)}`}
                         type="number"
-                        placeholder="Vekt i gram"
+                        placeholder={registeredWeight(kitten) ? `Registrert: ${registeredWeight(kitten)} g` : 'Vekt i gram'}
                         value={weights[kitten.id] ?? ''}
                         onChange={(e) => setWeights(prev => ({
                           ...prev,

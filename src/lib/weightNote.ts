@@ -42,6 +42,11 @@ export function mergeManualWeight(log: LoggedWeight[], date: string, weight: num
   if (match >= 0) readings[match] = { weight, time };
   else if (!time && previous?.weight === weight) return log;
   else readings.push({ weight, ...(time ? { time } : {}) });
+  return [...log.filter(e => e.date !== date), dayEntry(date, readings)].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** One day's log entry from its weighings; the last one is the day's weight. */
+function dayEntry(date: string, readings: { weight: number; time?: string }[]): LoggedWeight {
   // Untimed readings keep their original order. Timed readings follow the clock.
   if (readings.every(r => r.time)) readings.sort((a, b) => a.time!.localeCompare(b.time!));
   const last = readings[readings.length - 1];
@@ -50,7 +55,29 @@ export function mergeManualWeight(log: LoggedWeight[], date: string, weight: num
     entry.weights = readings.map(r => r.weight);
     entry.readings = readings;
   }
-  return [...log.filter(e => e.date !== date), entry].sort((a, b) => a.date.localeCompare(b.date));
+  return entry;
+}
+
+/**
+ * Adds a note's weighings to an already registered day without removing or changing any of them.
+ * A value already registered is not added twice; its clock time stays with it.
+ */
+function addToDay(existing: LoggedWeight, imported: number[]): LoggedWeight {
+  const registered = weightReadings(existing);
+  const taken = new Map<number, { weight: number; time?: string }>();
+  const onlyRegistered = registered.filter((reading) => {
+    const index = imported.findIndex((weight, i) => weight === reading.weight && !taken.has(i));
+    if (index < 0) return true;
+    taken.set(index, reading);
+    return false;
+  });
+  const added = imported.filter((_, i) => !taken.has(i));
+  if (!added.length) return existing;
+  // A note that contains every registered value gives their order; otherwise new values come after them.
+  const readings = onlyRegistered.length
+    ? [...registered, ...added.map(weight => ({ weight }))]
+    : imported.map((weight, i) => taken.get(i) ?? { weight });
+  return dayEntry(existing.date, readings);
 }
 
 export type DayWeightRule = 'last' | 'first' | 'max';
@@ -101,8 +128,8 @@ export function matchKittenId(
 
 /**
  * Merges the days from a note into a kitten's existing weights.
- * Days in the note replace the same days in the log; other days are kept.
- * The first weighing on the birth date becomes the birth weight.
+ * Nothing already registered is removed or replaced: weighings on the same day are added to it.
+ * The first weighing on the birth date becomes the birth weight when none is registered.
  */
 export function mergeNoteIntoWeights(
   existing: { birthWeight: number | null; weightLog: LoggedWeight[] },
@@ -117,8 +144,9 @@ export function mergeNoteIntoWeights(
   for (const day of days) {
     const weight = dayWeight(day.weights, rule);
     if (weight === null) continue;
-    if (birthDate && day.date === birthDate) birthWeight = day.weights[0];
-    byDate.set(day.date, { date: day.date, weight, weights: [...day.weights] });
+    if (birthDate && day.date === birthDate) birthWeight ??= day.weights[0];
+    const current = byDate.get(day.date);
+    byDate.set(day.date, current ? addToDay(current, day.weights) : { date: day.date, weight, weights: [...day.weights] });
   }
 
   return {

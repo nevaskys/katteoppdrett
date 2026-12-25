@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { format, parseISO } from 'date-fns';
 import { AlertTriangle, ChevronRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { overviewWeightWarnings, type WeightWarningKitten } from '@/lib/kittenOverviewWeight';
 import { cn } from '@/lib/utils';
+import { WeightAlertList } from '@/components/kittens/WeightAlertList';
 
 interface Props { litters: { id: string; name: string; birthDate?: string | null }[] }
 
@@ -33,9 +33,8 @@ export function WeightWarningNotice({ litters }: Props) {
           <li key={w.kittenId}>
             <Link to={w.link} className="flex min-h-12 items-center gap-2 py-2 hover:underline">
               <span className="min-w-0 flex-1 text-sm">
-                <span className={cn('block break-words font-medium', w.level === 'red' && 'text-destructive')}>{w.name} (kull {w.litterName}) · {format(parseISO(w.date), 'dd.MM')}</span>
-                <span className="block break-words">{w.message}</span>
-                <span className="block text-xs text-muted-foreground">Endring siste registrerte døgn: {w.gainGrams! > 0 ? '+' : ''}{w.gainGrams} g ({w.gainPercent?.toFixed(1)} %).</span>
+                <span className={cn('block break-words font-semibold', w.level === 'red' && 'text-destructive')}>{w.name} (kull {w.litterName})</span>
+                <WeightAlertList alerts={w.alerts} />
               </span>
               <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
             </Link>

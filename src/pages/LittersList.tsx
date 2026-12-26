@@ -1,6 +1,6 @@
 import { reproductionLabel } from '@/lib/reproduction';
 import { useKittenDeaths } from '@/hooks/useKittenDeaths';
-import { kittenCountLabel } from '@/lib/kittenCounts';
+import { KittenCountLabel } from '@/components/litters/KittenCountLabel';
 import { useMemo, useState } from 'react';
 import { LittersCatIcon } from '@/components/CategoryCatIcons';
 import { Link } from 'react-router-dom';
@@ -121,7 +121,7 @@ export default function LittersList() {
           </div>
           <div className="hidden sm:flex items-center gap-1 text-sm text-muted-foreground shrink-0 justify-end">
             <Baby className="h-3.5 w-3.5" />
-            {deaths && !deathsError && l.kittenCount != null ? kittenCountLabel(l.kittenCount, deaths[l.id] ?? 0) : '–'}
+            {deaths && !deathsError && l.kittenCount != null ? <KittenCountLabel total={l.kittenCount} dead={deaths[l.id] ?? 0} /> : '–'}
           </div>
           <div className="shrink-0">
             <LitterStatusBadge status={l.status} />

@@ -1,5 +1,6 @@
 import { reproductionLabel } from '@/lib/reproduction';
-import { isDeadKitten, kittenCountLabel } from '@/lib/kittenCounts';
+import { isDeadKitten } from '@/lib/kittenCounts';
+import { KittenCountLabel } from '@/components/litters/KittenCountLabel';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -127,7 +128,7 @@ export function CatLitters({ catId, isMale }: Props) {
       <h2 className="text-lg font-semibold mb-4">Kull og avkom</h2>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 text-center">
         <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{bornSummary.litters}</div><div className="text-xs text-muted-foreground">Kull født</div></div>
-        <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{kittenCountLabel(bornSummary.kittens + bornDeaths, bornDeaths)}</div><div className="text-xs text-muted-foreground">Kattunger</div></div>
+        <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold"><KittenCountLabel total={bornSummary.kittens + bornDeaths} dead={bornDeaths} /></div><div className="text-xs text-muted-foreground">Kattunger</div></div>
         <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{breedingSummary.inBreeding}</div><div className="text-xs text-muted-foreground">I avl</div></div>
         <Button
           variant="ghost"
@@ -147,6 +148,9 @@ export function CatLitters({ catId, isMale }: Props) {
             const lk = kittens.filter((k) => k.litter_id === l.id);
             const lc = lk.filter((k) => k.complication_type && k.complication_type !== 'none');
             const partner = l.mother_id === catId ? (l.father?.name || l.external_father_name) : l.mother?.name;
+            const total = lk.length || l.kitten_count || 0;
+            const dead = lk.filter(isDeadKitten).length;
+            const prefix = [fmt(l.birth_date || l.expected_date || l.mating_date), partner && `med ${partner}`].filter(Boolean).join(' · ');
             return (
               <li key={l.id}>
                 <div className="flex items-center gap-1">
@@ -159,7 +163,13 @@ export function CatLitters({ catId, isMale }: Props) {
                     <div className="font-medium truncate">{l.name}</div>
                     {l.reproduction && <p className="text-xs text-muted-foreground break-words">{reproductionLabel(l.reproduction)}</p>}
                     <div className="text-xs text-muted-foreground truncate">
-                      {[fmt(l.birth_date || l.expected_date || l.mating_date), partner && `med ${partner}`, kittenCountLabel(lk.length || l.kitten_count || 0, lk.filter(isDeadKitten).length, 'kattunger')].filter(Boolean).join(' · ')}
+                      {prefix}
+                      {total > 0 && (
+                        <>
+                          {prefix && ' · '}
+                          <KittenCountLabel total={total} dead={dead} noun="kattunger" />
+                        </>
+                      )}
                     </div>
                     {lc.length > 0 && (
                       <div className="text-xs text-destructive flex items-center gap-1 mt-0.5">

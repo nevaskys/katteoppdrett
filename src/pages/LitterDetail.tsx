@@ -6,7 +6,7 @@ import { useEnteredBy } from '@/hooks/useFoster';
 import { useKittensByLitter } from '@/hooks/useKittens';
 import { OwnerSummaryButton } from '@/components/summary/OwnerSummaryButton';
 import { useKittenDeaths } from '@/hooks/useKittenDeaths';
-import { kittenCountLabel } from '@/lib/kittenCounts';
+import { KittenCountLabel } from '@/components/litters/KittenCountLabel';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Edit, Trash2, Loader2, CheckCircle, ArrowRight, Baby, BookOpen, Cat, FileText } from 'lucide-react';
 import { useLitterById, useDeleteLitterNew, useUpdateLitterStatus } from '@/hooks/useLittersNew';
@@ -359,7 +359,7 @@ export default function LitterDetail() {
             {litter.kittenCount && litter.kittenCount > 0 && (
               <div>
                 <dt className="text-muted-foreground">Antall kattunger</dt>
-                <dd className="font-medium">{deaths && !deathsError ? kittenCountLabel(litter.kittenCount, deaths[litter.id] ?? 0) : '–'}</dd>
+                <dd className="font-medium">{deaths && !deathsError ? <KittenCountLabel total={litter.kittenCount} dead={deaths[litter.id] ?? 0} /> : '–'}</dd>
               </div>
             )}
           </dl>

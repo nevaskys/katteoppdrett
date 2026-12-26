@@ -2,7 +2,7 @@ import { insuranceTaskLink, isInsuranceTask } from '@/components/insurance/Insur
 import { WeightWarningNotice } from '@/components/WeightWarningNotice';
 import { FosterActivityNotice } from '@/components/FosterActivityNotice';
 import { useKittenDeaths } from '@/hooks/useKittenDeaths';
-import { kittenCountLabel } from '@/lib/kittenCounts';
+import { KittenCountLabel } from '@/components/litters/KittenCountLabel';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -161,7 +161,7 @@ export default function Dashboard() {
                     )}
                     {litter.status === 'planned' && t('litters.status.planned')}
                     {litter.kittenCount !== null && litter.kittenCount > 0 && (
-                      <> • {deaths && !deathsError ? kittenCountLabel(litter.kittenCount, deaths[litter.id] ?? 0) : '–'} {t('litters.kittens').toLowerCase()}</>
+                      <> • {deaths && !deathsError ? <KittenCountLabel total={litter.kittenCount} dead={deaths[litter.id] ?? 0} /> : '–'} {t('litters.kittens').toLowerCase()}</>
                     )}
                   </p>
                 </div>

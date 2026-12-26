@@ -1,7 +1,8 @@
 import { LitterWeightSummary } from '@/components/kittens/LitterWeightSummary';
 import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { useEnteredBy } from '@/hooks/useFoster';
-import { isDeadKitten, kittenCountLabel } from '@/lib/kittenCounts';
+import { isDeadKitten } from '@/lib/kittenCounts';
+import { KittenCountLabel } from '@/components/litters/KittenCountLabel';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
 import { ArrowLeft, Cat, ChevronRight, Loader2 } from 'lucide-react';
@@ -71,7 +72,7 @@ export default function LitterKittens() {
           <p className="text-sm text-muted-foreground">Kull {litter.name}</p>
           <p className="text-sm text-muted-foreground">
             {litter.birthDate ? `Født ${format(parseISO(litter.birthDate), 'dd.MM.yyyy')} · ` : ''}
-            {kittenCountLabel(kittens.length || litter.kittenCount || 0, kittens.filter(isDeadKitten).length, 'kattunger')}
+            <KittenCountLabel total={kittens.length || litter.kittenCount || 0} dead={kittens.filter(isDeadKitten).length} noun="kattunger" />
           </p>
         </div>
       </div>

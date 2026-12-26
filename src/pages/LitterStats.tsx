@@ -2,8 +2,9 @@ import { countsAsBorn, parseReproduction } from '@/lib/reproduction';
 import { parseBirthLog } from '@/lib/birthLog';
 import { kittenWeightMilestones } from '@/lib/kittenWeightMetrics';
 import type { LoggedWeight } from '@/lib/weightNote';
-import { isDeadKitten, kittenCounts, kittenCountLabel } from '@/lib/kittenCounts';
-import { useState } from 'react';
+import { isDeadKitten, kittenCounts } from '@/lib/kittenCounts';
+import { KittenCountLabel } from '@/components/litters/KittenCountLabel';
+import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Loader2 } from 'lucide-react';
@@ -101,7 +102,7 @@ export default function LitterStats() {
   const scopedComplications = complicationScope === 'all' ? comps : comps.filter(k =>
     groups[complicationScope ?? '']?.some(l => l.id === k.litter_id));
 
-  const Stat = ({ label, value }: { label: string; value: string }) => (
+  const Stat = ({ label, value }: { label: string; value: ReactNode }) => (
     <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">{label}</p><p className="text-2xl font-semibold">{value}</p></CardContent></Card>
   );
 
@@ -113,7 +114,7 @@ export default function LitterStats() {
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Stat label="Fødte kull" value={`${born.length}`} />
-        <Stat label="Kattunger" value={kittenCountLabel(livingCount + deadCount, deadCount)} />
+        <Stat label="Kattunger" value={<KittenCountLabel total={livingCount + deadCount} dead={deadCount} />} />
         <Stat label="Snitt kattunger/kull" value={`${fmt(avg(sizes))}${deadCount ? ` (${fmt(deadCount / born.length)} døde/kull)` : ''}`} />
         <Stat label="Snitt drektighet (dager)" value={fmt(avg(gests))} />
         <button type="button" onClick={() => setComplicationScope('all')} className="text-left rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Vis alle komplikasjoner">
@@ -162,7 +163,7 @@ export default function LitterStats() {
               <div className="space-y-3 p-4">
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
                   <div><dt className="text-xs text-muted-foreground">Fødte kull</dt><dd className="font-medium">{m.kull}</dd></div>
-                  <div><dt className="text-xs text-muted-foreground">Kattunger</dt><dd className="font-medium">{kittenCountLabel(m.living + m.dead, m.dead)}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Kattunger</dt><dd className="font-medium"><KittenCountLabel total={m.living + m.dead} dead={m.dead} /></dd></div>
                   <div><dt className="text-xs text-muted-foreground">Snitt kattunger/kull</dt><dd className="font-medium">{fmt(m.snitt)}</dd></div>
                   <div><dt className="text-xs text-muted-foreground">Drektighet (dager)</dt><dd className="font-medium">{m.dag}</dd></div>
                 </dl>
@@ -173,7 +174,7 @@ export default function LitterStats() {
                 {m.litters.map(l => (
                   <li key={l.id}>
                     <Link to={`/litters/${l.id}`} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                      Kull {l.name || 'uten navn'} · {kittenCountLabel(countsOf(l).living + countsOf(l).dead, countsOf(l).dead, 'kattunger')}
+                      Kull {l.name || 'uten navn'} · <KittenCountLabel total={countsOf(l).living + countsOf(l).dead} dead={countsOf(l).dead} noun="kattunger" />
                     </Link>
                   </li>
                 ))}

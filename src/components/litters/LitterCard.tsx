@@ -1,6 +1,6 @@
 import { followsPregnancy, reproductionLabel } from '@/lib/reproduction';
 import { useKittenDeaths } from '@/hooks/useKittenDeaths';
-import { kittenCountLabel } from '@/lib/kittenCounts';
+import { KittenCountLabel } from '@/components/litters/KittenCountLabel';
 import { Link } from 'react-router-dom';
 import { Calendar, Heart, Baby } from 'lucide-react';
 import { format, addDays, differenceInDays, isBefore } from 'date-fns';
@@ -81,7 +81,7 @@ export function LitterCard({ litter, cats }: LitterCardProps) {
         {litter.kittenCount && litter.kittenCount > 0 && (
           <span className="flex items-center gap-1 text-sm text-muted-foreground">
             <Baby className="h-3.5 w-3.5" />
-            {deaths && !deathsError ? kittenCountLabel(litter.kittenCount, deaths[litter.id] ?? 0) : '–'}
+            {deaths && !deathsError ? <KittenCountLabel total={litter.kittenCount} dead={deaths[litter.id] ?? 0} /> : '–'}
           </span>
         )}
       </div>

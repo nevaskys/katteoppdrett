@@ -92,7 +92,7 @@
 - [x] Døgnsnitt, milepæler, kulloversikt og grafvalg; varsler bare på Oversikt etter siste avgrensning
 - [x] Vektvarsler på Oversikt kan merkes sett enkeltvis/samlet; nye veiinger vises igjen, kontrollert med testdata på mobil og stor skjerm
 - [x] Valgbar påminnelse om manglende veiing på Oversikt
-- [ ] Pushvarsler venter på Firebase Cloud Messaging-tilkobling; ingen bakgrunnsvarsler er sendt eller testet
+- [ ] Pushvarsler: Firebase Cloud Messaging-tilkoblingen ble avvist. Avventer nytt klarsignal fra eier; ingen bakgrunnsvarsler er sendt eller testet. Ikke be om samme tilkobling på nytt uten ny bestilling.
 
 ## Generelle Ressurser og guider
 - [x] Generell ordlyd uten Neva Masquerade-spesifikk vektguide; ikke endre beregninger eller historikk

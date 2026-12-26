@@ -1231,6 +1231,7 @@ export type Database = {
           user_id: string
           vet_phone: string | null
           website: string | null
+          weight_settings: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
@@ -1246,6 +1247,7 @@ export type Database = {
           user_id: string
           vet_phone?: string | null
           website?: string | null
+          weight_settings?: NonNullable<Json>
         }
         Update: {
           address?: string | null
@@ -1260,6 +1262,7 @@ export type Database = {
           user_id?: string
           vet_phone?: string | null
           website?: string | null
+          weight_settings?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -1536,6 +1539,36 @@ export type Database = {
           },
         ]
       }
+      weight_alert_acknowledgements: {
+        Row: {
+          created_at: string
+          kitten_id: string
+          signature: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          kitten_id: string
+          signature: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          kitten_id?: string
+          signature?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weight_alert_acknowledgements_kitten_id_fkey"
+            columns: ["kitten_id"]
+            isOneToOne: false
+            referencedRelation: "kittens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1605,6 +1638,10 @@ export type Database = {
       prepare_litter_kittens: {
         Args: { _litter_id: string }
         Returns: undefined
+      }
+      read_litter_weight_contexts: {
+        Args: { _litter_ids: string[] }
+        Returns: Json
       }
       read_shared_judging_results: {
         Args: { _cat_id?: string; _result_id?: string }

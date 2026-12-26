@@ -24,6 +24,7 @@ import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { InviteBreederCard } from '@/components/settings/InviteBreederCard';
 import { AccessRequestsCard } from '@/components/settings/AccessRequestsCard';
 import { AiQuotaCard } from '@/components/settings/AiQuotaCard';
+import { WeightSettingsCard } from '@/components/settings/WeightSettingsCard';
 import { PrivacyHint } from '@/components/PrivacyHint';
 
 export default function SettingsPage() {
@@ -120,6 +121,8 @@ export default function SettingsPage() {
 
       {isAdmin && <InviteBreederCard />}
       {isAdmin && <AccessRequestsCard />}
+
+      <WeightSettingsCard />
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Password Change */}

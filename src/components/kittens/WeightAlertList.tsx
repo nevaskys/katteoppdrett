@@ -7,7 +7,7 @@ export function WeightAlertList({ alerts }: { alerts: WeightAlert[] }) {
     <span className="block space-y-2">
       {alerts.map((alert) => (
         <span key={`${alert.kind}-${alert.weighing.date}-${alert.weighing.time ?? ''}`} className="block break-words">
-          <span className={cn('block font-medium', alert.level === 'red' && 'text-destructive')}>{alert.title} · {formatWeighingMoment(alert.weighing)}</span>
+          <span className={cn('block font-medium', alert.level === 'red' && 'text-destructive', alert.level === 'orange' && 'text-status-contacted')}>{alert.title} · {formatWeighingMoment(alert.weighing)}</span>
           <span className="block">{alert.message}</span>
           {alert.comparison && (
             <span className="block text-xs text-muted-foreground">

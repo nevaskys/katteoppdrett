@@ -83,5 +83,25 @@
 - [x] Adskilte varsler for nedgang og for lite døgnøkning, like på alle skjermer
 - [x] Ingen overskriving: bildeavlesning legger til, lagring bygger på siste logg
 - [x] Tester og kontroll i appen på mobil og stor skjerm med testdata
-- [ ] Eier: hvilken grense for lav økning (nå begge: 5 % og 8 g); faglig vurdering av grensene
+- [x] Eiers nye vektvedlegg erstatter dette valget for 0–28 døgn; tidligere grenser beholdt etter 28 døgn
+- [ ] Vektgrensene og rådene må kvalitetssikres av veterinær før lansering
 
+
+## Nye bestillinger – vekt og varsler
+- [x] Aldersdelte, justerbare vektvarsler, trendvurdering og milepæler fra vektvedlegget; felles grenser og 25 % søskengrense
+- [x] Døgnsnitt, milepæler, kulloversikt og grafvalg; varsler bare på Oversikt etter siste avgrensning
+- [x] Vektvarsler på Oversikt kan merkes sett enkeltvis/samlet; nye veiinger vises igjen, kontrollert med testdata på mobil og stor skjerm
+- [x] Valgbar påminnelse om manglende veiing på Oversikt
+- [ ] Pushvarsler venter på Firebase Cloud Messaging-tilkobling; ingen bakgrunnsvarsler er sendt eller testet
+
+## Generelle Ressurser og guider
+- [x] Generell ordlyd uten Neva Masquerade-spesifikk vektguide; ikke endre beregninger eller historikk
+- [x] Kontrollere guidene og uendret kalkulator på mobil og stor skjerm
+
+- [x] Eier valgte oppfølgingsgrense ved 25 % lavere snitt enn søsken
+- [x] Eier valgte felles justerbare vektgrenser for alle egne kull
+
+- [x] Vektvarsler bare på Oversikt: fjernet gjentatte varsler, varselprikker og varselfarger fra kurver, profil og vekttabell; prøvd også på ekte profil uten å endre data
+
+- [x] Sluttkontroll: 351 tester bestod; nye visninger/innstillinger/sette varsler prøvd med simulerte tjenester på 1280 og 390 px. Ekte kattungeprofil og Oversikt lest uten å endre data.
+- Kontrollavgrensning: ikke prøvd mot ekte lagring av sette varsler og vektinnstillinger; testene av lagring bruker simulerte tjenester. Ny RLS er på, anonym tilgang til vektkonteksten er av og policyene er kontrollert.

@@ -12,11 +12,11 @@ describe('Vektvarsler på kattungeoversikten', () => {
   it('varsler ingen økning over et døgn', () => {
     expect(kittenOverviewWeight(kitten(120), '2026-12-18', today)).toMatchObject({ level: 'red', alerts: [{ kind: 'daily', comparison: { grams: 0 } }] });
   });
-  it('beholder begge eksisterende grenser: under 5 % eller under 8 g', () => {
-    expect(kinds(127)).toEqual(['daily']); // 7 g, 5,8 %
+  it('bruker prosent i første uke og gram fra 8 til 28 døgn', () => {
+    expect(kinds(127)).toEqual([]); // 7 g, 5,8 %, normalt i første uke
     expect(kinds(128)).toEqual([]); // 8 g, 6,7 %
     const big = { birth_weight: 100, weight_log: [{ date: '2026-12-19', weight: 400 }, { date: '2026-12-20', weight: 418 }] };
-    expect(kittenOverviewWeight(big, '2026-12-01', today)?.level).toBe('yellow'); // 18 g, 4,5 %
+    expect(kittenOverviewWeight(big, '2026-12-01', today)).toBeNull(); // 18 g er normalt fra 8 til 28 døgn
   });
   it.each(['deceased', 'stillborn', 'died'])('varsler ikke for dødsmerking %s', (complication_type) => {
     expect(kittenOverviewWeight({ ...kitten(118), complication_type }, '2026-12-18', today)).toBeNull();

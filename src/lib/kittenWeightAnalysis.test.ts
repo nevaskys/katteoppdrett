@@ -49,3 +49,54 @@ describe('flere veiinger samme dag', () => {
     expect(rows[1].dailyAlert).toBeNull();
   });
 });
+
+import { DEFAULT_WEIGHT_SETTINGS, classifyDailyWeight } from './weightSettings';
+
+describe('aldersdelte vektvarsler fra bestillingen',()=>{
+  it.each([[5,'green'],[3,'yellow'],[2.99,'orange'],[0,'red'],[-1,'red'],[-10,'critical']] as const)('første uke: %s prosent -> %s',(percent,status)=>{
+    expect(classifyDailyWeight(percent,percent,7)).toBe(status);
+  });
+  it.each([[10,'green'],[5,'yellow'],[4.99,'orange'],[0,'red'],[-1,'red']] as const)('8–28 døgn: %s gram -> %s',(grams,status)=>{
+    expect(classifyDailyWeight(grams,grams/2,8)).toBe(status);
+    expect(classifyDailyWeight(grams,grams/2,28)).toBe(status);
+  });
+  it('kritisk vekttap går foran aldersgrensen og kan justeres',()=>{
+    expect(classifyDailyWeight(-20,-10,28)).toBe('critical');
+    expect(classifyDailyWeight(8,8,2,{...DEFAULT_WEIGHT_SETTINGS,normalPercent:9,followPercent:4})).toBe('yellow');
+    expect(classifyDailyWeight(20,10,29)).toBeNull();
+  });
+  it('mindre tap første faktiske levedøgn gir oppfølging med en gang',()=>{
+    const rows=analyseKittenWeighings({birth_weight:100,weight_log:[day('2026-12-20',[98,'13:00'])]},'2026-12-20',DEFAULT_WEIGHT_SETTINGS,'2026-12-20T12:00:00');
+    expect(rows.at(-1)?.dropAlert?.level).toBe('yellow');
+    expect(rows.at(-1)?.sincePrevious?.minutes).toBe(60);
+  });
+  it('10 prosent tap fra fødselsvekt gir ett kritisk varsel straks, ikke to like',()=>{
+    const k={birth_weight:100,weight_log:[day('2026-12-20',[90,'13:00'])]};
+    const alerts=activeWeightAlerts(k,'2026-12-20',at('2026-12-20'),DEFAULT_WEIGHT_SETTINGS,'2026-12-20T12:00:00');
+    expect(alerts.map(a=>a.kind)).toEqual(['birth-loss']);expect(alerts[0].level).toBe('red');
+  });
+  it('ingen økning etter 24 faktiske timer gir rødt varsel',()=>{
+    const k={birth_weight:100,weight_log:[day('2026-12-21',[100,'12:00'])]};
+    const alerts=activeWeightAlerts(k,'2026-12-20',at('2026-12-21'),DEFAULT_WEIGHT_SETTINGS,'2026-12-20T12:00:00');
+    expect(alerts.find(a=>a.kind==='daily')?.level).toBe('red');
+  });
+  it('lav økning to døgn på rad og avtakende økning tre døgn samles i ett trendvarsel',()=>{
+    const k={birth_weight:100,weight_log:[day('2026-12-20',[100]),day('2026-12-21',[104]),day('2026-12-22',[107]),day('2026-12-23',[109])]};
+    const alerts=activeWeightAlerts(k,'2026-12-20',at('2026-12-23'));
+    expect(alerts.filter(a=>a.kind==='trend')).toHaveLength(1);expect(alerts.find(a=>a.kind==='trend')?.message).toContain('to døgn på rad');expect(alerts.find(a=>a.kind==='trend')?.message).toContain('tre døgn på rad');
+  });
+  it('doblet fødselsvekt ved dag 14 gir ingen doblingsadvarsel, under dobbel gir varsel',()=>{
+    const k={birth_weight:100,weight_log:[day('2026-12-19',[199]),day('2026-12-20',[200])]};
+    expect(activeWeightAlerts(k,'2026-12-06',at('2026-12-20')).some(a=>a.kind==='doubling')).toBe(false);
+    k.weight_log[1]=day('2026-12-20',[199]);expect(activeWeightAlerts(k,'2026-12-06',at('2026-12-20')).some(a=>a.kind==='doubling')).toBe(true);
+  });
+  it('påminner om gamle veiinger bare når oppdretteren har valgt det',()=>{
+    const k={birth_weight:100,weight_log:[day('2026-12-19',[150,'12:00'])]};
+    expect(activeWeightAlerts(k,'2026-12-18',at('2026-12-25'))).toEqual([]);
+    expect(activeWeightAlerts(k,'2026-12-18',at('2026-12-25'),{...DEFAULT_WEIGHT_SETTINGS,reminders:true}).map(a=>a.kind)).toEqual(['overdue']);
+  });
+});
+it('flere vektnedganger gir ett oppfølgingsvarsel uten å slette noen veiinger',()=>{
+ const k={birth_weight:null,weight_log:[day('2026-12-20',[100,'08:00'],[99,'12:00'],[98,'20:00'])]};const before=JSON.stringify(k);
+ expect(activeWeightAlerts(k,null,at('2026-12-20')).filter(a=>a.kind==='trend')).toHaveLength(1);expect(JSON.stringify(k)).toBe(before);
+});

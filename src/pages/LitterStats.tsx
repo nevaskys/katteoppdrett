@@ -1,3 +1,6 @@
+import { parseBirthLog } from '@/lib/birthLog';
+import { kittenWeightMilestones } from '@/lib/kittenWeightMetrics';
+import type { LoggedWeight } from '@/lib/weightNote';
 import { isDeadKitten, kittenCounts, kittenCountLabel } from '@/lib/kittenCounts';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -22,8 +25,16 @@ export default function LitterStats() {
     queryKey: ['litter-stats'],
     queryFn: async () => {
       const [l, k, c] = await Promise.all([
-        supabase.from('litters').select('id,name,notes,mother_id,birth_date,mating_date,mating_date_from,mating_date_to,kitten_count'),
-        supabase.from('kittens').select('id,name,litter_id,gender,complication_type,complication_notes,birth_weight'),
+        supabase.from('litters').select('id,name,notes,mother_id,birth_date,mating_date,mating_date_from,mating_date_to,kitten_count,birth_log'),
+        (async () => {
+          const rows = []; let offset=0;
+          for (;;) {
+            const result=await supabase.from('kittens').select('id,name,litter_id,gender,complication_type,complication_notes,birth_weight,weight_log',{count:'exact'}).order('id').range(offset,offset+199);
+            if(result.error)return {...result,data:rows};
+            rows.push(...result.data);offset+=result.data.length;
+            if(!result.data.length || (result.count!==null && offset>=result.count)) return {...result,data:rows};
+          }
+        })(),
         supabase.from('cats').select('id,name'),
       ]);
       if (l.error) throw l.error;
@@ -109,6 +120,11 @@ export default function LitterStats() {
         <Stat label="Hanner / hunner" value={`${livingKittens.filter(k => k.gender === 'male').length} / ${livingKittens.filter(k => k.gender === 'female').length}`} />
         <Stat label="Snitt fødselsvekt" value={weights.length ? `${Math.round(avg(weights)!)} g` : '–'} />
       </div>
+      <Card><CardHeader><CardTitle className="text-base">Vektmilepæler</CardTitle></CardHeader><CardContent className="space-y-3">
+        <p className="text-xs text-muted-foreground">Dato og alder ved første registrerte veiing som nådde hver milepæl. Manglende veiedager fylles ikke inn.</p>
+        {born.map(l=>{const milestones=kittensOf(l.id).flatMap(k=>kittenWeightMilestones({...k,weight_log:k.weight_log as unknown as LoggedWeight[]},l.birth_date,parseBirthLog(l.birth_log).kittens.find(e=>e.kittenId===k.id)?.bornAt).map(m=>({k,m})));return milestones.length>0?<div key={l.id}><Link to={`/litters/${l.id}/kittens`} className="font-medium text-primary underline">Kull {l.name}</Link><ul className="mt-1 space-y-1 text-sm">{milestones.map(({k,m})=><li key={`${k.id}-${m.label}`}><Link to={`/litters/${l.id}/kittens?kitten=${k.id}`} className="text-primary underline">{k.name||'Kattunge'}</Link> · {m.label} · {m.weighing.date.split('-').reverse().join('.')}{m.ageDays===null?'':` · ${m.ageDays} døgn`}</li>)}</ul></div>:null;})}
+        {!born.some(l=>kittensOf(l.id).some(k=>kittenWeightMilestones({...k,weight_log:k.weight_log as unknown as LoggedWeight[]},l.birth_date,parseBirthLog(l.birth_log).kittens.find(e=>e.kittenId===k.id)?.bornAt).length>0))&&<p className="text-sm text-muted-foreground">Ingen vektmilepæler registrert ennå.</p>}
+      </CardContent></Card>
       {gestHist.length > 0 && (
         <Card><CardHeader><CardTitle className="text-base">Fødselsdag i drektigheten</CardTitle></CardHeader>
           <CardContent className="h-56"><ResponsiveContainer><BarChart data={gestHist}><XAxis dataKey="dag" /><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="kull" fill="hsl(var(--primary))" radius={4} /></BarChart></ResponsiveContainer></CardContent></Card>

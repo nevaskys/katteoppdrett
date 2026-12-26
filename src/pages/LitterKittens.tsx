@@ -1,3 +1,4 @@
+import { LitterWeightSummary } from '@/components/kittens/LitterWeightSummary';
 import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { useEnteredBy } from '@/hooks/useFoster';
 import { isDeadKitten, kittenCountLabel } from '@/lib/kittenCounts';
@@ -17,7 +18,6 @@ import { KittenDetailsEditor } from '@/components/kittens/KittenDetailsEditor';
 import { KittenStatusEditor } from '@/components/kittens/KittenStatusEditor';
 import { KITTEN_STATUS_CLASS, KITTEN_STATUS_LABEL, kittenStatus } from '@/lib/kittenStatus';
 import { KittenNotesLog } from '@/components/kittens/KittenNotesLog';
-import { KittenWeightNotice } from '@/components/kittens/KittenWeightNotice';
 import { KittenPhotos } from '@/components/kittens/KittenPhotos';
 import { KittenWeightChart } from '@/components/kittens/KittenWeightChart';
 import { KittenComplicationTag } from '@/components/litters/KittenComplicationTag';
@@ -98,7 +98,8 @@ export default function LitterKittens() {
           )}
           {!selected && (
             <>
-              <p className="text-sm text-muted-foreground">Vektvarsler og siste ormkur, vaksine og notat vises under hver kattunge. Trykk på kattungen for hele historikken.</p>
+              <LitterWeightSummary kittens={kittens} litterId={litter.id} birthDate={litter.birthDate} />
+              <p className="text-sm text-muted-foreground">Siste ormkur, vaksine og notat vises under hver kattunge. Vektvarsler vises på Oversikt. Trykk på kattungen for hele historikken.</p>
               <ul className="divide-y divide-border rounded-lg border bg-card" aria-label="Kattunger i kullet">
                 {kittens.map((kitten, i) => {
                   const cover = photos?.[kitten.id]?.[0];
@@ -132,7 +133,6 @@ export default function LitterKittens() {
                         <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
                         </div>
                       </Link>
-                      <div className="px-3 pb-2 sm:pl-20"><KittenWeightNotice kitten={kitten} birthDate={litter.birthDate} /></div>
                       <KittenNotesLog kittenId={kitten.id} compact />
                     </li>
                   );
@@ -165,7 +165,6 @@ export default function LitterKittens() {
               </section>
 
               <KittenNotesLog key={selected.id} kittenId={selected.id} />
-              <KittenWeightNotice kitten={selected} birthDate={litter.birthDate} />
 
               <section className="rounded-lg border bg-card p-4 sm:p-6">
                 <h2 className="mb-3 text-lg font-semibold">Bilder</h2>

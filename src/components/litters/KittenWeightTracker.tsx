@@ -1,3 +1,6 @@
+import { litterWeightGraph } from '@/lib/litterWeightGraph';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useWeightContexts } from '@/hooks/useWeightSettings';
 import { KittenWeighings } from '@/components/kittens/KittenWeighings';
 import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { useState, useMemo, useEffect } from 'react';
@@ -32,9 +35,6 @@ import { kittenColors } from '@/lib/kittenColor';
 import { isDeadKitten } from '@/lib/kittenCounts';
 import { kittenWeightAge } from '@/lib/kittenWeightSeries';
 import { changeWeightReading, mergeManualWeight, weightReadings, type LoggedWeight } from '@/lib/weightNote';
-import { analyseKittenWeighings } from '@/lib/kittenWeightAnalysis';
-import { kittenOverviewWeight } from '@/lib/kittenOverviewWeight';
-import { WeightAlertList } from '@/components/kittens/WeightAlertList';
 import {
   LineChart,
   Line,
@@ -57,8 +57,13 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
   const { isFoster } = useFosterAccess();
   const { data: allKittens, isLoading } = useKittensByLitter(litterId);
   const kittens = useMemo(() => (allKittens ?? []).filter(k => !isDeadKitten(k)), [allKittens]);
-  const colors = useMemo(() => kittenColors(kittens), [kittens]);
+  const colors = useMemo(() => { const all=allKittens??[];const palette=kittenColors(all);return kittens.map(k=>palette[all.findIndex(a=>a.id===k.id)]); }, [kittens,allKittens]);
+  const [graphMode,setGraphMode]=useState<'weight'|'grams'|'percent'>('weight');
+  const [hidden,setHidden]=useState<Set<string>>(new Set());
+  const [showAverage,setShowAverage]=useState(true);
   const updateWeights = useUpdateKittenWeights();
+  const contexts = useWeightContexts([litterId]);
+  const context = contexts.data?.[litterId];
   const [selectedDate, setSelectedDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
   const [weights, setWeights] = useState<Record<string, number | ''>>({});
   const [selectedTime, setSelectedTime] = useState('');
@@ -93,56 +98,7 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
     return `${name} ${gender}`.trim();
   };
 
-  // Prepare chart data
-  const chartData = useMemo(() => {
-    const dateMap = new Map<string, Record<string, number | null>>();
-    
-    // Add all dates
-    allDates.forEach(date => {
-      dateMap.set(date, { date: date as unknown as number });
-    });
-    
-    // Add weights for each kitten
-    kittens.forEach((kitten, index) => {
-      const kittenLabel = getKittenLabel(kitten, index);
-      
-      allDates.forEach(date => {
-        const record = dateMap.get(date)!;
-        // Check if it's birth date
-        if (date === birthDate && kitten.birth_weight) {
-          record[kittenLabel] = kitten.birth_weight;
-        } else {
-          const entry = (kitten.weight_log || []).find(e => e.date === date);
-          record[kittenLabel] = entry?.weight || null;
-        }
-      });
-    });
-    
-    return Array.from(dateMap.values());
-  }, [kittens, allDates, birthDate]);
-
-  // Current warnings, the same as on the kitten pages and the overview
-  const weightWarnings = kittens.flatMap((kitten, index) => {
-    const warning = kittenOverviewWeight(kitten, birthDate ?? null);
-    return warning ? [{ kittenId: kitten.id, kittenName: getKittenLabel(kitten, index), ...warning }] : [];
-  });
-  const warningCount = weightWarnings.reduce((sum, w) => sum + w.alerts.length, 0);
-
-  // Days in the last two with a weighing that gave a warning, for the table
-  const flaggedCells = useMemo(() => {
-    const cells = new Map<string, 'decrease' | 'no_change' | 'low_gain'>();
-    const cutoff = format(addDays(new Date(), -2), 'yyyy-MM-dd');
-    kittens.forEach(kitten => {
-      analyseKittenWeighings(kitten, birthDate).forEach(w => {
-        if (w.date < cutoff || (!w.dropAlert && !w.dailyAlert)) return;
-        const key = `${kitten.id}:${w.date}`;
-        const grams = w.daily?.grams ?? 0;
-        const type = w.dropAlert || grams < 0 ? 'decrease' : grams === 0 ? 'no_change' : 'low_gain';
-        if (cells.get(key) !== 'decrease') cells.set(key, type);
-      });
-    });
-    return cells;
-  }, [kittens, birthDate]);
+  const chartData = useMemo(()=>litterWeightGraph(kittens.filter(k=>!hidden.has(k.id)),birthDate,graphMode,context?.birthTimes),[kittens,hidden,birthDate,graphMode,context]);
 
   const handleOpen = (isOpen: boolean) => {
     setOpen(isOpen);
@@ -357,26 +313,9 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
             </TabsList>
 
             <TabsContent value="chart" className="space-y-4">
-              {/* Warnings banner */}
-              {weightWarnings.length > 0 && (
-                <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-4" role="status">
-                  <div className="flex items-start gap-3">
-                    <AlertTriangle className="h-5 w-5 flex-shrink-0 mt-0.5 text-destructive" />
-                    <div className="min-w-0 flex-1">
-                      <h4 className="mb-2 font-semibold">Vektvarsler ({warningCount})</h4>
-                      <div className="max-h-48 space-y-3 overflow-y-auto text-sm">
-                        {weightWarnings.map(warning => (
-                          <div key={warning.kittenId}>
-                            <strong className="block">{warning.kittenName}</strong>
-                            <WeightAlertList alerts={warning.alerts} />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-              
+              <div className="flex flex-wrap gap-2" aria-label="Velg kullgraf">{([['weight','Vektkurve'],['grams','Daglig økning i gram'],['percent','Daglig økning i prosent']] as const).map(([mode,text])=><Button key={mode} size="sm" variant={graphMode===mode?'default':'outline'} onClick={()=>setGraphMode(mode)}>{text}</Button>)}</div>
+              <div className="flex flex-wrap gap-x-4 gap-y-2">{kittens.map((k,i)=><label key={k.id} className="flex min-h-11 items-center gap-2" style={{color:colors[i]}}><Checkbox checked={!hidden.has(k.id)} onCheckedChange={checked=>setHidden(previous=>{const next=new Set(previous);checked?next.delete(k.id):next.add(k.id);return next;})}/>{getKittenLabel(k,i)}</label>)}<label className="flex min-h-11 items-center gap-2"><Checkbox checked={showAverage} onCheckedChange={v=>setShowAverage(!!v)}/>Kullgjennomsnitt</label></div>
+              <p className="text-xs text-muted-foreground">Gjennomsnittet gjelder valgte kattunger med registrert verdi den dagen. Økning beregnes mellom registrerte nabodatoer, ikke over manglende dager.</p>
               {chartData.length === 0 ? (
                 <div className="text-center py-12 text-muted-foreground border border-dashed rounded-lg">
                   <Scale className="h-10 w-10 mx-auto mb-2 opacity-50" />
@@ -400,25 +339,27 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                         className="text-xs"
                       />
                       <YAxis 
-                        label={{ value: 'Vekt (gram)', angle: -90, position: 'insideLeft' }}
+                        label={{ value: graphMode==='percent'?'Økning (%)':graphMode==='grams'?'Økning (gram)':'Vekt (gram)', angle: -90, position: 'insideLeft' }}
                         className="text-xs"
                       />
                       <Tooltip 
                         labelFormatter={(date) => formatDateLabel(String(date))}
-                        formatter={(value: number) => [`${value}g`, '']}
+                        formatter={(value: number) => [`${value.toLocaleString('nb-NO',{maximumFractionDigits:1})}${graphMode==='percent'?' %':' g'}`, '']}
                       />
                       <Legend />
-                      {kittens.map((kitten, index) => (
+                      {kittens.map((kitten, index) => !hidden.has(kitten.id) && (
                         <Line
                           key={kitten.id}
                           type="monotone"
-                          dataKey={getKittenLabel(kitten, index)}
+                          dataKey={kitten.id}
+                          name={getKittenLabel(kitten,index)}
                           stroke={colors[index]}
                           strokeWidth={2}
-                          dot={{ r: 4 }}
-                          connectNulls
+                          dot={{r:4}}
+                          connectNulls={false}
                         />
                       ))}
+                      {showAverage && <Line dataKey="average" name="Kullgjennomsnitt" stroke="hsl(var(--foreground))" strokeDasharray="6 4" dot={false} connectNulls={false}/>}
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
@@ -512,7 +453,6 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                             </TableCell>
                             {kittens.map((kitten, index) => {
                               const value = tableWeights[date]?.[kitten.id] ?? '';
-                              const warning = flaggedCells.get(`${kitten.id}:${date}`);
                               const previous = (kitten.weight_log || []).find((entry) => entry.date === date);
                               const savedTime = previous && previous.weight === value ? previous.time : undefined;
                               
@@ -533,18 +473,8 @@ export function KittenWeightTracker({ litterId, birthDate }: KittenWeightTracker
                               return (
                                 <TableCell 
                                   key={kitten.id} 
-                                  className={`text-center p-1 ${
-                                    warning === 'decrease' 
-                                      ? 'bg-destructive/10' 
-                                      : warning === 'no_change'
-                                        ? 'bg-amber-100 dark:bg-amber-900/40'
-                                        : warning === 'low_gain'
-                                          ? 'bg-orange-50 dark:bg-orange-900/20'
-                                          : ''
-                                  }`}
-                                  style={!warning ? { 
-                                    backgroundColor: `${colors[index]}10`,
-                                  } : undefined}
+                                  className="text-center p-1"
+                                  style={{ backgroundColor: `${colors[index]}10` }}
                                 >
                                   <Input
                                     aria-label={`Vekt for ${getKittenLabel(kitten, index)} ${formatDateLabel(date)}`}

@@ -337,6 +337,27 @@
       "when": 1798240915317,
       "tag": "0047_cost_entry_kitten_and_unpaid",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798242280853,
+      "tag": "0048_seen_weight_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1798242315639,
+      "tag": "0049_seen_weight_alert_policy_initplan",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798242587031,
+      "tag": "0050_breeder_weight_preferences",
+      "breakpoints": true
     }
   ]
 }

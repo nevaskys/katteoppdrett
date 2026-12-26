@@ -1,4 +1,5 @@
-import { reproductionLabel, followsPregnancy, parseReproduction } from '@/lib/reproduction';
+import { ReproductionFields } from '@/components/litters/ReproductionFields';
+import { emptyReproduction, type Reproduction, reproductionLabel, followsPregnancy, parseReproduction } from '@/lib/reproduction';
 import { useEffect, useRef, useState } from 'react';
 import { parseISO } from 'date-fns';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -21,9 +22,9 @@ import {
 
 interface Props { catId: string; isMale: boolean }
 
-interface FormState { id: string | null; date: string; dateTo: string; partner: string; result: MatingResult; notes: string }
+interface FormState { id: string | null; date: string; dateTo: string; partner: string; result: MatingResult; notes: string; reproduction: Reproduction | null }
 
-const emptyForm: FormState = { id: null, date: '', dateTo: '', partner: '', result: 'pending', notes: '' };
+const emptyForm: FormState = { id: null, date: '', dateTo: '', partner: '', result: 'pending', notes: '', reproduction: null };
 const fmt = (d?: string | null) => (d ? parseISO(d).toLocaleDateString('nb-NO') : '');
 const resultVariant: Record<MatingResult, 'default' | 'secondary' | 'outline'> = {
   pending: 'outline', pregnant: 'default', not_pregnant: 'secondary',
@@ -68,7 +69,7 @@ export function CatMatingLog({ catId, isMale }: Props) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('mating_attempts')
-        .select('id, cat_id, partner_cat_id, partner_name, mating_date, mating_date_to, result, notes, cat:cats!mating_attempts_cat_id_fkey(name), partner:cats!mating_attempts_partner_cat_id_fkey(name)')
+        .select('id, cat_id, partner_cat_id, partner_name, mating_date, mating_date_to, result, notes, reproduction, cat:cats!mating_attempts_cat_id_fkey(name), partner:cats!mating_attempts_partner_cat_id_fkey(name)')
         .or(`cat_id.eq.${catId},partner_cat_id.eq.${catId}`)
         .order('mating_date', { ascending: false, nullsFirst: true });
       if (error) throw error;
@@ -127,6 +128,7 @@ export function CatMatingLog({ catId, isMale }: Props) {
         mating_date_to: f.dateTo || null,
         result: f.result,
         notes: f.notes.trim() || null,
+        reproduction: f.reproduction ? JSON.parse(JSON.stringify(f.reproduction)) : null,
       };
       const partnerFields = fromPartnerSide ? {} : {
         partner_name: f.partner.trim(),
@@ -170,7 +172,7 @@ export function CatMatingLog({ catId, isMale }: Props) {
 
   const openEdit = (r: MatingRow) => setForm({
     id: r.id, date: r.mating_date ?? '', dateTo: r.mating_date_to ?? '',
-    partner: matingPartnerName(r, catId), result: r.result, notes: r.notes ?? '',
+    partner: matingPartnerName(r, catId), result: r.result, notes: r.notes ?? '', reproduction: parseReproduction(r.reproduction),
   });
 
   return (
@@ -225,14 +227,14 @@ export function CatMatingLog({ catId, isMale }: Props) {
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium break-words">{partner ? `Med ${partner}` : 'Ukjent partner'}</span>
-                      <Badge variant={born ? 'default' : resultVariant[r.result]}>{born?.reproduction ? reproductionLabel(born.reproduction) : born?.birthDate ? 'Kull født' : born ? 'Drektig' : MATING_RESULT_LABEL[r.result]}</Badge>
+                      <Badge variant={born ? 'default' : resultVariant[r.result]}>{born?.reproduction ? reproductionLabel(born.reproduction) : born?.birthDate ? 'Kull født' : born ? 'Drektig' : r.reproduction ? reproductionLabel(r.reproduction) : MATING_RESULT_LABEL[r.result]}</Badge>
                     </div>
                     <div className="text-xs text-muted-foreground">{dates || 'Uten dato'}</div>
                     {born && (born.litterId
                       ? <Link to={`/litters/${born.litterId}`} className="text-xs text-primary underline">{born.name} · {litterText(born)}</Link>
                       : <span className="text-xs text-muted-foreground">{litterText(born)}</span>)}
                     {r.notes && <p className="text-sm text-muted-foreground whitespace-pre-wrap mt-1 break-words">{r.notes}</p>}
-                    {!isMale && !born?.birthDate && followsPregnancy(born?.reproduction) && <MatingEstimateDates date={r.mating_date} result={r.result} />}
+                    {!isMale && !born?.birthDate && followsPregnancy(born?.reproduction ?? r.reproduction) && <MatingEstimateDates date={r.mating_date} result={r.result} />}
                   </div>
                   <Button variant="ghost" size="icon" aria-label="Rediger paring" onClick={() => openEdit(r)} className="shrink-0 h-11 w-11">
                     <Pencil className="h-4 w-4" />
@@ -280,12 +282,20 @@ export function CatMatingLog({ catId, isMale }: Props) {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="mating-result">Resultat</Label>
-                <Select value={form.result} onValueChange={(v) => setForm({ ...form, result: v as MatingResult })}>
+                <Select value={form.reproduction?.outcome === 'miscarriage_all' ? 'miscarriage_all' : form.reproduction?.partialMiscarriage ? 'miscarriage_partial' : form.result} onValueChange={(v) => {
+                  if (v === 'miscarriage_all' || v === 'miscarriage_partial') {
+                    setForm({ ...form, result: 'pregnant', reproduction: { ...(form.reproduction ?? emptyReproduction), confirmed: true, outcome: v === 'miscarriage_all' ? 'miscarriage_all' : 'pending', partialMiscarriage: v === 'miscarriage_partial' } });
+                  } else {
+                    setForm({ ...form, result: v as MatingResult, reproduction: form.reproduction ? { ...form.reproduction, confirmed: v === 'pregnant', outcome: v === 'not_pregnant' ? 'not_pregnant' : 'pending', partialMiscarriage: false } : null });
+                  }
+                }}>
                   <SelectTrigger id="mating-result"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {(Object.keys(MATING_RESULT_LABEL) as MatingResult[]).map((k) => (
                       <SelectItem key={k} value={k}>{MATING_RESULT_LABEL[k]}</SelectItem>
                     ))}
+                    <SelectItem value="miscarriage_all">Spontanabort – hele kullet</SelectItem>
+                    <SelectItem value="miscarriage_partial">Spontanabort – deler av kullet</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -293,7 +303,8 @@ export function CatMatingLog({ catId, isMale }: Props) {
                 <Label htmlFor="mating-notes">Notater</Label>
                 <Textarea id="mating-notes" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
               </div>
-              {!isMale && <MatingEstimateDates date={form.date} result={form.result} />}
+              {form.reproduction ? <ReproductionFields value={form.reproduction} onChange={reproduction => setForm({ ...form, reproduction, result: reproduction.outcome === 'not_pregnant' ? 'not_pregnant' : reproduction.confirmed || reproduction.partialMiscarriage || reproduction.outcome === 'miscarriage_all' || reproduction.outcome === 'birth' ? 'pregnant' : form.result })} /> : <Button type="button" variant="outline" onClick={() => setForm({ ...form, reproduction: { ...emptyReproduction, confirmed: form.result === 'pregnant', outcome: form.result === 'not_pregnant' ? 'not_pregnant' : 'pending' } })}>Registrer drektighetsutfall / historikk</Button>}
+              {!isMale && followsPregnancy(form.reproduction) && <MatingEstimateDates date={form.date} result={form.result} />}
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setForm(null)}>Avbryt</Button>
                 <Button type="submit" disabled={save.isPending}>Lagre</Button>

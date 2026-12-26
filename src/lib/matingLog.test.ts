@@ -8,6 +8,19 @@ const row = (over: Partial<MatingRow>): MatingRow => ({
 });
 
 describe('mating log', () => {
+  it('keeps a whole miscarriage as pregnancy history without a possible upcoming or born litter', () => {
+    const attempt = row({ cat_id: 'mother', result: 'pregnant', reproduction: { confirmed: true, outcome: 'miscarriage_all' } });
+    expect(possibleLitterMatings([attempt], [{ id: 'mother', gender: 'female' }])).toEqual([]);
+    expect(mergeLitterMatings([attempt], [], 'mother').summary).toEqual({ total: 1, successful: 1, notPregnant: 0, pending: 0 });
+    expect(summarizeBornLitters([], [], [])).toEqual({ litters: 0, kittens: 0 });
+  });
+  it('keeps a partial miscarriage awaiting birth until its final outcome or historical flag closes follow-up', () => {
+    const attempt = row({ cat_id: 'mother', result: 'pregnant', reproduction: { confirmed: true, partialMiscarriage: true, outcome: 'pending' } });
+    const cats = [{ id: 'mother', gender: 'female' }];
+    expect(possibleLitterMatings([attempt], cats)).toHaveLength(1);
+    expect(possibleLitterMatings([{ ...attempt, reproduction: { partialMiscarriage: true, outcome: 'birth' } }], cats)).toEqual([]);
+    expect(possibleLitterMatings([{ ...attempt, reproduction: { partialMiscarriage: true, outcome: 'pending', historical: true } }], cats)).toEqual([]);
+  });
   it('shows possible litters once for owned females from either side, excluding unsuccessful attempts', () => {
     const cats = [{ id: 'una', gender: 'female' }, { id: 'quincy', gender: 'male' }];
     const attempts = [row({ id: '1', cat_id: 'una' }), row({ id: '2', partner_cat_id: 'una', result: 'pregnant' }), row({ id: '3', cat_id: 'una', result: 'not_pregnant' }), row({ id: '4' })];

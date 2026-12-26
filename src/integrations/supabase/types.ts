@@ -1185,6 +1185,7 @@ export type Database = {
           notes: string | null
           partner_cat_id: string | null
           partner_name: string
+          reproduction: Json | null
           result: string
           updated_at: string
           user_id: string
@@ -1199,6 +1200,7 @@ export type Database = {
           notes?: string | null
           partner_cat_id?: string | null
           partner_name?: string
+          reproduction?: Json | null
           result?: string
           updated_at?: string
           user_id: string
@@ -1212,6 +1214,7 @@ export type Database = {
           notes?: string | null
           partner_cat_id?: string | null
           partner_name?: string
+          reproduction?: Json | null
           result?: string
           updated_at?: string
           user_id?: string

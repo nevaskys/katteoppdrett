@@ -33,6 +33,7 @@ export interface MatingRow {
   mating_date_to: string | null;
   result: MatingResult;
   notes: string | null;
+  reproduction?: unknown;
   cat?: { name: string } | null;
   partner?: { name: string } | null;
 }
@@ -77,7 +78,7 @@ export interface PossibleLitterRecord {
 
 export function possibleLitterMatings(rows: MatingRow[], cats: { id: string; gender: string }[], litters: PossibleLitterRecord[] = []) {
   return rows.flatMap((row) => {
-    if (row.result === 'not_pregnant') return [];
+    if (row.result === 'not_pregnant' || !followsPregnancy(row.reproduction)) return [];
     const mother = cats.find((cat) => cat.gender === 'female' && (cat.id === row.cat_id || cat.id === row.partner_cat_id));
     if (!mother) return [];
     const registered = litters.filter((l) => l.motherId === mother.id).map((l): LitterMating => ({
@@ -152,15 +153,15 @@ export function mergeLitterMatings(rows: MatingRow[], litters: LitterMating[], v
     if (match) linked[match.id] = litter; else extra.push(litter);
   }
   const countsPregnancy = (l: LitterMating) => { const r = parseReproduction(l.reproduction); return !r || r.confirmed || r.partialMiscarriage || r.outcome === 'birth' || r.outcome === 'miscarriage_all'; };
-  const successful = rows.filter((r) => linked[r.id] ? countsPregnancy(linked[r.id]) : r.result === 'pregnant').length + extra.filter(countsPregnancy).length;
+  const successful = rows.filter((r) => linked[r.id] ? countsPregnancy(linked[r.id]) : r.reproduction ? countsPregnancy({ reproduction: r.reproduction } as LitterMating) : r.result === 'pregnant').length + extra.filter(countsPregnancy).length;
   return {
     linked,
     extra,
     summary: {
       total: rows.length + extra.length,
       successful,
-      notPregnant: rows.filter((r) => linked[r.id] ? parseReproduction(linked[r.id].reproduction)?.outcome === 'not_pregnant' : r.result === 'not_pregnant').length + extra.filter(l => parseReproduction(l.reproduction)?.outcome === 'not_pregnant').length,
-      pending: rows.filter((r) => r.result === 'pending' && !linked[r.id]).length + extra.filter(l => l.reproduction && followsPregnancy(l.reproduction)).length,
+      notPregnant: rows.filter((r) => linked[r.id] ? parseReproduction(linked[r.id].reproduction)?.outcome === 'not_pregnant' : r.reproduction ? parseReproduction(r.reproduction)?.outcome === 'not_pregnant' : r.result === 'not_pregnant').length + extra.filter(l => parseReproduction(l.reproduction)?.outcome === 'not_pregnant').length,
+      pending: rows.filter((r) => r.result === 'pending' && !linked[r.id] && followsPregnancy(r.reproduction)).length + extra.filter(l => l.reproduction && followsPregnancy(l.reproduction)).length,
     },
   };
 }

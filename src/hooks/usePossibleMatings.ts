@@ -11,7 +11,7 @@ export function usePossibleMatings(enabled = true) {
       let offset = 0;
       for (;;) {
         const { data, error } = await supabase.from('mating_attempts')
-          .select('id, cat_id, partner_cat_id, partner_name, mating_date, mating_date_to, result, notes, cat:cats!mating_attempts_cat_id_fkey(name), partner:cats!mating_attempts_partner_cat_id_fkey(name)')
+          .select('id, cat_id, partner_cat_id, partner_name, mating_date, mating_date_to, result, notes, reproduction, cat:cats!mating_attempts_cat_id_fkey(name), partner:cats!mating_attempts_partner_cat_id_fkey(name)')
           .in('result', ['pending', 'pregnant'])
           .order('mating_date', { ascending: false, nullsFirst: false }).order('id')
           .range(offset, offset + 499);

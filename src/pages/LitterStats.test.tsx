@@ -46,7 +46,7 @@ describe('Komplikasjonsoversikt i Kullstatistikk', () => {
 });
 it('viser levende antall og døde i parentes, og tar med kull der alle er døde i snittet', () => {
   render(<MemoryRouter><LitterStats /></MemoryRouter>);
-  expect(screen.getByText('Kattunger').parentElement).toHaveTextContent('1 (2 døde)');
-  expect(screen.getByText('Snitt kattunger/kull').parentElement).toHaveTextContent('0,5 (1,0 døde/kull)');
+  expect(screen.getByText('Kattunger', { selector: 'p' }).parentElement).toHaveTextContent('1 (2 døde)');
+  expect(screen.getByText('Snitt kattunger/kull', { selector: 'p' }).parentElement).toHaveTextContent('0,5 (1,0 døde/kull)');
   expect(screen.getByRole('list', { name: 'Kull etter Nea' })).toHaveTextContent('0 kattunger (1 døde)');
 });

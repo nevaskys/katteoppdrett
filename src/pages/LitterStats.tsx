@@ -134,22 +134,29 @@ export default function LitterStats() {
           <CardContent className="h-56"><ResponsiveContainer><BarChart data={byYear}><XAxis dataKey="år" /><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="snitt" fill="hsl(var(--accent))" radius={4} /></BarChart></ResponsiveContainer></CardContent></Card>
       )}
       <Card><CardHeader><CardTitle className="text-base">Per mor</CardTitle></CardHeader>
-        <CardContent className="space-y-2">
+        <CardContent className="space-y-4">
           {mothers.length === 0 && <p className="text-sm text-muted-foreground">Ingen fødte kull med registrert mor ennå.</p>}
           {mothers.map(m => (
-            <div key={m.name} className="space-y-1 border-b border-border pb-3 text-sm">
-              <div className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-4">
-                {m.catId ? (
-                  <Link to={`/cats/${m.catId}`} className="font-medium text-primary underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{m.name}</Link>
-                ) : <span className="font-medium">{m.name}</span>}
-                <div className="text-muted-foreground sm:text-right">
-                  {m.kull} kull · {kittenCountLabel(m.living + m.dead, m.dead, 'kattunger')} · snitt {fmt(m.snitt)} · dag {m.dag} ·{' '}
-                  <button type="button" onClick={() => setComplicationScope(m.name)} className="min-h-11 text-primary underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Vis komplikasjoner etter ${m.name}`}>
-                    {m.komp}/{m.total} komplikasjoner
-                  </button>
-                </div>
+            <div key={m.name} className="overflow-hidden rounded-lg border border-border text-sm">
+              <div className="bg-muted/40 px-4 py-3">
+                <p className="mb-1 text-xs text-muted-foreground">Mor</p>
+                <h3 className="break-words text-lg font-semibold leading-snug">
+                  {m.catId ? (
+                    <Link to={`/cats/${m.catId}`} className="text-primary underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{m.name}</Link>
+                  ) : m.name}
+                </h3>
               </div>
-              <ul className="flex flex-wrap gap-x-3" aria-label={`Kull etter ${m.name}`}>
+              <div className="space-y-3 p-4">
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+                  <div><dt className="text-xs text-muted-foreground">Fødte kull</dt><dd className="font-medium">{m.kull}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Kattunger</dt><dd className="font-medium">{kittenCountLabel(m.living + m.dead, m.dead)}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Snitt kattunger/kull</dt><dd className="font-medium">{fmt(m.snitt)}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Drektighet (dager)</dt><dd className="font-medium">{m.dag}</dd></div>
+                </dl>
+                <button type="button" onClick={() => setComplicationScope(m.name)} className="min-h-11 text-primary underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Vis komplikasjoner etter ${m.name}`}>
+                  {m.komp}/{m.total} komplikasjoner
+                </button>
+              <ul className="grid gap-1 border-t border-border pt-2" aria-label={`Kull etter ${m.name}`}>
                 {m.litters.map(l => (
                   <li key={l.id}>
                     <Link to={`/litters/${l.id}`} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -158,6 +165,7 @@ export default function LitterStats() {
                   </li>
                 ))}
               </ul>
+              </div>
             </div>
           ))}
         </CardContent></Card>

@@ -34,14 +34,14 @@ export function PossibleLitters({ cats, litters, actions }: { cats: { id: string
           <ul className="divide-y divide-border">
             {attempts.map(({ row, motherId }) => <li key={row.id} className="py-4">
               <div className="flex flex-wrap items-center gap-2">
-                <Link to={`/cats/${motherId}`} className="font-medium text-primary underline break-words">{cats.find((cat) => cat.id === motherId)?.name}</Link>
+                <Link to={`/cats/${motherId}#paringslogg`} className="font-medium text-primary underline break-words">{cats.find((cat) => cat.id === motherId)?.name}</Link>
                 <span className="break-words">× {matingPartnerName(row, motherId) || 'Ukjent partner'}</span>
                 <Badge variant={row.result === 'pregnant' ? 'default' : 'outline'}>{MATING_RESULT_LABEL[row.result]}</Badge>
               </div>
               <p className="text-sm text-muted-foreground mt-1">{row.mating_date ? `Første paring: ${parseISO(row.mating_date).toLocaleDateString('nb-NO')}` : 'Paringsdato ikke registrert'}</p>
               {row.notes && <p className="text-sm whitespace-pre-wrap break-words mt-2">{row.notes}</p>}
               <MatingEstimateDates date={row.mating_date} result={row.result} />
-              <Button asChild variant="outline" className="mt-3 min-h-11"><Link to={`/cats/${motherId}`}>Åpne paringsloggen</Link></Button>
+              <Button asChild variant="outline" className="mt-3 min-h-11"><Link to={`/cats/${motherId}#paringslogg`}>Åpne paringsloggen</Link></Button>
             </li>)}
           </ul>}
       </div>}

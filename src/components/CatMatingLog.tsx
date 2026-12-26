@@ -1,5 +1,5 @@
 import { reproductionLabel, followsPregnancy, parseReproduction } from '@/lib/reproduction';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { parseISO } from 'date-fns';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Plus, Trash2, Pencil, ChevronRight } from 'lucide-react';
 import {
   MATING_RESULT_LABEL, matingEstimates, matingPartnerName, mergeLitterMatings, resolvePartnerCatId,
@@ -56,6 +56,8 @@ export function MatingEstimateDates({ date, result }: { date: string | null; res
 }
 
 export function CatMatingLog({ catId, isMale }: Props) {
+  const { hash } = useLocation();
+  const sectionRef = useRef<HTMLElement>(null);
   const qc = useQueryClient();
   const key = ['cat-matings', catId];
   const { data: cats = [] } = useCats();
@@ -106,6 +108,12 @@ export function CatMatingLog({ catId, isMale }: Props) {
       ];
     },
   });
+
+  useEffect(() => {
+    if (hash === '#paringslogg' && !isLoading && !littersLoading) {
+      sectionRef.current?.scrollIntoView({ block: 'start' });
+    }
+  }, [hash, catId, isLoading, littersLoading]);
 
   const invalidate = () => qc.invalidateQueries({ queryKey: ['cat-matings'] });
 
@@ -166,7 +174,7 @@ export function CatMatingLog({ catId, isMale }: Props) {
   });
 
   return (
-    <section className="border-t border-border pt-6" aria-label="Paringslogg">
+    <section ref={sectionRef} id="paringslogg" className="border-t border-border pt-6 scroll-mt-24" aria-label="Paringslogg">
       <div className="flex items-center justify-between gap-3 mb-1">
         <h2 className="text-lg font-semibold">Paringslogg</h2>
         <Button size="sm" variant="outline" onClick={() => setForm(emptyForm)} className="min-h-[44px] sm:min-h-0">

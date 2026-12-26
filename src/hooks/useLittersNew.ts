@@ -1,3 +1,4 @@
+import { parseReproduction, followsPregnancy } from '@/lib/reproduction';
 import { litterBuyersInfo } from './buyerInfo';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -36,6 +37,7 @@ interface DbLitter {
   deadline_dates?: Json;
   handover_checklist?: Json;
   birth_log?: Json;
+  reproduction?: Json;
   notes: string | null;
   images: string[] | null;
   created_at: string;
@@ -57,6 +59,7 @@ function dbToLitter(db: DbLitter): Litter {
   
   return {
     id: db.id,
+    reproduction: parseReproduction(db.reproduction),
     name: db.name,
     status: (db.status as LitterStatus) || 'planned',
     motherId: db.mother_id,
@@ -96,6 +99,7 @@ function dbToLitter(db: DbLitter): Litter {
 function litterToDb(litter: Partial<Litter>) {
   return {
     name: litter.name,
+    reproduction: (litter.reproduction ?? null) as unknown as Json,
     status: litter.status || 'planned',
     mother_id: litter.motherId || null,
     father_id: litter.fatherId || null,
@@ -129,6 +133,7 @@ function litterToDb(litter: Partial<Litter>) {
 function litterToDbPartial(litter: Partial<Litter>): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   
+  if (litter.reproduction !== undefined) result.reproduction = litter.reproduction as unknown as Json;
   if (litter.name !== undefined) result.name = litter.name;
   if (litter.status !== undefined) result.status = litter.status;
   if (litter.motherId !== undefined) result.mother_id = litter.motherId;
@@ -176,9 +181,9 @@ export function useLittersGrouped() {
       const litters = (data as DbLitter[]).map(dbToLitter);
       
       return {
-        planned: litters.filter(l => l.status === 'planned'),
-        pending: litters.filter(l => l.status === 'pending'),
-        active: litters.filter(l => l.status === 'active'),
+        planned: litters.filter(l => l.status === 'planned' && followsPregnancy(l.reproduction)),
+        pending: litters.filter(l => l.status === 'pending' && followsPregnancy(l.reproduction)),
+        active: litters.filter(l => l.status === 'active' && !l.reproduction?.historical),
         completed: litters.filter(l => l.status === 'completed'),
         all: litters,
       };
@@ -227,6 +232,9 @@ export function useCreateLitter() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['litters'] });
       queryClient.invalidateQueries({ queryKey: ['cat-weight-entries'] });
+      queryClient.invalidateQueries({ queryKey: ['cat-litters'] });
+      queryClient.invalidateQueries({ queryKey: ['litter-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['cat-matings'] });
     },
   });
 }
@@ -253,6 +261,9 @@ export function useUpdateLitterNew() {
     },
     onSuccess: (savedLitter, litter) => {
       queryClient.invalidateQueries({ queryKey: ['cat-weight-entries'] });
+      queryClient.invalidateQueries({ queryKey: ['cat-litters'] });
+      queryClient.invalidateQueries({ queryKey: ['litter-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['cat-matings'] });
       queryClient.setQueryData(['litters', litter.id], savedLitter);
       queryClient.invalidateQueries({ queryKey: ['litters'] });
       queryClient.invalidateQueries({ queryKey: ['litters', litter.id] });
@@ -297,6 +308,9 @@ export function useDeleteLitterNew() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['litters'] });
       queryClient.invalidateQueries({ queryKey: ['cat-weight-entries'] });
+      queryClient.invalidateQueries({ queryKey: ['cat-litters'] });
+      queryClient.invalidateQueries({ queryKey: ['litter-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['cat-matings'] });
     },
   });
 }

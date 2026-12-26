@@ -1,3 +1,4 @@
+import { RetainedKittenHistory } from '@/components/kittens/RetainedKittenHistory';
 import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { InsuranceSection } from '@/components/insurance/InsuranceSection';
 import { FosterSharing } from '@/components/FosterSharing';
@@ -180,6 +181,7 @@ export default function CatDetail() {
           {!isFoster && cat.gender === 'female' && <FosterSharing catId={cat.id} catName={cat.name} />}
           {!isFoster && <CatHealthRecords catId={cat.id} tests={cat.healthTests ?? []} notes={cat.healthNotes} />}
           {!isFoster && <InsuranceSection catId={cat.id} name={cat.name} />}
+          <RetainedKittenHistory catId={cat.id} />
           <CatWeightLog catId={cat.id} />
           <CatBehaviourLog catId={cat.id} isMale={cat.gender === 'male'} />
           <CatLitters catId={cat.id} isMale={cat.gender === 'male'} />

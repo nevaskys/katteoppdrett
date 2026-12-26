@@ -5,11 +5,13 @@ import LitterForm from './LitterForm';
 const state = vi.hoisted(() => ({
   litter: { data: undefined as Record<string, unknown> | undefined, isLoading: true, isError: false, refetch: vi.fn() },
   kittens: { data: [] as Record<string, unknown>[], isLoading: true, isError: false, isFetchedAfterMount: true, refetch: vi.fn() },
+  prepare: vi.fn(),
   update: vi.fn(),
   create: vi.fn(),
   saveKittens: vi.fn().mockResolvedValue(undefined),
 }));
 
+vi.mock('@/lib/prepareKittenRetention', () => ({ prepareKittenRetention: (...args: any[]) => state.prepare(...args) }));
 vi.mock('@/hooks/useFoster', () => ({
   useFosterAccount: () => ({ isFoster: false, userId: 'user', isLoading: false }),
   useFosterShares: () => ({ data: [] }),
@@ -55,6 +57,7 @@ function editor() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  state.prepare.mockImplementation(async fields => fields);
   state.litter = { data: { ...litter }, isLoading: false, isError: false, refetch: vi.fn() };
   state.kittens = { data: [], isLoading: false, isError: false, isFetchedAfterMount: true, refetch: vi.fn() };
 });
@@ -142,4 +145,21 @@ it('preserves the entered birth count when no kitten list exists yet', async () 
   expect(state.update.mock.calls[0][0].kittenCount).toBe(5);
   await act(async () => { await state.update.mock.calls[0][1].onSuccess(); });
   expect(state.saveKittens).not.toHaveBeenCalled();
+});
+
+it('asks for retained-kitten choices before changing the litter or any kitten row', async () => {
+  state.kittens.data = [{ id:'kept', name:'Testkatt', gender:'female', status:'keeping' }];
+  state.prepare.mockRejectedValue(new Error('Stop before saving'));
+  render(editor());
+  fireEvent.submit(screen.getByRole('textbox', { name:'Navn på kull *' }).closest('form') as HTMLFormElement);
+  await waitFor(()=>expect(state.prepare).toHaveBeenCalled());
+  expect(state.update).not.toHaveBeenCalled();expect(state.create).not.toHaveBeenCalled();expect(state.saveKittens).not.toHaveBeenCalled();
+});
+
+it('saves partial miscarriage and birth together without changing existing kittens', async () => {
+  state.litter.data={...litter,reproduction:{historical:true,confirmed:true,partialMiscarriage:true,outcome:'birth',deadFetuses:2,cause:'Prøve',veterinaryNotes:'Prøveepikrise'}};
+  render(editor());
+  fireEvent.submit(screen.getByRole('textbox',{name:'Navn på kull *'}).closest('form') as HTMLFormElement);
+  await waitFor(()=>expect(state.update).toHaveBeenCalled());
+  expect(state.update.mock.calls[0][0]).toMatchObject({status:'completed',reproduction:state.litter.data.reproduction,birthDate:litter.birthDate,kittenCount:litter.kittenCount});
 });

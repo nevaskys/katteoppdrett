@@ -1,3 +1,4 @@
+import { reproductionLabel, followsPregnancy, parseReproduction } from '@/lib/reproduction';
 import { useState } from 'react';
 import { parseISO } from 'date-fns';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -79,7 +80,7 @@ export function CatMatingLog({ catId, isMale }: Props) {
     queryFn: async (): Promise<LitterMating[]> => {
       const [own, stud] = await Promise.all([
         supabase.from('litters')
-          .select('id, name, birth_date, mating_date, mating_date_from, mating_date_to, mother_id, father_id, external_father_name, mother:mother_id(name), father:father_id(name)')
+          .select('id, name, reproduction, birth_date, mating_date, mating_date_from, mating_date_to, mother_id, father_id, external_father_name, mother:mother_id(name), father:father_id(name)')
           .or(`mother_id.eq.${catId},father_id.eq.${catId}`).order('id'),
         supabase.from('stud_litters').select('id, mother_name, birth_date').eq('sire_id', catId).order('id'),
       ]);
@@ -95,7 +96,7 @@ export function CatMatingLog({ catId, isMale }: Props) {
             dateFrom: l.mating_date_from || l.mating_date || null,
             dateTo: l.mating_date_to || null,
             birthDate: l.birth_date,
-            asMother,
+            asMother, reproduction: l.reproduction,
           };
         }),
         ...(stud.data ?? []).map((l) => ({
@@ -182,7 +183,7 @@ export function CatMatingLog({ catId, isMale }: Props) {
         <>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 text-center">
             <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{summary.total}</div><div className="text-xs text-muted-foreground">Paringer</div></div>
-            <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{summary.successful}</div><div className="text-xs text-muted-foreground">Vellykket</div></div>
+            <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{summary.successful}</div><div className="text-xs text-muted-foreground">Drektighet / kull</div></div>
             <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{summary.notPregnant}</div><div className="text-xs text-muted-foreground">Ikke drektig</div></div>
             <div className="rounded-lg bg-muted p-3"><div className="text-2xl font-bold">{summary.pending}</div><div className="text-xs text-muted-foreground">Avventer</div></div>
           </div>
@@ -194,7 +195,7 @@ export function CatMatingLog({ catId, isMale }: Props) {
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium break-words">{litter.partnerName ? `Med ${litter.partnerName}` : 'Ukjent partner'}</span>
-                      <Badge>{litter.birthDate ? 'Kull født' : 'Drektig'}</Badge>
+                      <Badge>{litter.reproduction ? reproductionLabel(litter.reproduction) : litter.birthDate ? 'Kull født' : 'Drektig'}</Badge>
                     </div>
                     <div className="text-xs text-muted-foreground break-words">{[when && `Paret ${when}`, `${litter.name}${litter.birthDate ? ` · født ${fmt(litter.birthDate)}` : ''}`].filter(Boolean).join(' · ')}</div>
                   </div>
@@ -216,14 +217,14 @@ export function CatMatingLog({ catId, isMale }: Props) {
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium break-words">{partner ? `Med ${partner}` : 'Ukjent partner'}</span>
-                      <Badge variant={born ? 'default' : resultVariant[r.result]}>{born?.birthDate ? 'Kull født' : born ? 'Drektig' : MATING_RESULT_LABEL[r.result]}</Badge>
+                      <Badge variant={born ? 'default' : resultVariant[r.result]}>{born?.reproduction ? reproductionLabel(born.reproduction) : born?.birthDate ? 'Kull født' : born ? 'Drektig' : MATING_RESULT_LABEL[r.result]}</Badge>
                     </div>
                     <div className="text-xs text-muted-foreground">{dates || 'Uten dato'}</div>
                     {born && (born.litterId
                       ? <Link to={`/litters/${born.litterId}`} className="text-xs text-primary underline">{born.name} · {litterText(born)}</Link>
                       : <span className="text-xs text-muted-foreground">{litterText(born)}</span>)}
                     {r.notes && <p className="text-sm text-muted-foreground whitespace-pre-wrap mt-1 break-words">{r.notes}</p>}
-                    {!isMale && !born?.birthDate && <MatingEstimateDates date={r.mating_date} result={r.result} />}
+                    {!isMale && !born?.birthDate && followsPregnancy(born?.reproduction) && <MatingEstimateDates date={r.mating_date} result={r.result} />}
                   </div>
                   <Button variant="ghost" size="icon" aria-label="Rediger paring" onClick={() => openEdit(r)} className="shrink-0 h-11 w-11">
                     <Pencil className="h-4 w-4" />

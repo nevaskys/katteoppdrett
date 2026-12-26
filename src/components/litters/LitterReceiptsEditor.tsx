@@ -1,5 +1,6 @@
+import { receiptIsPdf } from '@/lib/receiptPaths';
 import { useState, useCallback } from 'react';
-import { Camera, Upload, Clipboard, X, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { Camera, Upload, Clipboard, X, Image as ImageIcon, Loader2, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -17,8 +18,8 @@ export function LitterReceiptsEditor({ images, onChange, litterId }: LitterRecei
   const urls = useReceiptUrls(images);
 
   const uploadImage = useCallback(async (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      toast.error('Vennligst velg en bildefil');
+    if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
+      toast.error('Vennligst velg et bilde eller en PDF');
       return;
     }
 
@@ -26,8 +27,8 @@ export function LitterReceiptsEditor({ images, onChange, litterId }: LitterRecei
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not signed in');
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${litterId || 'new'}-${Date.now()}.${fileExt}`;
+      const fileExt = file.type === 'application/pdf' ? 'pdf' : file.name.split('.').pop();
+      const fileName = `${litterId || 'new'}-${crypto.randomUUID()}.${fileExt}`;
       const filePath = `${user.id}/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
@@ -37,7 +38,7 @@ export function LitterReceiptsEditor({ images, onChange, litterId }: LitterRecei
       if (uploadError) throw uploadError;
 
       onChange([...images, filePath]);
-      toast.success('Bilde lastet opp');
+      toast.success('Vedlegg lastet opp');
     } catch (error) {
       console.error('Upload error:', error);
       toast.error('Kunne ikke laste opp bilde');
@@ -100,7 +101,8 @@ export function LitterReceiptsEditor({ images, onChange, litterId }: LitterRecei
             </Button>
             <input
               type="file"
-              accept="image/*"
+              accept="image/*,application/pdf"
+              aria-label="Last opp dokumentasjon"
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -169,15 +171,12 @@ export function LitterReceiptsEditor({ images, onChange, litterId }: LitterRecei
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {images.map((url, index) => (
               <div key={index} className="relative group">
-                <img
-                  src={urls[url]}
-                  alt={`Kvittering ${index + 1}`}
-                  className="w-full h-24 object-cover rounded-md border bg-muted"
-                />
+                {receiptIsPdf(url) ? <a href={urls[url]} target="_blank" rel="noopener noreferrer" className="flex h-24 flex-col items-center justify-center gap-2 rounded-md border bg-muted text-sm"><FileText className="h-6 w-6" />Åpne PDF {index + 1}</a> : <img src={urls[url]} alt={`Kvittering ${index + 1}`} className="w-full h-24 object-cover rounded-md border bg-muted" />}
                 <button
                   type="button"
+                  aria-label={`Fjern vedlegg ${index + 1} fra listen`}
                   onClick={() => removeImage(index)}
-                  className="absolute top-1 right-1 p-1 bg-destructive text-destructive-foreground rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute top-1 right-1 p-1 bg-destructive text-destructive-foreground rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity"
                 >
                   <X className="h-3 w-3" />
                 </button>

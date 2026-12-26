@@ -1,3 +1,4 @@
+import { countsAsBorn } from './reproduction';
 import { isDeadKitten } from './kittenCounts';
 export interface StudOffspring {
   id: string;
@@ -23,11 +24,11 @@ export interface BornLitterSummary {
 
 /** Counts every born litter, including litters sired at other catteries. */
 export function summarizeBornLitters(
-  ownLitters: { id: string; birth_date: string | null; kitten_count: number | null }[],
+  ownLitters: { id: string; birth_date: string | null; kitten_count: number | null; reproduction?: unknown }[],
   ownKittens: { litter_id: string; complication_type?: string | null }[],
   studLitters: { birth_date: string | null; kitten_count: number | null; offspring: unknown[] }[],
 ): BornLitterSummary {
-  const bornOwn = ownLitters.filter((l) => l.birth_date);
+  const bornOwn = ownLitters.filter((l) => countsAsBorn(l.reproduction, l.birth_date, l.kitten_count, ownKittens.filter(k => k.litter_id === l.id).length));
   const bornStud = studLitters.filter((l) => l.birth_date);
   const ownKittenCount = bornOwn.reduce((sum, litter) => {
     const listed = ownKittens.filter((kitten) => kitten.litter_id === litter.id);

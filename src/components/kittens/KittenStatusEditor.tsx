@@ -1,3 +1,4 @@
+import { RetentionCancelled } from '@/lib/retainedKittenDecision';
 import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
@@ -39,7 +40,7 @@ export function KittenStatusEditor({ kitten }: { kitten: StatusKitten }) {
           if (status === 'keeping' && !canKeep) { toast.error('Legg inn navn og kjønn før du velger «Beholder selv».'); return; }
           update.mutate({ id: kitten.id, litterId: kitten.litter_id, ...statusChoicePayload(status, kitten.status), complicationNotes: description, ...(isFoster ? {} : { reservedBy: buyer.trim() }) }, {
             onSuccess: ({ catId }) => { setOpen(false); announceKittenSave(catId, isFoster ? 'Status er lagret' : 'Status og interessert person er lagret', isFoster); },
-            onError: () => toast.error('Kunne ikke lagre. Prøv igjen.'),
+            onError: error => { if(!(error instanceof RetentionCancelled))toast.error('Kunne ikke lagre. Prøv igjen.'); },
           });
         }}>
           <div className="space-y-2"><Label htmlFor={`kitten-status-${kitten.id}`}>Status</Label>

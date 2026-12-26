@@ -1,3 +1,4 @@
+import { followsPregnancy, reproductionLabel } from '@/lib/reproduction';
 import { useKittenDeaths } from '@/hooks/useKittenDeaths';
 import { kittenCountLabel } from '@/lib/kittenCounts';
 import { Link } from 'react-router-dom';
@@ -43,7 +44,7 @@ export function LitterCard({ litter, cats }: LitterCardProps) {
   
   // Find next milestone for pending litters
   const getNextMilestone = () => {
-    if (litter.status !== 'pending' || !daysPregnant) return null;
+    if (litter.status !== 'pending' || !followsPregnancy(litter.reproduction) || !daysPregnant) return null;
     const upcoming = MILESTONES.find(m => m.day > daysPregnant);
     if (!upcoming) return null;
     const daysUntil = upcoming.day - daysPregnant;
@@ -87,6 +88,7 @@ export function LitterCard({ litter, cats }: LitterCardProps) {
       
       {/* Litter name */}
       <h3 className="font-semibold text-lg mb-2 truncate">{litter.name}</h3>
+      {litter.reproduction && <p className="text-xs text-muted-foreground mb-2">{reproductionLabel(litter.reproduction)}</p>}
       
       <div className="space-y-2">
         <div className="flex items-center gap-2 text-sm">
@@ -101,7 +103,7 @@ export function LitterCard({ litter, cats }: LitterCardProps) {
         </div>
         
         {/* Key dates for pending litters */}
-        {litter.status === 'pending' && (
+        {litter.status === 'pending' && followsPregnancy(litter.reproduction) && (
           <div className="space-y-1.5 mt-2">
             {matingDateDisplay && (
               <div className="flex items-center gap-2 text-sm">
@@ -124,7 +126,7 @@ export function LitterCard({ litter, cats }: LitterCardProps) {
         )}
         
         {/* Show pregnancy progress for pending */}
-        {litter.status === 'pending' && daysPregnant !== null && daysPregnant >= 0 && (
+        {litter.status === 'pending' && followsPregnancy(litter.reproduction) && daysPregnant !== null && daysPregnant >= 0 && (
           <div className="mt-3 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">Dag {daysPregnant} av {GESTATION_DAYS}</span>

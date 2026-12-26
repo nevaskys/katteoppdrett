@@ -1,3 +1,4 @@
+import { reproductionLabel } from '@/lib/reproduction';
 import { useKittenDeaths } from '@/hooks/useKittenDeaths';
 import { kittenCountLabel } from '@/lib/kittenCounts';
 import { useMemo, useState } from 'react';
@@ -110,6 +111,7 @@ export default function LittersList() {
           <Baby className="h-4 w-4 text-primary shrink-0" />
           <div className="flex-1 min-w-0">
             <div className="font-medium truncate">{l.name}</div>
+            {l.reproduction && <p className="text-xs text-muted-foreground break-words">{reproductionLabel(l.reproduction)}</p>}
             <div className="text-xs text-muted-foreground truncate">
               {mother} × {father}
             </div>

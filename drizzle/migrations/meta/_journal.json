@@ -358,6 +358,48 @@
       "when": 1798242587031,
       "tag": "0050_breeder_weight_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1798319260498,
+      "tag": "0051_litter_reproduction_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1798319374196,
+      "tag": "0052_manual_retained_kitten_linking",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1798319556510,
+      "tag": "0053_retained_name_title_tokens",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1798319716602,
+      "tag": "0054_retained_kitten_cattery_match",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1798319902338,
+      "tag": "0055_retained_link_owner_validation",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1798319922254,
+      "tag": "0056_retained_owned_loan_status",
+      "breakpoints": true
     }
   ]
 }

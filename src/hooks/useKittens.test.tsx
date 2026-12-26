@@ -1,3 +1,4 @@
+vi.mock('@/lib/prepareKittenRetention', () => ({ prepareKittenRetention: async (fields: any) => fields }));
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useKittensByLitter, useSaveKittens, useUpdateKittenComplication, useUpdateKitten } from './useKittens';

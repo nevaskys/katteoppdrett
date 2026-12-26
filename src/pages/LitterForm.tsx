@@ -1,3 +1,7 @@
+import { prepareKittenRetention } from '@/lib/prepareKittenRetention';
+import { RetentionCancelled } from '@/lib/retainedKittenDecision';
+import { ReproductionFields } from '@/components/litters/ReproductionFields';
+import { emptyReproduction, followsPregnancy, type Reproduction } from '@/lib/reproduction';
 import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { PrivacyHint } from '@/components/PrivacyHint';
 import { useState } from 'react';
@@ -117,6 +121,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
   const [loadedIds] = useState(() => new Set(existingKittens.map(k => k.id)));
   const [litterImages, setLitterImages] = useState<string[]>(() => existingLitter?.images ?? []);
   
+  const [reproduction, setReproduction] = useState<Reproduction | null>(existingLitter?.reproduction ?? null);
   const isEditing = !!existingLitter;
 
   const femaleCats = cats.filter(c => c.gender === 'female');
@@ -175,12 +180,18 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
     }
   };
 
-  const onSubmit = (data: LitterFormData) => {
+  const [preparing, setPreparing] = useState(false);
+  const onSubmit = async (data: LitterFormData) => {
+    if (reproduction && ['not_pregnant', 'miscarriage_all'].includes(reproduction.outcome) && (data.birthDate || (data.kittenCount ?? 0) > 0 || existingKittens.length > 0)) {
+      toast.error('Kullet har fødselsopplysninger. Velg et utfall som bevarer fødselen, for eksempel Fødsel med delvis spontanabort.');
+      return;
+    }
     // An existing list may become empty when the last kitten is explicitly removed.
     const savesKittenList = kittensData.length > 0 || loadedIds.size > 0;
     const litterData = {
       name: data.name,
-      status: data.status as LitterStatus,
+      status: reproduction && (!followsPregnancy(reproduction) && reproduction.outcome !== 'birth' || reproduction.historical) ? 'completed' as LitterStatus : reproduction?.outcome === 'birth' && ['planned','pending'].includes(data.status) ? 'active' as LitterStatus : data.status as LitterStatus,
+      reproduction,
       motherId: data.motherId || null,
       fatherId: data.fatherId || null,
       externalFatherName: data.externalFatherName || null,
@@ -207,25 +218,26 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
       images: litterImages,
     };
 
+    const preparedKittens = [];
+    setPreparing(true);
+    try {
+      for (const k of kittensData) preparedKittens.push(await prepareKittenRetention({
+        ...(loadedIds.has(k.id) ? { id: k.id } : { newId: k.id }), litterId: existingLitter?.id ?? '',
+        name: k.name, gender: k.gender, color: k.color, emsCode: k.emsCode, status: k.status,
+        reservedBy: k.reservedBy, notes: k.notes, complicationType: k.complicationType, complicationNotes: k.complicationNotes,
+      }, data.birthDate || null));
+    } catch(error) {
+      if(!(error instanceof RetentionCancelled))toast.error('Kunne ikke kontrollere mulig duplikat. Prøv igjen.');
+      setPreparing(false); return;
+    }
+    setPreparing(false);
     const saveKittensIfNeeded = async (litterId: string) => {
       if (savesKittenList) {
         await saveKittensMutation.mutateAsync({
           litterId,
           syncCount: true,
           removedIds: [...loadedIds].filter(id => !kittensData.some(k => k.id === id)),
-          kittens: kittensData.map(k => ({
-            ...(loadedIds.has(k.id) ? { id: k.id } : { newId: k.id }),
-            litterId,
-            name: k.name,
-            gender: k.gender,
-            color: k.color,
-            emsCode: k.emsCode,
-            status: k.status,
-            reservedBy: k.reservedBy,
-            notes: k.notes,
-            complicationType: k.complicationType,
-            complicationNotes: k.complicationNotes,
-          })),
+          kittens: preparedKittens.map(k => ({ ...k, litterId })),
         });
       }
     };
@@ -233,7 +245,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
     if (isEditing && existingLitter) {
       updateLitterMutation.mutate({ ...litterData, id: existingLitter.id }, {
         onSuccess: async () => {
-          await saveKittensIfNeeded(existingLitter.id);
+          try { await saveKittensIfNeeded(existingLitter.id); } catch(error) { if(!(error instanceof RetentionCancelled))toast.error('Kullet er lagret, men kattungene kunne ikke lagres. Prøv igjen.'); return; }
           toast.success('Kull oppdatert');
           navigate(`/litters/${existingLitter.id}`);
         },
@@ -245,7 +257,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
     } else {
       createLitterMutation.mutate(litterData, {
         onSuccess: async (newLitter) => {
-          await saveKittensIfNeeded(newLitter.id);
+          try { await saveKittensIfNeeded(newLitter.id); } catch(error) { if(!(error instanceof RetentionCancelled))toast.error('Kullet er lagret, men kattungene kunne ikke lagres. Åpne kullet for å prøve igjen.'); return; }
           toast.success('Kull opprettet');
           navigate(`/litters/${newLitter.id}`);
         },
@@ -513,8 +525,10 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
             <h3 className="text-sm font-medium">Drektighetsoppfølging</h3>
             
             <div className="space-y-4">
+              <ReproductionFields value={reproduction ?? { ...emptyReproduction, outcome: birthDate ? 'birth' : 'pending' }} onChange={setReproduction} />
+              {!isFoster && <LitterReceiptsEditor images={litterImages} onChange={setLitterImages} litterId={existingLitter?.id} />}
               {/* Show pregnancy calendar if mating date is set */}
-              {matingDateFrom && (
+              {matingDateFrom && followsPregnancy(reproduction) && (
                 <PregnancyCalendar
                   matingDateFrom={matingDateFrom}
                   matingDateTo={matingDateTo}
@@ -673,7 +687,7 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
           <Button type="button" variant="outline" asChild>
             <Link to="/litters">Avbryt</Link>
           </Button>
-          <Button type="submit" disabled={createLitterMutation.isPending || updateLitterMutation.isPending}>
+          <Button type="submit" disabled={preparing || createLitterMutation.isPending || updateLitterMutation.isPending || saveKittensMutation.isPending}>
             {(createLitterMutation.isPending || updateLitterMutation.isPending) && (
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
             )}

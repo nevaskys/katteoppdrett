@@ -938,6 +938,8 @@ export type Database = {
           name: string | null
           notes: string | null
           reserved_by: string | null
+          retained_cat_id: string | null
+          retention_choice: Json | null
           status: string | null
           updated_at: string
           updated_by: string | null
@@ -961,6 +963,8 @@ export type Database = {
           name?: string | null
           notes?: string | null
           reserved_by?: string | null
+          retained_cat_id?: string | null
+          retention_choice?: Json | null
           status?: string | null
           updated_at?: string
           updated_by?: string | null
@@ -983,6 +987,8 @@ export type Database = {
           name?: string | null
           notes?: string | null
           reserved_by?: string | null
+          retained_cat_id?: string | null
+          retention_choice?: Json | null
           status?: string | null
           updated_at?: string
           updated_by?: string | null
@@ -995,6 +1001,13 @@ export type Database = {
             columns: ["litter_id"]
             isOneToOne: false
             referencedRelation: "litters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kittens_retained_cat_id_fkey"
+            columns: ["retained_cat_id"]
+            isOneToOne: false
+            referencedRelation: "cats"
             referencedColumns: ["id"]
           },
         ]
@@ -1062,6 +1075,7 @@ export type Database = {
           pregnancy_notes: string | null
           pregnancy_notes_log: Json | null
           reasoning: string | null
+          reproduction: Json | null
           status: string
           updated_at: string
           updated_by: string | null
@@ -1100,6 +1114,7 @@ export type Database = {
           pregnancy_notes?: string | null
           pregnancy_notes_log?: Json | null
           reasoning?: string | null
+          reproduction?: Json | null
           status?: string
           updated_at?: string
           updated_by?: string | null
@@ -1137,6 +1152,7 @@ export type Database = {
           pregnancy_notes?: string | null
           pregnancy_notes_log?: Json | null
           reasoning?: string | null
+          reproduction?: Json | null
           status?: string
           updated_at?: string
           updated_by?: string | null
@@ -1651,6 +1667,25 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      retained_cat_candidates: {
+        Args: {
+          _birth_date?: string
+          _chip_number?: string
+          _name: string
+          _registration_number?: string
+        }
+        Returns: {
+          color: string
+          date_of_birth: string
+          ems_code: string
+          gender: string
+          id: string
+          name: string
+          registration_number: string
+          updated_at: string
+        }[]
+      }
+      retained_cat_name: { Args: { _name: string }; Returns: string }
       save_shared_judging_result: {
         Args: {
           _cat_id: string

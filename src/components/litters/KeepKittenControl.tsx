@@ -1,3 +1,4 @@
+import { RetentionCancelled } from '@/lib/retainedKittenDecision';
 import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -18,7 +19,10 @@ export function KeepKittenControl({ id, litterId, name, gender, status }: Props)
     queryKey: ['kitten-cat', id],
     enabled: status === 'keeping',
     queryFn: async () => {
-      const { data, error } = await supabase.from('cats').select('id').eq('source_kitten_id', id).maybeSingle();
+      const { data: kitten, error: kittenError } = await supabase.from('kittens').select('retained_cat_id').eq('id',id).maybeSingle();
+      if(kittenError)throw kittenError;
+      const query=supabase.from('cats').select('id');
+      const { data, error } = kitten?.retained_cat_id ? await query.eq('id',kitten.retained_cat_id).maybeSingle() : await query.eq('source_kitten_id',id).maybeSingle();
       if (error) throw error;
       return data;
     },
@@ -37,7 +41,7 @@ export function KeepKittenControl({ id, litterId, name, gender, status }: Props)
       title={!valid ? 'Legg inn navn og kjønn først' : 'I avl i eget oppdrett'}
       onClick={() => keep.mutate({ id, litterId, status: 'keeping' }, {
         onSuccess: ({ catId }) => announceKittenSave(catId, 'Status er lagret', false),
-        onError: () => toast.error('Kunne ikke lagre. Prøv igjen.'),
+        onError: error => { if(!(error instanceof RetentionCancelled))toast.error('Kunne ikke lagre. Prøv igjen.'); },
       })}
     >
       <Cat className="h-4 w-4 mr-1" />{keep.isPending ? 'Lagrer…' : 'Behold til avl'}

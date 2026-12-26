@@ -105,3 +105,11 @@
 
 - [x] Sluttkontroll: 351 tester bestod; nye visninger/innstillinger/sette varsler prøvd med simulerte tjenester på 1280 og 390 px. Ekte kattungeprofil og Oversikt lest uten å endre data.
 - Kontrollavgrensning: ikke prøvd mot ekte lagring av sette varsler og vektinnstillinger; testene av lagring bruker simulerte tjenester. Ny RLS er på, anonym tilgang til vektkonteksten er av og policyene er kontrollert.
+
+## Reproduksjonshistorikk og manuell duplikatkontroll
+- [x] Historiske drektighetsutfall i vanlig kullskjema, delvis spontanabort og fødsel sammen, årsak/epikrise/private dokumenter
+- [x] Reproduksjonshistorikk og statistikk uten å telle ufødte kull; ingen nye oppgaver eller varsler for historikk
+- [x] Bekreftet valg mellom kobling, ny katt og avbryt ved mulige egne duplikater, behold all historikk
+- [x] Tester, tilgangskontroll og kontroll på mobil og stor skjerm; ingen automatisk publisering
+
+Kontroll: 372 tester bestod. Historiske utfall, privat PDF-opplasting/åpning, avbryt/kobling/ny katt og tilgangssperrer prøvd med egne syntetiske poster på 1280 og 390 px; alle prøveposter fjernet og kontrollert som borte. Ingen publisering. Duplikatsperren er aktiv i den delte Lovable Cloud-instansen; valgvinduet kommer til testbrukerne først ved publisering.

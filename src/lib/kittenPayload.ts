@@ -1,3 +1,4 @@
+import type { RetentionChoice } from './retainedKittenDecision';
 /**
  * Builds the database payload for saving a kitten.
  * Only fields the caller actually passed are written, so a form that edits
@@ -6,6 +7,7 @@
 import type { KittenStatus } from './kittenStatus';
 
 export interface KittenPayloadInput {
+  retentionChoice?: RetentionChoice;
   litterId: string;
   name?: string;
   gender?: 'male' | 'female' | null;
@@ -21,6 +23,7 @@ export interface KittenPayloadInput {
 }
 
 export interface KittenRowPayload {
+  retention_choice?: RetentionChoice;
   litter_id: string;
   name?: string | null;
   gender?: string | null;
@@ -38,6 +41,7 @@ export interface KittenRowPayload {
 
 export function kittenToDb(kitten: KittenPayloadInput): KittenRowPayload {
   const row: KittenRowPayload = { litter_id: kitten.litterId };
+  if (kitten.retentionChoice !== undefined) row.retention_choice = kitten.retentionChoice;
   if (kitten.name !== undefined) row.name = kitten.name || null;
   if (kitten.gender !== undefined) row.gender = kitten.gender || null;
   if (kitten.color !== undefined) row.color = kitten.color || null;

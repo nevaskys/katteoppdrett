@@ -1,3 +1,5 @@
+import { receiptIsPdf } from '@/lib/receiptPaths';
+import { reproductionLabel, followsPregnancy } from '@/lib/reproduction';
 import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { InsuranceSection } from '@/components/insurance/InsuranceSection';
 import { useEnteredBy } from '@/hooks/useFoster';
@@ -6,7 +8,7 @@ import { OwnerSummaryButton } from '@/components/summary/OwnerSummaryButton';
 import { useKittenDeaths } from '@/hooks/useKittenDeaths';
 import { kittenCountLabel } from '@/lib/kittenCounts';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Edit, Trash2, Loader2, CheckCircle, ArrowRight, Baby, BookOpen, Cat } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Loader2, CheckCircle, ArrowRight, Baby, BookOpen, Cat, FileText } from 'lucide-react';
 import { useLitterById, useDeleteLitterNew, useUpdateLitterStatus } from '@/hooks/useLittersNew';
 import { useCats, useCat } from '@/hooks/useCats';
 import { useReceiptUrls } from '@/hooks/useReceiptUrls';
@@ -127,7 +129,7 @@ export default function LitterDetail() {
   };
 
   const currentStatusIndex = STATUS_FLOW.indexOf(litter.status);
-  const nextStatus = currentStatusIndex < STATUS_FLOW.length - 1 
+  const nextStatus = litter.reproduction && !followsPregnancy(litter.reproduction) ? null : currentStatusIndex < STATUS_FLOW.length - 1
     ? STATUS_FLOW[currentStatusIndex + 1] 
     : null;
 
@@ -183,6 +185,14 @@ export default function LitterDetail() {
         </AlertDialog>}
       </div>
 
+      {litter.reproduction && <section className="bg-card border rounded-lg p-6 space-y-3" aria-label="Reproduksjonshistorikk">
+        <h2 className="text-lg font-semibold">Drektighet og utfall</h2>
+        <p className="font-medium">{reproductionLabel(litter.reproduction)}</p>
+        {litter.reproduction.deadFetuses !== null && <p>Døde fostre: {litter.reproduction.deadFetuses}</p>}
+        {litter.reproduction.cause && <div><h3 className="text-sm font-medium">Eventuell årsak</h3><p className="whitespace-pre-wrap break-words">{litter.reproduction.cause}</p></div>}
+        {litter.reproduction.veterinaryNotes && <div><h3 className="text-sm font-medium">Veterinæroppfølging / epikrise</h3><p className="whitespace-pre-wrap break-words">{litter.reproduction.veterinaryNotes}</p></div>}
+        {litter.reproduction.historical && <p className="text-sm text-muted-foreground">Historisk registrering. Ingen nye drektighetsvarsler eller oppgaver.</p>}
+      </section>}
       {/* Parents */}
       <div className="bg-card border rounded-lg min-w-0">
           <ParentImages
@@ -193,7 +203,7 @@ export default function LitterDetail() {
       </div>
 
       {/* Days until birth banner for pending litters */}
-      {litter.status === 'pending' && daysUntilBirth !== null && daysUntilBirth > 0 && (
+      {litter.status === 'pending' && followsPregnancy(litter.reproduction) && daysUntilBirth !== null && daysUntilBirth > 0 && (
         <div className={`rounded-lg p-4 flex items-center gap-3 ${
           daysUntilBirth <= 7 
             ? 'bg-pink-100 dark:bg-pink-900/30 border border-pink-200 dark:border-pink-800' 
@@ -214,21 +224,21 @@ export default function LitterDetail() {
       )}
 
       {/* Inline mating dates for pending litters */}
-      {litter.status === 'pending' && (
+      {litter.status === 'pending' && followsPregnancy(litter.reproduction) && (
         <InlineMatingDates litter={litter} />
       )}
 
       {/* Birth guide and the next step belong together. */}
-      {(litter.status === 'pending' || nextStatus) && (
+      {(litter.status === 'pending' && followsPregnancy(litter.reproduction) || nextStatus) && (
         <div className="bg-card border rounded-lg p-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            {litter.status === 'pending' && <Button size="sm" className="min-h-11" asChild>
+            {litter.status === 'pending' && followsPregnancy(litter.reproduction) && <Button size="sm" className="min-h-11" asChild>
               <Link to={`/litters/${litter.id}/birth`}>
                 <Baby className="h-4 w-4 mr-2" />
                 Fødselsmodus
               </Link>
             </Button>}
-            {litter.status === 'pending' && <Dialog>
+            {litter.status === 'pending' && followsPregnancy(litter.reproduction) && <Dialog>
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm">
                   <BookOpen className="h-4 w-4 mr-2" />
@@ -328,7 +338,7 @@ export default function LitterDetail() {
               </div>
             )}
             {/* Show expected date for pending, birth date for active/completed */}
-            {litter.status === 'pending' && litter.expectedDate && (
+            {litter.status === 'pending' && followsPregnancy(litter.reproduction) && litter.expectedDate && (
               <div>
                 <dt className="text-muted-foreground">Forventet fødsel</dt>
                 <dd className="font-medium">{format(new Date(litter.expectedDate), 'd. MMM yyyy', { locale: nb })}</dd>
@@ -363,7 +373,7 @@ export default function LitterDetail() {
       {!isFoster && <LitterCosts litterId={litter.id} litterName={litter.name} />}
 
       {/* Pregnancy Calendar - show for pending status */}
-      {(litter.status === 'pending' || litter.status === 'active') && (litter.matingDateFrom || litter.matingDate) && (
+      {followsPregnancy(litter.reproduction) && (litter.status === 'pending' || litter.status === 'active') && (litter.matingDateFrom || litter.matingDate) && (
         <PregnancyCalendar
           matingDateFrom={litter.matingDateFrom || litter.matingDate!}
           matingDateTo={litter.matingDateTo}
@@ -488,11 +498,7 @@ export default function LitterDetail() {
                 rel="noopener noreferrer"
                 className="block"
               >
-                <img
-                  src={receiptUrls[url]}
-                  alt={`Kvittering ${index + 1}`}
-                  className="w-full h-24 object-cover rounded-md border hover:opacity-80 transition-opacity"
-                />
+                {receiptIsPdf(url) ? <span className="flex h-24 flex-col items-center justify-center gap-2 rounded-md border text-sm"><FileText className="h-6 w-6" />Åpne PDF {index + 1}</span> : <img src={receiptUrls[url]} alt={`Kvittering ${index + 1}`} className="w-full h-24 object-cover rounded-md border hover:opacity-80 transition-opacity" />}
               </a>
             ))}
           </div>

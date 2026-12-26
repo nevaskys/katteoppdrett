@@ -100,3 +100,13 @@ describe('mating log', () => {
     expect(mother.summary).toEqual({ total: 1, successful: 1, notPregnant: 0, pending: 0 });
   });
 });
+
+
+it('links an unsuccessful logged mating to its historical outcome once, with no possible upcoming litter',()=>{
+ const historical={id:'history',litterId:'history',name:'Historisk',partnerCatId:'quincy',partnerName:'Quincy',dateFrom:'2025-01-01',dateTo:null,birthDate:null,asMother:true,reproduction:{historical:true,confirmed:false,outcome:'not_pregnant'}};
+ const attempt=row({id:'a',cat_id:'mother',partner_cat_id:'quincy',mating_date:'2025-01-01',result:'not_pregnant'});
+ const result=mergeLitterMatings([attempt],[historical],'mother');
+ expect(result.summary).toEqual({total:1,successful:0,notPregnant:1,pending:0});
+ expect(result.linked.a.id).toBe('history');
+ expect(possibleLitterMatings([attempt],[{id:'mother',gender:'female'}],[{id:'history',name:'Historisk',motherId:'mother',matingDateFrom:'2025-01-01',reproduction:historical.reproduction}])).toEqual([]);
+});

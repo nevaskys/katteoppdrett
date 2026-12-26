@@ -1,3 +1,4 @@
+import { countsAsBorn, parseReproduction } from '@/lib/reproduction';
 import { parseBirthLog } from '@/lib/birthLog';
 import { kittenWeightMilestones } from '@/lib/kittenWeightMetrics';
 import type { LoggedWeight } from '@/lib/weightNote';
@@ -25,7 +26,7 @@ export default function LitterStats() {
     queryKey: ['litter-stats'],
     queryFn: async () => {
       const [l, k, c] = await Promise.all([
-        supabase.from('litters').select('id,name,notes,mother_id,birth_date,mating_date,mating_date_from,mating_date_to,kitten_count,birth_log'),
+        supabase.from('litters').select('id,name,notes,mother_id,birth_date,mating_date,mating_date_from,mating_date_to,kitten_count,birth_log,reproduction'),
         (async () => {
           const rows = []; let offset=0;
           for (;;) {
@@ -48,7 +49,8 @@ export default function LitterStats() {
     return <div className="flex justify-center h-64 items-center"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>;
   }
 
-  const born = data.litters.filter(l => l.birth_date || (l.kitten_count ?? 0) > 0);
+  const born = data.litters.filter(l => countsAsBorn(l.reproduction, l.birth_date, l.kitten_count, data.kittens.filter(k => k.litter_id === l.id).length, true));
+  const histories = data.litters.filter(l => parseReproduction(l.reproduction));
   const kittensOf = (id: string) => data.kittens.filter(k => k.litter_id === id);
   const countsOf = (l: typeof born[number]) => kittenCounts(kittensOf(l.id).length || l.kitten_count || 0, kittensOf(l.id).filter(isDeadKitten).length);
   const sizeOf = (l: typeof born[number]) => countsOf(l).living;
@@ -120,6 +122,17 @@ export default function LitterStats() {
         <Stat label="Hanner / hunner" value={`${livingKittens.filter(k => k.gender === 'male').length} / ${livingKittens.filter(k => k.gender === 'female').length}`} />
         <Stat label="Snitt fødselsvekt" value={weights.length ? `${Math.round(avg(weights)!)} g` : '–'} />
       </div>
+      <Card><CardHeader><CardTitle className="text-base">Paringer og drektigheter</CardTitle></CardHeader><CardContent>
+        <p className="text-sm text-muted-foreground mb-3">Registrerte utfall fra kullskjemaet, også historiske. Kull uten fødte kattunger teller ikke under Fødte kull.</p>
+        <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">{[
+          ['Registrerte drektighetsforløp', histories.length],
+          ['Drektighet bekreftet', histories.filter(l => parseReproduction(l.reproduction)?.confirmed).length],
+          ['Ikke drektig', histories.filter(l => parseReproduction(l.reproduction)?.outcome === 'not_pregnant').length],
+          ['Spontanabort – hele kullet', histories.filter(l => parseReproduction(l.reproduction)?.outcome === 'miscarriage_all').length],
+          ['Spontanabort – deler av kullet', histories.filter(l => parseReproduction(l.reproduction)?.partialMiscarriage).length],
+          ['Ukjent utfall', histories.filter(l => parseReproduction(l.reproduction)?.outcome === 'unknown').length],
+        ].map(([label,value]) => <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-semibold">{value}</dd></div>)}</dl>
+      </CardContent></Card>
       <Card><CardHeader><CardTitle className="text-base">Vektmilepæler</CardTitle></CardHeader><CardContent className="space-y-3">
         <p className="text-xs text-muted-foreground">Dato og alder ved første registrerte veiing som nådde hver milepæl. Manglende veiedager fylles ikke inn.</p>
         {born.map(l=>{const milestones=kittensOf(l.id).flatMap(k=>kittenWeightMilestones({...k,weight_log:k.weight_log as unknown as LoggedWeight[]},l.birth_date,parseBirthLog(l.birth_log).kittens.find(e=>e.kittenId===k.id)?.bornAt).map(m=>({k,m})));return milestones.length>0?<div key={l.id}><Link to={`/litters/${l.id}/kittens`} className="font-medium text-primary underline">Kull {l.name}</Link><ul className="mt-1 space-y-1 text-sm">{milestones.map(({k,m})=><li key={`${k.id}-${m.label}`}><Link to={`/litters/${l.id}/kittens?kitten=${k.id}`} className="text-primary underline">{k.name||'Kattunge'}</Link> · {m.label} · {m.weighing.date.split('-').reverse().join('.')}{m.ageDays===null?'':` · ${m.ageDays} døgn`}</li>)}</ul></div>:null;})}

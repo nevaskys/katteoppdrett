@@ -14,3 +14,6 @@ export function receiptPath(value: string): string | null {
   const path = value.slice(at + marker.length).split('?')[0];
   return path ? decodeURIComponent(path) : null;
 }
+
+/** PDF attachments keep their suffix in a private storage path. */
+export function receiptIsPdf(value: string): boolean { return /\.pdf(?:[?#]|$)/i.test(value) || value.startsWith('data:application/pdf'); }

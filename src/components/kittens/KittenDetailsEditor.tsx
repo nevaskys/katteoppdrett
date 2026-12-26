@@ -1,3 +1,4 @@
+import { RetentionCancelled } from '@/lib/retainedKittenDecision';
 import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { PrivacyHint } from '@/components/PrivacyHint';
 import { useState } from 'react';
@@ -58,7 +59,7 @@ export function KittenDetailsEditor({ kitten }: { kitten: DbKitten }) {
       },
       {
         onSuccess: ({ catId }) => { announceKittenSave(catId, 'Kattungen er lagret', isFoster); setOpen(false); },
-        onError: () => toast.error('Kunne ikke lagre. Prøv igjen.'),
+        onError: error => { if(!(error instanceof RetentionCancelled))toast.error('Kunne ikke lagre. Prøv igjen.'); },
       },
     );
   };
@@ -98,7 +99,7 @@ export function KittenDetailsEditor({ kitten }: { kitten: DbKitten }) {
             </Select>
           </div>
           {form.status === 'keeping' && !isFoster && (
-            <p className="text-xs text-muted-foreground sm:col-span-2">Kattungen legges automatisk til blant dine katter.</p>
+            <p className="text-xs text-muted-foreground sm:col-span-2">Vi kontrollerer først om kattungen finnes blant dine egne katter. Du bekrefter eventuell sammenkobling.</p>
           )}
           <div className="space-y-2">
             <Label htmlFor="kitten-color-code">Fargekode</Label>

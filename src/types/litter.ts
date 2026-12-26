@@ -1,3 +1,4 @@
+import type { Reproduction } from '@/lib/reproduction';
 import type { BirthLog } from '@/lib/birthLog';
 export type LitterStatus = 'planned' | 'pending' | 'active' | 'completed';
 
@@ -19,6 +20,8 @@ export interface Litter {
   name: string;
   status: LitterStatus;
   
+  reproduction?: Reproduction | null;
+
   // Parents
   motherId: string | null;
   fatherId: string | null;

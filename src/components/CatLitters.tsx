@@ -1,3 +1,4 @@
+import { reproductionLabel } from '@/lib/reproduction';
 import { isDeadKitten, kittenCountLabel } from '@/lib/kittenCounts';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -45,7 +46,7 @@ export function CatLitters({ catId, isMale }: Props) {
       const [ownResult, studResult] = await Promise.all([
         supabase
           .from('litters')
-          .select('id, name, status, birth_date, expected_date, mating_date, kitten_count, mother_id, father_id, external_father_name, mother:mother_id(name), father:father_id(name)')
+          .select('id, name, status, reproduction, birth_date, expected_date, mating_date, kitten_count, mother_id, father_id, external_father_name, mother:mother_id(name), father:father_id(name)')
           .or(`mother_id.eq.${catId},father_id.eq.${catId}`),
         supabase
           .from('stud_litters')
@@ -156,6 +157,7 @@ export function CatLitters({ catId, isMale }: Props) {
                   <Baby className="h-4 w-4 text-primary shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="font-medium truncate">{l.name}</div>
+                    {l.reproduction && <p className="text-xs text-muted-foreground break-words">{reproductionLabel(l.reproduction)}</p>}
                     <div className="text-xs text-muted-foreground truncate">
                       {[fmt(l.birth_date || l.expected_date || l.mating_date), partner && `med ${partner}`, kittenCountLabel(lk.length || l.kitten_count || 0, lk.filter(isDeadKitten).length, 'kattunger')].filter(Boolean).join(' · ')}
                     </div>

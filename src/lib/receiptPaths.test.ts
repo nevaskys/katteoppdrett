@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { receiptPath } from './receiptPaths';
+import { receiptPath, receiptIsPdf } from './receiptPaths';
 
 describe('receiptPath', () => {
   it('keeps a stored path as it is', () => {
@@ -17,4 +17,10 @@ describe('receiptPath', () => {
     expect(receiptPath('data:image/png;base64,AAA')).toBeNull();
     expect(receiptPath('')).toBeNull();
   });
+});
+
+it('recognizes private PDF paths and old signed PDFs without treating photos as PDF',()=>{
+ expect(receiptIsPdf('user/epikrise.PDF')).toBe(true);
+ expect(receiptIsPdf('https://example.test/epikrise.pdf?token=test')).toBe(true);
+ expect(receiptIsPdf('user/image.png')).toBe(false);
 });

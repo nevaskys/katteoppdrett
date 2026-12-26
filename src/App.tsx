@@ -1,3 +1,4 @@
+import { RetainedKittenDialog } from '@/components/kittens/RetainedKittenDialog';
 import { FosterGate } from '@/components/FosterGate';
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -41,6 +42,7 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
+      <RetainedKittenDialog />
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />

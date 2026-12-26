@@ -1,3 +1,5 @@
+import { prepareKittenRetention } from '@/lib/prepareKittenRetention';
+import type { RetentionChoice } from '@/lib/retainedKittenDecision';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { ComplicationType } from '@/components/litters/KittenComplicationTag';
@@ -18,6 +20,7 @@ export interface WeightEntry {
 
 export interface DbKitten {
   id: string;
+  retained_cat_id?: string | null;
   litter_id: string;
   name: string | null;
   gender: string | null;
@@ -38,6 +41,7 @@ export interface DbKitten {
 }
 
 export interface KittenInput {
+  retentionChoice?: RetentionChoice;
   /** A saved kitten; it is updated, and stays removed if someone removed it meanwhile. */
   id?: string;
   /** A kitten not saved yet; inserted with this id, so saving again does not add it twice. */
@@ -133,6 +137,9 @@ export function useSaveKittens() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
       
+      // All duplicate decisions precede deletes, counts or writes.
+      const prepared = [];
+      for (const kitten of kittens) prepared.push(await prepareKittenRetention({ ...kitten, litterId }));
       // Get existing kittens for this litter
       const { data: existingKittens, error: fetchError } = await supabase
         .from('kittens')
@@ -162,7 +169,7 @@ export function useSaveKittens() {
       }
       
       let added = 0;
-      for (const kitten of kittens) {
+      for (const kitten of prepared) {
         const kittenData = kittenToDb({ ...kitten, litterId });
         // A saved kitten that is gone now was removed elsewhere and is not brought back.
         if (kitten.id && !existingIds.has(kitten.id)) continue;
@@ -210,11 +217,16 @@ export function useUpdateKitten() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, ...fields }: KittenPayloadInput & { id: string }) => {
-      const { error } = await supabase.from('kittens').update(kittenToDb(fields)).eq('id', id);
+      const prepared = await prepareKittenRetention({ id, ...fields });
+      const { error } = await supabase.from('kittens').update(kittenToDb(prepared)).eq('id', id);
       if (error) throw error;
       if (fields.status !== 'keeping' || fields.complicationType) return { catId: undefined };
       // The database adds the cat; only finding it shows that it did. The kitten is saved either way.
-      const { data: cat } = await supabase.from('cats').select('id').eq('source_kitten_id', id).maybeSingle();
+      const { data: kitten, error: readError } = await supabase.from('kittens').select('retained_cat_id').eq('id', id).maybeSingle();
+      if (readError) throw readError;
+      const query = supabase.from('cats').select('id');
+      const { data: cat, error: catError } = kitten?.retained_cat_id ? await query.eq('id', kitten.retained_cat_id).maybeSingle() : await query.eq('source_kitten_id', id).maybeSingle();
+      if (catError) throw catError;
       return { catId: cat?.id ?? null };
     },
     onSuccess: () => {

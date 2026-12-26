@@ -1,3 +1,4 @@
+import { followsPregnancy, parseReproduction } from './reproduction';
 import { addDays, format, isValid, parseISO } from 'date-fns';
 import { DELIVERY_DAYS, NRR_DEADLINE_DAYS } from './litterSchedule';
 
@@ -71,6 +72,7 @@ export interface PossibleLitterRecord {
   matingDateFrom?: string | null;
   matingDateTo?: string | null;
   birthDate?: string | null;
+  reproduction?: unknown;
 }
 
 export function possibleLitterMatings(rows: MatingRow[], cats: { id: string; gender: string }[], litters: PossibleLitterRecord[] = []) {
@@ -81,7 +83,7 @@ export function possibleLitterMatings(rows: MatingRow[], cats: { id: string; gen
     const registered = litters.filter((l) => l.motherId === mother.id).map((l): LitterMating => ({
       id: l.id, litterId: l.id, name: l.name, partnerCatId: l.fatherId ?? null, partnerName: '',
       dateFrom: l.matingDateFrom || l.matingDate || null, dateTo: l.matingDateTo || null,
-      birthDate: l.birthDate || null, asMother: true,
+      birthDate: l.birthDate || null, asMother: true, reproduction: l.reproduction,
     }));
     if (mergeLitterMatings([row], registered, mother.id).linked[row.id]) return [];
     return [{ row, motherId: mother.id }];
@@ -112,6 +114,7 @@ export interface LitterMating {
   birthDate: string | null;
   /** The viewed cat is the mother: she has one litter per pregnancy, so the dates alone identify the mating. */
   asMother?: boolean;
+  reproduction?: unknown;
 }
 
 /** Titles and country prefixes vary between entries, so one name may contain the other. */
@@ -124,7 +127,7 @@ const dayNumber = (iso: string) => Math.round(Date.parse(`${iso}T00:00:00Z`) / 8
 
 /** True when a logged mating and a litter are the same mating: same partner, dates that fit. */
 function sameMating(row: MatingRow, litter: LitterMating, viewedCatId: string) {
-  if (row.result === 'not_pregnant' || !row.mating_date) return false;
+  if ((row.result === 'not_pregnant' && !litter.reproduction) || !row.mating_date) return false;
   const rowPartnerId = row.cat_id === viewedCatId ? row.partner_cat_id : row.cat_id;
   const samePartner = rowPartnerId && litter.partnerCatId
     ? rowPartnerId === litter.partnerCatId
@@ -144,19 +147,20 @@ export function mergeLitterMatings(rows: MatingRow[], litters: LitterMating[], v
   const linked: Record<string, LitterMating> = {};
   const extra: LitterMating[] = [];
   for (const litter of litters) {
-    if (!litter.birthDate && !litter.dateFrom) continue;
+    if (!litter.birthDate && !litter.dateFrom && !litter.reproduction) continue;
     const match = rows.find((row) => !linked[row.id] && sameMating(row, litter, viewedCatId));
     if (match) linked[match.id] = litter; else extra.push(litter);
   }
-  const successful = rows.filter((r) => r.result === 'pregnant' || linked[r.id]).length + extra.length;
+  const countsPregnancy = (l: LitterMating) => { const r = parseReproduction(l.reproduction); return !r || r.confirmed || r.partialMiscarriage || r.outcome === 'birth' || r.outcome === 'miscarriage_all'; };
+  const successful = rows.filter((r) => linked[r.id] ? countsPregnancy(linked[r.id]) : r.result === 'pregnant').length + extra.filter(countsPregnancy).length;
   return {
     linked,
     extra,
     summary: {
       total: rows.length + extra.length,
       successful,
-      notPregnant: rows.filter((r) => r.result === 'not_pregnant').length,
-      pending: rows.filter((r) => r.result === 'pending' && !linked[r.id]).length,
+      notPregnant: rows.filter((r) => linked[r.id] ? parseReproduction(linked[r.id].reproduction)?.outcome === 'not_pregnant' : r.result === 'not_pregnant').length + extra.filter(l => parseReproduction(l.reproduction)?.outcome === 'not_pregnant').length,
+      pending: rows.filter((r) => r.result === 'pending' && !linked[r.id]).length + extra.filter(l => l.reproduction && followsPregnancy(l.reproduction)).length,
     },
   };
 }

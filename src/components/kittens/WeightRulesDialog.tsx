@@ -36,9 +36,8 @@ export function WeightRulesDialog({scope,id,litterId}:{scope:'litter'|'kitten';i
   </fieldset>;
  })}
  <div className="space-y-2 text-xs text-muted-foreground">
-  <p>Når du bruker både gram og prosent, velger du når det skal varsles om for liten vektøkning:</p>
-  <p><strong>OG:</strong> Du får varsel bare når vektøkningen er lavere enn både gramgrensen og prosentgrensen.</p>
-  <p><strong>ELLER:</strong> Du får varsel når vektøkningen er lavere enn én av grensene eller begge.</p>
+  <p>Velg «Bruk gram» eller «Bruk prosent», og skriv inn den minste vektøkningen du ønsker. De valgte grensene brukes til å varsle om for liten vektøkning på Oversikt.</p>
+  <p>Hvis du bruker både gram og prosent, vises et ekstra valg for når varselet skal komme: når økningen er under begge grensene, eller når den er under minst én av dem.</p>
   <p>Fra kattungen er fire uker, sammenlignes vekten med en tidligere veiing omtrent én uke tilbake.</p>
   <p>Grensene er kun veiledende. De er ikke kontrollert og godkjent av veterinær.</p>
  </div>

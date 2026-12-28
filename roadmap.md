@@ -3,6 +3,7 @@
 ## Tydeligere forklaring av vektgrenser
 - [x] Forenkle teksten om OG, ELLER og ukesveiing uten å endre beregninger
 - [x] Kontrollere endringen: byggkontroll OK, ingen endringer i beregningene
+- [x] Tilpasse forklaringen til «Bruk gram» og «Bruk prosent», uten å omtale OG og ELLER som egne innstillinger
 
 ## Helse og kattungevekter
 - [x] Helsetester / vaksiner og dato med alder i uker

@@ -33,6 +33,7 @@ import { KittenWeightTracker } from '@/components/litters/KittenWeightTracker';
 import { KittenNoteImport } from '@/components/litters/KittenNoteImport';
 import { ParentImages } from '@/components/litters/ParentImages';
 import { LitterMotherWeight } from '@/components/litters/LitterMotherWeight';
+import { LitterWeightOverview } from '@/components/litters/LitterWeightOverview';
 import { MatingDatesEditor } from '@/components/litters/MatingDatesEditor';
 import { InlineMatingDates } from '@/components/litters/InlineMatingDates';
 import { BirthGuide } from '@/components/litters/BirthGuide';
@@ -363,7 +364,8 @@ export default function LitterDetail() {
               </div>
             )}
           </dl>
-          <LitterMotherWeight litter={litter} />
+          <LitterWeightOverview litter={litter} />
+          <LitterMotherWeight litter={litter} compact />
         </div>
       </div>
 

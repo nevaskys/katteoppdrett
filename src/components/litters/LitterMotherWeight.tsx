@@ -2,7 +2,7 @@ import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { format } from 'date-fns';
-import { Scale } from 'lucide-react';
+import { ChevronDown, Scale } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -15,11 +15,29 @@ import { deleteCatWeight, useCatWeightEntries, useRefreshCatWeights, writeCatWei
 import { SharedCatWeight } from '@/lib/sharedCatWeights';
 import { MotherWeightCurve } from './MotherWeightCurve';
 
-export function LitterMotherWeight({ litter }: { litter: Litter }) {
-  return litter.motherId ? <SharedMotherWeight litter={litter} /> : <LegacyMotherWeight litter={litter} />;
+export function LitterMotherWeight({ litter, compact = false }: { litter: Litter; compact?: boolean }) {
+  return litter.motherId ? <SharedMotherWeight litter={litter} compact={compact} /> : <LegacyMotherWeight litter={litter} compact={compact} />;
 }
 
-function SharedMotherWeight({ litter }: { litter: Litter }) {
+function MotherWeightContainer({ compact, summary, children }: { compact: boolean; summary: string; children: React.ReactNode }) {
+  if (!compact) {
+    return <section className="bg-card border rounded-lg p-4 min-w-0" aria-label="Vekt på mor">{children}</section>;
+  }
+  return (
+    <details className="group rounded-lg border bg-card/50 px-4 py-2 min-w-0" aria-label="Vekt på mor">
+      <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 text-sm text-muted-foreground hover:text-foreground">
+        <span className="flex items-center gap-2 min-w-0">
+          <Scale className="h-4 w-4 shrink-0" />
+          <span className="truncate">Vekt på mor · {summary}</span>
+        </span>
+        <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="pt-3 pb-2">{children}</div>
+    </details>
+  );
+}
+
+function SharedMotherWeight({ litter, compact }: { litter: Litter; compact: boolean }) {
   const { isFoster } = useFosterAccess();
   const { data: rows = [], isLoading, isError, refetch } = useCatWeightEntries(litter.motherId);
   const refresh = useRefreshCatWeights();
@@ -44,9 +62,15 @@ function SharedMotherWeight({ litter }: { litter: Litter }) {
     onSuccess: () => { refresh(); setDraft(null); toast.success('Vekt på mor lagret'); },
     onError: () => { refresh(); toast.error('Kunne ikke lagre hele vektloggen. Kontroller registreringene før du prøver igjen.'); },
   });
+  const summary = isLoading
+    ? 'henter…'
+    : latest
+      ? `${latest.weight.toLocaleString('nb-NO')} g (${format(new Date(`${latest.date}T12:00:00`), 'dd.MM.yyyy')})`
+      : 'ingen veiinger ennå';
+
   return (
-    <section className="bg-card border rounded-lg p-4 min-w-0" aria-label="Vekt på mor">
-      <h2 className="text-lg font-semibold flex items-center gap-2"><Scale className="h-5 w-5 text-muted-foreground" />Vekt på mor</h2>
+    <MotherWeightContainer compact={compact} summary={summary}>
+      {!compact && <h2 className="text-lg font-semibold flex items-center gap-2"><Scale className="h-5 w-5 text-muted-foreground" />Vekt på mor</h2>}
       <p className="text-sm text-muted-foreground mt-1">Samme vektlogg vises på katten og kullene hennes.</p>
       {isLoading ? <p className="my-3 text-sm text-muted-foreground">Henter vektloggen…</p> : isError ? <div className="my-3"><p className="text-sm text-destructive">Kunne ikke hente vektloggen.</p><Button type="button" variant="outline" onClick={() => refetch()}>Prøv igjen</Button></div> : latest ? (
         <div className="my-3">
@@ -66,20 +90,23 @@ function SharedMotherWeight({ litter }: { litter: Litter }) {
           <DialogFooter><Button type="button" variant="outline" disabled={save.isPending} onClick={() => setDraft(null)}>Avbryt</Button><Button type="button" disabled={save.isPending} onClick={() => save.mutate()}>{save.isPending ? 'Lagrer…' : 'Lagre'}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
-    </section>
+    </MotherWeightContainer>
   );
 }
 
-function LegacyMotherWeight({ litter }: { litter: Litter }) {
+function LegacyMotherWeight({ litter, compact }: { litter: Litter; compact: boolean }) {
   const { isFoster } = useFosterAccess();
   const [draft, setDraft] = useState<MotherWeightEntry[] | null>(null);
   const update = useUpdateLitterNew();
   const entries = [...(litter.motherWeightLog ?? [])].sort((a, b) => b.date.localeCompare(a.date));
   const latest = entries[0];
+  const summary = latest
+    ? `${latest.weight.toLocaleString('nb-NO')} g (${format(new Date(`${latest.date}T12:00:00`), 'dd.MM.yyyy')})`
+    : 'ingen veiinger ennå';
 
   return (
-    <section className="bg-card border rounded-lg p-4 min-w-0" aria-label="Vekt på mor">
-      <h2 className="text-lg font-semibold flex items-center gap-2"><Scale className="h-5 w-5 text-muted-foreground" />Vekt på mor</h2>
+    <MotherWeightContainer compact={compact} summary={summary}>
+      {!compact && <h2 className="text-lg font-semibold flex items-center gap-2"><Scale className="h-5 w-5 text-muted-foreground" />Vekt på mor</h2>}
       <p className="text-sm text-muted-foreground mt-1">Følg vekten under drektighet og dieperioden.</p>
       {latest ? (
         <div className="my-3">
@@ -110,6 +137,6 @@ function LegacyMotherWeight({ litter }: { litter: Litter }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </section>
+    </MotherWeightContainer>
   );
 }

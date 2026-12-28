@@ -205,7 +205,7 @@ export function CatMatingLog({ catId, isMale }: Props) {
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium break-words">{litter.partnerName ? `Med ${litter.partnerName}` : 'Ukjent partner'}</span>
-                      <Badge>{litter.reproduction ? reproductionLabel(litter.reproduction) : litter.birthDate ? 'Kull født' : 'Drektig'}</Badge>
+                      <Badge>{litter.reproduction ? reproductionLabel(litter.reproduction, litter.birthDate, 'Kull født') : litter.birthDate ? 'Kull født' : 'Drektig'}</Badge>
                     </div>
                     <div className="text-xs text-muted-foreground break-words">{[when && `Paret ${when}`, `${litter.name}${litter.birthDate ? ` · født ${fmt(litter.birthDate)}` : ''}`].filter(Boolean).join(' · ')}</div>
                   </div>
@@ -227,7 +227,7 @@ export function CatMatingLog({ catId, isMale }: Props) {
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium break-words">{partner ? `Med ${partner}` : 'Ukjent partner'}</span>
-                      <Badge variant={born ? 'default' : resultVariant[r.result]}>{born?.reproduction ? reproductionLabel(born.reproduction) : born?.birthDate ? 'Kull født' : born ? 'Drektig' : r.reproduction ? reproductionLabel(r.reproduction) : MATING_RESULT_LABEL[r.result]}</Badge>
+                      <Badge variant={born ? 'default' : resultVariant[r.result]}>{born?.reproduction ? reproductionLabel(born.reproduction, born.birthDate, 'Kull født') : born?.birthDate ? 'Kull født' : born ? 'Drektig' : r.reproduction ? reproductionLabel(r.reproduction) : MATING_RESULT_LABEL[r.result]}</Badge>
                     </div>
                     <div className="text-xs text-muted-foreground">{dates || 'Uten dato'}</div>
                     {born && (born.litterId

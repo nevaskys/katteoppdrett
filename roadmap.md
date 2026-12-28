@@ -122,3 +122,10 @@ Kontroll: 372 tester bestod. Historiske utfall, privat PDF-opplasting/åpning, a
 - [ ] Veterinærfaglig kvalitetssikring før kommersiell lansering
 
 Kontroll: alle 390 tester bestod. Ekte lagring av egne prøveposter, OG/ELLER, arv, tilbakestilling, ukesutvikling, bortfall av varsler og bevart historikk prøvd på 1280 og 390 px. Anonym historikklesing og -skriving avvist; prøveposter og tilhørende historikk ryddet etter opprettede ID-er. Ny varselhistorikk registreres ved vurdering på Oversikt og før/etter endrede grenser; eldre varsler rekonstrueres ikke automatisk. Ingen publisering.
+
+## Project monitoring – fødselsutfall og avslutning
+- [x] Født kull erstatter avventende utfall i visning og alle fødselslagringer, uten å miste historikk
+- [x] Fødsel tillater å avslutte aktivt kull; historiske/lukkede utfall får fortsatt ingen nye steg
+- [x] Regresjonstester og kontroll av lagring, paringslogg og avslutning i appen
+
+Kontroll: begge funn gjenskapt før retting. Alle 396 tester bestod. Fødselsdato, fødselsmodus, eldre avventende rader, mors paringslogg, delvis spontanabort, bevarte notater og avslutning prøvd med syntetiske poster; mobil og stor skjerm kontrollert, prøveposter slettet etter ID. Ingen publisering. Lovable Cloud normaliserer avventende utfall ved fødsel på nye lagringer; eksisterende rader vises riktig uten masseendring.

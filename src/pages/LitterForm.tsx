@@ -1,7 +1,7 @@
 import { prepareKittenRetention } from '@/lib/prepareKittenRetention';
 import { RetentionCancelled } from '@/lib/retainedKittenDecision';
 import { ReproductionFields } from '@/components/litters/ReproductionFields';
-import { emptyReproduction, followsPregnancy, type Reproduction } from '@/lib/reproduction';
+import { emptyReproduction, followsPregnancy, reproductionForBirth, type Reproduction } from '@/lib/reproduction';
 import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { PrivacyHint } from '@/components/PrivacyHint';
 import { useState } from 'react';
@@ -188,10 +188,11 @@ function LoadedLitterForm({ existingLitter, cats, existingKittens }: LoadedLitte
     }
     // An existing list may become empty when the last kitten is explicitly removed.
     const savesKittenList = kittensData.length > 0 || loadedIds.size > 0;
+    const savedReproduction = reproductionForBirth(reproduction, data.birthDate);
     const litterData = {
       name: data.name,
-      status: reproduction && (!followsPregnancy(reproduction) && reproduction.outcome !== 'birth' || reproduction.historical) ? 'completed' as LitterStatus : reproduction?.outcome === 'birth' && ['planned','pending'].includes(data.status) ? 'active' as LitterStatus : data.status as LitterStatus,
-      reproduction,
+      status: savedReproduction && (!followsPregnancy(savedReproduction) && savedReproduction.outcome !== 'birth' || savedReproduction.historical) ? 'completed' as LitterStatus : savedReproduction?.outcome === 'birth' && ['planned','pending'].includes(data.status) ? 'active' as LitterStatus : data.status as LitterStatus,
+      reproduction: savedReproduction,
       motherId: data.motherId || null,
       fatherId: data.fatherId || null,
       externalFatherName: data.externalFatherName || null,

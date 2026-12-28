@@ -161,7 +161,7 @@ export function CatLitters({ catId, isMale }: Props) {
                   <Baby className="h-4 w-4 text-primary shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="font-medium truncate">{l.name}</div>
-                    {l.reproduction && <p className="text-xs text-muted-foreground break-words">{reproductionLabel(l.reproduction)}</p>}
+                    {l.reproduction && <p className="text-xs text-muted-foreground break-words">{reproductionLabel(l.reproduction, l.birth_date)}</p>}
                     <div className="text-xs text-muted-foreground truncate">
                       {prefix}
                       {total > 0 && (

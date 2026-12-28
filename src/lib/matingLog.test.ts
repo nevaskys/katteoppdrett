@@ -123,3 +123,14 @@ it('links an unsuccessful logged mating to its historical outcome once, with no 
  expect(result.linked.a.id).toBe('history');
  expect(possibleLitterMatings([attempt],[{id:'mother',gender:'female'}],[{id:'history',name:'Historisk',motherId:'mother',matingDateFrom:'2025-01-01',reproduction:historical.reproduction}])).toEqual([]);
 });
+
+
+it.each([false, true])('counts born litters with old pending pregnancy notes once (linked=%s)', linked => {
+  const litter = { id: 'born', litterId: 'born', name: 'Born', partnerCatId: 'father', partnerName: '', dateFrom: '2026-10-24', dateTo: null, birthDate: '2026-12-28', asMother: true, reproduction: { outcome: 'pending', confirmed: false, veterinaryNotes: 'Test notes' } };
+  const attempts = linked ? [row({ cat_id: 'mother', partner_cat_id: 'father', mating_date: '2026-10-24' })] : [];
+  const merged = mergeLitterMatings(attempts, [litter], 'mother');
+  expect(merged.summary).toEqual({ total: 1, successful: 1, notPregnant: 0, pending: 0 });
+  const displayed = linked ? merged.linked['1'] : merged.extra[0];
+  expect(displayed.reproduction).toMatchObject({ outcome: 'birth', veterinaryNotes: 'Test notes' });
+  expect(litter.reproduction.outcome).toBe('pending');
+});

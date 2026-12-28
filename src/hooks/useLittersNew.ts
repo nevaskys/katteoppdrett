@@ -1,4 +1,4 @@
-import { parseReproduction, followsPregnancy } from '@/lib/reproduction';
+import { reproductionForBirth, followsPregnancy } from '@/lib/reproduction';
 import { litterBuyersInfo } from './buyerInfo';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -59,7 +59,7 @@ function dbToLitter(db: DbLitter): Litter {
   
   return {
     id: db.id,
-    reproduction: parseReproduction(db.reproduction),
+    reproduction: reproductionForBirth(db.reproduction, db.birth_date),
     name: db.name,
     status: (db.status as LitterStatus) || 'planned',
     motherId: db.mother_id,

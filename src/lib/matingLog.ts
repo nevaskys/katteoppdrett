@@ -1,4 +1,4 @@
-import { followsPregnancy, parseReproduction } from './reproduction';
+import { followsPregnancy, parseReproduction, reproductionForBirth } from './reproduction';
 import { addDays, format, isValid, parseISO } from 'date-fns';
 import { DELIVERY_DAYS, NRR_DEADLINE_DAYS } from './litterSchedule';
 
@@ -147,12 +147,13 @@ function sameMating(row: MatingRow, litter: LitterMating, viewedCatId: string) {
 export function mergeLitterMatings(rows: MatingRow[], litters: LitterMating[], viewedCatId: string) {
   const linked: Record<string, LitterMating> = {};
   const extra: LitterMating[] = [];
-  for (const litter of litters) {
+  for (const storedLitter of litters) {
+    const litter = { ...storedLitter, reproduction: reproductionForBirth(storedLitter.reproduction, storedLitter.birthDate) };
     if (!litter.birthDate && !litter.dateFrom && !litter.reproduction) continue;
     const match = rows.find((row) => !linked[row.id] && sameMating(row, litter, viewedCatId));
     if (match) linked[match.id] = litter; else extra.push(litter);
   }
-  const countsPregnancy = (l: LitterMating) => { const r = parseReproduction(l.reproduction); return !r || r.confirmed || r.partialMiscarriage || r.outcome === 'birth' || r.outcome === 'miscarriage_all'; };
+  const countsPregnancy = (l: LitterMating) => { const r = parseReproduction(l.reproduction); return !!l.birthDate || !r || r.confirmed || r.partialMiscarriage || r.outcome === 'birth' || r.outcome === 'miscarriage_all'; };
   const successful = rows.filter((r) => linked[r.id] ? countsPregnancy(linked[r.id]) : r.reproduction ? countsPregnancy({ reproduction: r.reproduction } as LitterMating) : r.result === 'pregnant').length + extra.filter(countsPregnancy).length;
   return {
     linked,

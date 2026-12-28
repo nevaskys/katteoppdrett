@@ -1,5 +1,5 @@
 import { receiptIsPdf } from '@/lib/receiptPaths';
-import { reproductionLabel, followsPregnancy } from '@/lib/reproduction';
+import { reproductionLabel, followsPregnancy, canAdvanceReproduction } from '@/lib/reproduction';
 import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { InsuranceSection } from '@/components/insurance/InsuranceSection';
 import { useEnteredBy } from '@/hooks/useFoster';
@@ -129,7 +129,7 @@ export default function LitterDetail() {
   };
 
   const currentStatusIndex = STATUS_FLOW.indexOf(litter.status);
-  const nextStatus = litter.reproduction && !followsPregnancy(litter.reproduction) ? null : currentStatusIndex < STATUS_FLOW.length - 1
+  const nextStatus = !canAdvanceReproduction(litter.reproduction, litter.birthDate) ? null : currentStatusIndex < STATUS_FLOW.length - 1
     ? STATUS_FLOW[currentStatusIndex + 1] 
     : null;
 

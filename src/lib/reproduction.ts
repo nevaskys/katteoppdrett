@@ -23,10 +23,20 @@ export function parseReproduction(value: unknown): Reproduction | null {
     deadFetuses: typeof v.deadFetuses === 'number' ? v.deadFetuses : null,
     cause: typeof v.cause === 'string' ? v.cause : '', veterinaryNotes: typeof v.veterinaryNotes === 'string' ? v.veterinaryNotes : '' };
 }
-export function reproductionLabel(value: unknown) {
+/** A birth resolves only the awaiting outcome; preserve every explicit outcome and all history. */
+export function reproductionForBirth(value: unknown, birthDate?: string | null): Reproduction | null {
   const r = parseReproduction(value);
+  return r && birthDate && r.outcome === 'pending' ? { ...r, outcome: 'birth' } : r;
+}
+/** Pregnancy follow-up stops at birth, but an active born litter can still be completed. */
+export function canAdvanceReproduction(value: unknown, birthDate?: string | null) {
+  const r = reproductionForBirth(value, birthDate);
+  return !r || (!r.historical && (r.outcome === 'pending' || r.outcome === 'birth'));
+}
+export function reproductionLabel(value: unknown, birthDate?: string | null, birthLabel = 'Fødsel') {
+  const r = reproductionForBirth(value, birthDate);
   if (!r) return '';
-  return [r.confirmed && 'Drektighet bekreftet', r.partialMiscarriage && 'Spontanabort – deler av kullet', REPRODUCTION_OUTCOMES[r.outcome], r.historical && 'Historisk'].filter(Boolean).join(' · ');
+  return [r.confirmed && 'Drektighet bekreftet', r.partialMiscarriage && 'Spontanabort – deler av kullet', r.outcome === 'birth' ? birthLabel : REPRODUCTION_OUTCOMES[r.outcome], r.historical && 'Historisk'].filter(Boolean).join(' · ');
 }
 /** Only explicit historical/closed outcomes leave the active follow-up; existing rows retain their behaviour. */
 export function followsPregnancy(value: unknown) {

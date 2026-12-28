@@ -1,3 +1,4 @@
+import { resolvedWeightSettings } from '@/lib/weightSettings';
 import { useState } from 'react';
 import { useWeightContexts } from '@/hooks/useWeightSettings';
 import { kittenWeightMilestones, averageKittenDailyGain, kittenDailyGains } from '@/lib/kittenWeightMetrics';
@@ -26,7 +27,7 @@ export function KittenWeightChart({ series, color, birthDate, kitten }: { kitten
   }
   const first = series[0];
   const last = series[series.length - 1];
-  const readings = analyseKittenWeighings(kitten, birthDate, context?.settings, context?.birthTimes[kitten.id]);
+  const readings = analyseKittenWeighings(kitten, birthDate, resolvedWeightSettings(context,kitten.id).settings, context?.birthTimes[kitten.id]);
   const latest = readings[readings.length - 1];
   const milestones=kittenWeightMilestones(kitten,birthDate,actualBirth);
   const dailyGains=kittenDailyGains(kitten,birthDate);
@@ -63,6 +64,7 @@ export function KittenWeightChart({ series, color, birthDate, kitten }: { kitten
           </div>
         </dl>
       )}
+      {latest?.weekly && <dl className="rounded-md bg-muted/40 p-2 text-center"><dt className="text-xs text-muted-foreground">Utvikling over omtrent én uke</dt><dd className="font-semibold">{formatWeightChange(latest.weekly)}</dd><dd className="text-xs text-muted-foreground">{formatWeighingInterval(latest.weekly,latest.date)}</dd></dl>}
       <dl className="grid grid-cols-2 gap-2 text-center">
         {[3,7].map(days=>{const gain=averageKittenDailyGain(kitten,days,birthDate);return <div key={days} className="rounded-md bg-muted/40 p-2"><dt className="text-xs text-muted-foreground">Snitt siste {days} døgn</dt><dd className="font-semibold">{gain.grams===null?'–':`${gain.grams.toLocaleString('nb-NO',{maximumFractionDigits:1})} g/døgn`}</dd><dd className="text-xs text-muted-foreground">{gain.recordedDays} av {days} døgn med registrert økning</dd></div>;})}
         {kitten.birth_weight && latest && <div className="rounded-md bg-muted/40 p-2"><dt className="text-xs text-muted-foreground">Økning siden fødsel</dt><dd className="font-semibold">{(((latest.weight-kitten.birth_weight)/kitten.birth_weight)*100).toLocaleString('nb-NO',{maximumFractionDigits:1})} %</dd></div>}

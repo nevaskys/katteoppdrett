@@ -50,15 +50,15 @@ describe('flere veiinger samme dag', () => {
   });
 });
 
-import { DEFAULT_WEIGHT_SETTINGS, classifyDailyWeight } from './weightSettings';
+import { DEFAULT_WEIGHT_SETTINGS, DEFAULT_GAIN_RULES, classifyDailyWeight } from './weightSettings';
 
 describe('aldersdelte vektvarsler fra bestillingen',()=>{
   it.each([[5,'green'],[3,'yellow'],[2.99,'orange'],[0,'red'],[-1,'red'],[-10,'critical']] as const)('første uke: %s prosent -> %s',(percent,status)=>{
-    expect(classifyDailyWeight(percent,percent,7)).toBe(status);
+    expect(classifyDailyWeight(percent,percent,6)).toBe(status);
   });
-  it.each([[10,'green'],[5,'yellow'],[4.99,'orange'],[0,'red'],[-1,'red']] as const)('8–28 døgn: %s gram -> %s',(grams,status)=>{
+  it.each([[8,'green'],[7.99,'yellow'],[5,'yellow'],[0,'red'],[-1,'red']] as const)('8–27 døgn: %s gram -> %s',(grams,status)=>{
     expect(classifyDailyWeight(grams,grams/2,8)).toBe(status);
-    expect(classifyDailyWeight(grams,grams/2,28)).toBe(status);
+    expect(classifyDailyWeight(grams,grams/2,27)).toBe(status);
   });
   it('kritisk vekttap går foran aldersgrensen og kan justeres',()=>{
     expect(classifyDailyWeight(-20,-10,28)).toBe('critical');
@@ -99,4 +99,54 @@ describe('aldersdelte vektvarsler fra bestillingen',()=>{
 it('flere vektnedganger gir ett oppfølgingsvarsel uten å slette noen veiinger',()=>{
  const k={birth_weight:null,weight_log:[day('2026-12-20',[100,'08:00'],[99,'12:00'],[98,'20:00'])]};const before=JSON.stringify(k);
  expect(activeWeightAlerts(k,null,at('2026-12-20')).filter(a=>a.kind==='trend')).toHaveLength(1);expect(JSON.stringify(k)).toBe(before);
+});
+
+
+describe('korrigerte standardgrenser fra 28.12.2026',()=>{
+ it.each([14,18,19])('varsler ikke ved %s gram på 24 timer selv om prosent er under fem',grams=>{
+  const k=kitten(day('2026-12-19',[500,'10:00']),day('2026-12-20',[500+grams,'10:00']));
+  expect(activeWeightAlerts(k,'2026-12-10',at('2026-12-20'))).toEqual([]);
+  expect(analyseKittenWeighings(k,'2026-12-10').at(-1)?.daily?.minutes).toBe(1440);
+ });
+ it('under 8 gram gir gult fra dag 8, ikke prosent- eller oransjevarsel',()=>{
+  const k=kitten(day('2026-12-19',[500,'10:00']),day('2026-12-20',[507,'10:00']));
+  expect(activeWeightAlerts(k,'2026-12-12',at('2026-12-20'))).toMatchObject([{kind:'daily',level:'yellow'}]);
+ });
+ it('aldersskiftet ved fire uker fjerner positive dagvarsler',()=>{
+  const k=kitten(day('2026-12-19',[500,'10:00']),day('2026-12-20',[501,'10:00']));
+  expect(activeWeightAlerts(k,'2026-11-22',at('2026-12-20'))).toEqual([]);
+  expect(classifyDailyWeight(1,0.2,28)).toBeNull();
+ });
+ it('ukesøkning uten positiv grense gir intet varsel, men null og tap varsles',()=>{
+  const k=kitten(day('2026-12-13',[500,'10:00']),day('2026-12-20',[501,'10:00']));
+  expect(activeWeightAlerts(k,'2026-11-20',at('2026-12-20'))).toEqual([]);
+  expect(analyseKittenWeighings(k,'2026-11-20').at(-1)?.weekly).toMatchObject({grams:1,minutes:7*1440});
+  k.weight_log[1]=day('2026-12-20',[500,'10:00']);
+  expect(activeWeightAlerts(k,'2026-11-20',at('2026-12-20'))).toMatchObject([{kind:'weekly',level:'red'}]);
+  k.weight_log[1]=day('2026-12-20',[499,'10:00']);
+  expect(activeWeightAlerts(k,'2026-11-20',at('2026-12-20')).filter(a=>a.comparison?.ref.date==='2026-12-13')).toHaveLength(1);
+ });
+ it('historiske ukesvekter uten tid forblir dato-baserte og endres ikke',()=>{
+  const k=kitten(day('2026-12-13',[500]),day('2026-12-20',[550]));const original=JSON.stringify(k);
+  expect(analyseKittenWeighings(k,'2026-11-20').at(-1)?.weekly).toMatchObject({grams:50,minutes:null});
+  expect(JSON.stringify(k)).toBe(original);
+ });
+});
+
+it('første syv levedøgn slutter ved syv fullførte døgn: dag åtte bruker gram',()=>{
+ expect(classifyDailyWeight(8,2,6.99)).toBe('orange');
+ expect(classifyDailyWeight(8,2,7)).toBe('green');
+});
+it('egne positive ukesgrenser kan gi gult mens standarden ikke gjør det',()=>{
+ const k=kitten(day('2026-12-13',[500,'10:00']),day('2026-12-20',[510,'10:00']));
+ const settings={...DEFAULT_WEIGHT_SETTINGS,gainRules:{...DEFAULT_GAIN_RULES,older:{grams:20,percent:5,useGrams:true,usePercent:false,operator:'or' as const}}};
+ expect(activeWeightAlerts(k,'2026-11-20',at('2026-12-20'))).toEqual([]);
+ expect(activeWeightAlerts(k,'2026-11-20',at('2026-12-20'),settings)).toMatchObject([{kind:'weekly',level:'yellow'}]);
+});
+it('egen avskrudd økningsgrense skjuler aldri vektnedgang eller nulløkning',()=>{
+ const settings={...DEFAULT_WEIGHT_SETTINGS,gainRules:{...DEFAULT_GAIN_RULES,young:{...DEFAULT_GAIN_RULES.young,useGrams:false}}};
+ const k=kitten(day('2026-12-19',[500,'10:00']),day('2026-12-20',[500,'10:00']));
+ expect(activeWeightAlerts(k,'2026-12-10',at('2026-12-20'),settings)).toMatchObject([{kind:'daily',level:'red'}]);
+ k.weight_log[1]=day('2026-12-20',[499,'10:00']);
+ expect(activeWeightAlerts(k,'2026-12-10',at('2026-12-20'),settings)).toMatchObject([{kind:'drop',level:'red'}]);
 });

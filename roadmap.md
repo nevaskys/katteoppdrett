@@ -113,3 +113,12 @@
 - [x] Tester, tilgangskontroll og kontroll på mobil og stor skjerm; ingen automatisk publisering
 
 Kontroll: 372 tester bestod. Historiske utfall, privat PDF-opplasting/åpning, avbryt/kobling/ny katt og tilgangssperrer prøvd med egne syntetiske poster på 1280 og 390 px; alle prøveposter fjernet og kontrollert som borte. Ingen publisering. Duplikatsperren er aktiv i den delte Lovable Cloud-instansen; valgvinduet kommer til testbrukerne først ved publisering.
+
+## Korrigering og individuelle vektvarsler (28.12.2026)
+- [x] Korrigere aldersstandard: 5 % første uke, 8 g til før fire uker, ingen gammel 5 %-regel etter fire uker; regresjonstester og kontroll i appen
+- [x] Individuelle aldersgrenser per kull/kattunge, gram/prosent og OG/ELLER, tilbakestilling og tydelig aktiv kilde – avklart: kattunge → kull → aldersstandard, ikke tidligere felles grenser
+- [x] Ukentlig utvikling og avvik fra egen kurve fra fire uker – avklart: ingen positiv standardgrense, bare stopp og nedgang
+- [x] Oppdatere aktive varsler ved endrede grenser og bevare varselhistorikken sammen med individuelle innstillinger
+- [ ] Veterinærfaglig kvalitetssikring før kommersiell lansering
+
+Kontroll: alle 390 tester bestod. Ekte lagring av egne prøveposter, OG/ELLER, arv, tilbakestilling, ukesutvikling, bortfall av varsler og bevart historikk prøvd på 1280 og 390 px. Anonym historikklesing og -skriving avvist; prøveposter og tilhørende historikk ryddet etter opprettede ID-er. Ny varselhistorikk registreres ved vurdering på Oversikt og før/etter endrede grenser; eldre varsler rekonstrueres ikke automatisk. Ingen publisering.

@@ -1,4 +1,4 @@
-import { DEFAULT_WEIGHT_SETTINGS, type WeightContext } from './weightSettings';
+import { DEFAULT_WEIGHT_SETTINGS, resolvedWeightSettings, type WeightContext } from './weightSettings';
 import { siblingGainComparison } from './kittenWeightMetrics';
 import { isDeadKitten } from './kittenCounts';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
@@ -33,7 +33,8 @@ export function overviewWeightWarnings(
   return kittens.flatMap((kitten) => {
     const litter = litters.find((l) => l.id === kitten.litter_id);
     if (!litter) return [];
-    const warning = kittenOverviewWeight(kitten, litter.birthDate ?? null, today, contexts[litter.id]?.settings, contexts[litter.id]?.birthTimes[kitten.id], kittens.filter(k=>k.litter_id===litter.id && k.id!==kitten.id));
+    const resolved = resolvedWeightSettings(contexts[litter.id], kitten.id);
+    const warning = kittenOverviewWeight(kitten, litter.birthDate ?? null, today, resolved.settings, contexts[litter.id]?.birthTimes[kitten.id], kittens.filter(k=>k.litter_id===litter.id && k.id!==kitten.id));
     if (!warning) return [];
     return [{
       kittenId: kitten.id,
@@ -41,6 +42,7 @@ export function overviewWeightWarnings(
       litterName: litter.name,
       name: kitten.name?.trim() || colorCodeLabel(kitten.color_code) || 'Kattunge',
       link: `/litters/${litter.id}/kittens?kitten=${kitten.id}`,
+      settingsSource: resolved.source,
       ...warning,
     }];
   }).sort((a, b) => Number(b.level === 'red') - Number(a.level === 'red'));

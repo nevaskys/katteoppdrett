@@ -1,4 +1,5 @@
 import { LitterWeightSummary } from '@/components/kittens/LitterWeightSummary';
+import { WeightRulesDialog } from '@/components/kittens/WeightRulesDialog';
 import { useFosterAccess } from '@/hooks/useFosterAccess';
 import { useEnteredBy } from '@/hooks/useFoster';
 import { isDeadKitten } from '@/lib/kittenCounts';
@@ -93,6 +94,7 @@ export default function LitterKittens() {
                 <KittenWeightTracker litterId={litter.id} birthDate={litter.birthDate} />
                 <KittenNoteImport litterId={litter.id} litterName={litter.name} birthDate={litter.birthDate} />
                 {!isFoster && <OwnerSummaryButton litter={litter} kittens={kittens} />}
+                {!isFoster && <WeightRulesDialog scope="litter" id={litter.id} litterId={litter.id} />}
               </div>
               <p className="mt-2 text-xs text-muted-foreground">Under «Kattunger» legger du inn fødselsdato, antall, fødselsvekt og fargekode.</p>
             </section>
@@ -161,6 +163,7 @@ export default function LitterKittens() {
                 {enteredBy(selected.updated_by, 'Sist endret') && <p className="mt-2 text-xs text-muted-foreground">{enteredBy(selected.updated_by, 'Sist endret')}</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
                   <KittenDetailsEditor key={selected.id} kitten={selected} />
+                  {!isFoster && <WeightRulesDialog key={`rules-${selected.id}`} scope="kitten" id={selected.id} litterId={litter.id} />}
                   {!isFoster && !isDeadKitten(selected) && <OwnerSummaryButton litter={litter} kittens={kittens} kittenId={selected.id} />}
                 </div>
               </section>

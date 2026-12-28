@@ -45,3 +45,16 @@ describe('Vektvarsler på kattungeoversikten', () => {
     expect(list[0].litterName).toBe('3A');
   });
 });
+
+
+import {DEFAULT_WEIGHT_SETTINGS,DEFAULT_GAIN_RULES} from './weightSettings';
+it('endring og reset av grenser vurderer aktive varsler på nytt uten å endre veiinger',()=>{
+ const rows=[{id:'a',litter_id:'l',name:'A',birth_weight:null,weight_log:[{date:'2026-12-19',weight:500,time:'10:00'},{date:'2026-12-20',weight:514,time:'10:00'}]}];
+ const litters=[{id:'l',name:'L',birthDate:'2026-12-10'}];const original=JSON.stringify(rows);
+ const r={...DEFAULT_GAIN_RULES,young:{...DEFAULT_GAIN_RULES.young,grams:20}};
+ const ctx={settings:DEFAULT_WEIGHT_SETTINGS,birthTimes:{},litterRules:r,kittenRules:{}};
+ expect(overviewWeightWarnings(rows,litters,today,{l:ctx})).toMatchObject([{settingsSource:'kullet'}]);
+ ctx.litterRules=null;
+ expect(overviewWeightWarnings(rows,litters,today,{l:ctx})).toEqual([]);
+ expect(JSON.stringify(rows)).toBe(original);
+});

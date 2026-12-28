@@ -407,6 +407,20 @@
       "when": 1798322190804,
       "tag": "0057_mating_reproduction_outcomes",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1798490998075,
+      "tag": "0058_individual_weight_rules_and_alert_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1798491128180,
+      "tag": "0059_weight_rules_owner_guard_and_history_keys",
+      "breakpoints": true
     }
   ]
 }

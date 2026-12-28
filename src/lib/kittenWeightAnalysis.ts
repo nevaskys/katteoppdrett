@@ -1,5 +1,5 @@
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
-import { DEFAULT_WEIGHT_SETTINGS, classifyDailyWeight, WEIGHT_STATUS_LABEL, type WeightSettings, type WeightStatus } from './weightSettings';
+import { DEFAULT_WEIGHT_SETTINGS, DEFAULT_GAIN_RULES, gainBelowRule, classifyDailyWeight, WEIGHT_STATUS_LABEL, type WeightSettings, type WeightStatus } from './weightSettings';
 import { isDeadKitten } from './kittenCounts';
 import { weightReadings, type LoggedWeight } from './weightNote';
 
@@ -33,7 +33,7 @@ export interface WeighingComparison {
 export type DailyComparison = WeighingComparison & { basis: '24h' | 'day' };
 
 export interface WeightAlert {
-  kind: 'drop' | 'daily' | 'birth-loss' | 'birth-weight' | 'trend' | 'doubling' | 'siblings' | 'overdue';
+  kind: 'drop' | 'daily' | 'weekly' | 'birth-loss' | 'birth-weight' | 'trend' | 'doubling' | 'siblings' | 'overdue';
   level: 'red' | 'yellow' | 'orange';
   title: string;
   message: string;
@@ -44,6 +44,7 @@ export interface WeightAlert {
 export interface AnalysedWeighing extends Weighing {
   sincePrevious: WeighingComparison | null;
   daily: DailyComparison | null;
+  weekly: WeighingComparison | null;
   dropAlert: WeightAlert | null;
   dailyAlert: WeightAlert | null;
   status: WeightStatus | null;
@@ -87,6 +88,16 @@ function compare(ref: Weighing, current: Weighing): WeighingComparison {
   return { ref, grams, percent: (grams / ref.weight) * 100, minutes: minutesBetween(ref, current) };
 }
 
+/** Uses real readings 6–8 days apart, nearest to seven days. Never interpolates a weight. */
+export function weeklyComparison(current: Weighing, all: Weighing[]): WeighingComparison | null {
+  const candidates=all.filter(w=>{const days=daysBetween(w.date,current.date);return days>=6&&days<=8;});
+  if(!candidates.length)return null;
+  const timed=candidates.filter(w=>w.time&&current.time).map(ref=>({ref,minutes:minutesBetween(ref,current)!}))
+    .filter(c=>c.minutes>=6*1440&&c.minutes<=8*1440).sort((a,b)=>Math.abs(a.minutes-7*1440)-Math.abs(b.minutes-7*1440));
+  const ref=timed[0]?.ref??[...candidates].reverse().sort((a,b)=>Math.abs(daysBetween(a.date,current.date)-7)-Math.abs(daysBetween(b.date,current.date)-7))[0];
+  return compare(ref,current);
+}
+
 function dailyComparison(current: Weighing, all: Weighing[], lastOfDay: boolean): DailyComparison | null {
   const dayBefore = all.filter((w) => daysBetween(w.date, current.date) === 1);
   if (!dayBefore.length) return null;
@@ -112,11 +123,14 @@ function dailyAlert(weighing: Weighing, daily: DailyComparison, age: number | nu
   const { grams, percent, basis } = daily;
   const status = classifyDailyWeight(grams, percent, age, settings);
   if (status === 'green') return null;
-  if (status && age !== null && age >= 0 && age < 29) {
+  if (status && age !== null && age >= 0 && age < 28) {
     const title = `${WEIGHT_STATUS_LABEL[status]} · ${basis === '24h' ? 'Over ca. et døgn' : 'Fra dagen før'}`;
     const message = status === 'critical' ? `Vekttap på ${settings.criticalLossPercent} % eller mer – kontakt veterinær umiddelbart.` : status === 'red' ? 'Uendret vekt eller vektnedgang – kontakt veterinær for vurdering.' : 'Lavere enn den valgte veiledende døgnøkningen. Kontroller dieatferd og følg utviklingen tett.';
     return {kind:'daily', title, message, level:status==='critical'||status==='red'?'red':status, weighing, comparison:daily};
   }
+  // After four weeks, a positive daily gain is not judged against neonatal limits.
+  // Weekly development is evaluated separately; drops and zero gain stay independent.
+  if (age !== null && age >= 28 && grams > 0) return null;
   if (grams > 0 && percent >= LOW_GAIN_PERCENT && grams >= LOW_GAIN_GRAMS) return null;
   const title = basis === '24h' ? 'For lite økning over ca. et døgn' : 'For lite økning fra dagen før';
   const base = { kind: 'daily' as const, title, weighing, comparison: daily };
@@ -140,13 +154,14 @@ export function analyseKittenWeighings(kitten: WeighedKitten, birthDate?: string
     const sincePrevious = i > 0 ? compare(all[i - 1], weighing) : null;
     const daily = dailyComparison(weighing, all, all[i + 1]?.date !== weighing.date);
     const age = weighingAgeDays(weighing, birthDate, birthTime);
+    const weekly=age!==null&&age>=28?weeklyComparison(weighing,all):null;
     const firstDay = !!birthTime && !!weighing.time && age !== null && age >= 0 && age < 1;
     const criticalDrop = sincePrevious && sincePrevious.percent <= -settings.criticalLossPercent;
     const dropAlert: WeightAlert | null = sincePrevious && sincePrevious.grams < 0 ? {
       kind: 'drop', level: firstDay && !criticalDrop ? 'yellow' : 'red', title: criticalDrop ? '🚨 Kritisk vekttap siden forrige veiing' : 'Nedgang siden forrige veiing',
       message: criticalDrop ? 'Kontakt veterinær umiddelbart.' : firstDay ? 'Vekttap første levedøgn – kontroller dieatferd og følg opp nå. Ikke vent til det har gått 24 timer.' : 'Vektnedgang – kontakt veterinær for vurdering.', weighing, comparison: sincePrevious,
     } : null;
-    return { ...weighing, sincePrevious, daily, dropAlert, status: kitten.birth_weight && (weighing.weight-kitten.birth_weight)/kitten.birth_weight <= -settings.criticalLossPercent/100 ? 'critical' : dropAlert ? criticalDrop ? 'critical' : firstDay ? 'yellow' : 'red' : daily ? classifyDailyWeight(daily.grams,daily.percent,age,settings) : null, dailyAlert: daily ? dailyAlert(weighing, daily, age, settings) : null };
+    return { ...weighing, sincePrevious, daily, weekly, dropAlert, status: kitten.birth_weight && (weighing.weight-kitten.birth_weight)/kitten.birth_weight <= -settings.criticalLossPercent/100 ? 'critical' : dropAlert ? criticalDrop ? 'critical' : firstDay ? 'yellow' : 'red' : daily ? classifyDailyWeight(daily.grams,daily.percent,age,settings) : null, dailyAlert: daily ? dailyAlert(weighing, daily, age, settings) : null };
   });
 }
 
@@ -171,7 +186,7 @@ export function activeWeightAlerts(kitten: WeighedKitten, birthDate: string | nu
   if(settings.reminders && elapsedHours>=settings.reminderHours) alerts.push({kind:'overdue',level:'yellow',title:'Tid for veiing',message:`Mer enn ${settings.reminderHours} timer siden siste veiing${latest.time?'':' (dato-basert vurdering)'}.`,weighing:latest});
   const birth = kitten.birth_weight;
   const age = weighingAgeDays(latest,birthDate,birthTime);
-  const useAgeRules = age !== null && age >= 0 && age < 29;
+  const useAgeRules = age !== null && age >= 0;
   if (!useAgeRules && birth && birth < 63) {
     alerts.push({ kind: 'birth-weight', level: 'red', title: 'Svært lav fødselsvekt', message: 'Under 63 g – høy risiko. Følg ekstra tett og snakk med veterinær.', weighing: latest });
   }
@@ -181,19 +196,24 @@ export function activeWeightAlerts(kitten: WeighedKitten, birthDate: string | nu
   if (latest.dropAlert && !(alerts.some(a=>a.kind==='birth-loss') && latest.sincePrevious?.ref.birth)) alerts.push(latest.dropAlert);
   // A weighing too soon for a new daily judgement does not clear the latest one.
   const judged = latest.daily ? latest : [...all].reverse().find((w) => w.daily);
-  if (judged?.dailyAlert && daysBetween(judged.date, latest.date) <= 1) {
+  if (judged?.dailyAlert && daysBetween(judged.date, latest.date) <= 1 && !(age!==null&&age>=28&&judged.daily!.grams>0)) {
     // Compared with the same weighing, the drop already says it.
     if (!(judged === latest && ((latest.dropAlert && latest.daily?.ref === latest.sincePrevious?.ref) || (alerts.some(a=>a.kind==='birth-loss') && latest.daily?.ref.birth)))) alerts.push(judged.dailyAlert);
+  }
+  if(age!==null && age>=28 && latest.weekly) {
+    const c=latest.weekly;const low=c.grams<=0||gainBelowRule(c.grams,c.percent,settings.gainRules?.older??DEFAULT_GAIN_RULES.older);
+    const alreadySaid=alerts.some(a=>a.comparison?.ref.date===c.ref.date&&a.comparison?.ref.time===c.ref.time&&a.comparison?.ref.weight===c.ref.weight);
+    if(low&&!alreadySaid) alerts.push({kind:'weekly',level:c.grams<=0?'red':'yellow',title:c.grams<=0?'Stopp eller nedgang over omtrent én uke':'Lavere enn valgt ukesøkning',message:c.grams<=0?'Ingen økning eller vektnedgang over uken. Følg opp med veterinær.':'Under kattungens valgte veiledende ukesgrense.',weighing:latest,comparison:c});
   }
   const dailyRows = all.filter((w,i)=>w.daily && all[i+1]?.date !== w.date && daysBetween(w.date,latest.date)>=0 && daysBetween(w.date,latest.date)<=2);
   const lastTwo=dailyRows.slice(-2);
   const lowTwo=lastTwo.length===2 && daysBetween(lastTwo[0].date,lastTwo[1].date)===1 && lastTwo.every(w=>w.dailyAlert && w.status && w.status!=='green');
   const lastThree=dailyRows.slice(-3);
-  const declining=lastThree.length===3 && daysBetween(lastThree[0].date,lastThree[1].date)===1 && daysBetween(lastThree[1].date,lastThree[2].date)===1 && lastThree[0].daily!.grams>lastThree[1].daily!.grams && lastThree[1].daily!.grams>lastThree[2].daily!.grams;
+  const declining=(age===null||age<28)&&lastThree.length===3 && daysBetween(lastThree[0].date,lastThree[1].date)===1 && daysBetween(lastThree[1].date,lastThree[2].date)===1 && lastThree[0].daily!.grams>lastThree[1].daily!.grams && lastThree[1].daily!.grams>lastThree[2].daily!.grams;
   const repeated=all.filter(w=>w.dropAlert && daysBetween(w.date,latest.date)>=0 && daysBetween(w.date,latest.date)<=2).length>=2;
   const reasons=[lowTwo?'Lavere enn anbefalt økning to døgn på rad.':'',declining?'Vektøkningen avtar tre døgn på rad.':'',repeated?'Flere vektnedganger er registrert de siste tre dagene.':''].filter(Boolean);
   if(reasons.length) alerts.push({kind:'trend',level:'yellow',title:'Utvikling over tid – følg opp',message:reasons.join(' '),weighing:latest});
-  if(age!==null && age>=14 && age<29 && birth && !all.some(w=>w.weight>=birth*2)) alerts.push({kind:'doubling',level:'yellow',title:'Fødselsvekten er ikke doblet',message:'Ikke registrert dobbel fødselsvekt innen 14 døgn. Følg opp utviklingen med veterinær.',weighing:latest});
+  if(age!==null && age>=14 && age<28 && birth && !all.some(w=>w.weight>=birth*2)) alerts.push({kind:'doubling',level:'yellow',title:'Fødselsvekten er ikke doblet',message:'Ikke registrert dobbel fødselsvekt innen 14 døgn. Følg opp utviklingen med veterinær.',weighing:latest});
   if (!alerts.length && !useAgeRules && birth && birth < 90) {
     alerts.push({ kind: 'birth-weight', level: 'yellow', title: 'Lav fødselsvekt', message: 'Fødselsvekt under 90 g – risikokattunge, tettere oppfølging.', weighing: latest });
   }

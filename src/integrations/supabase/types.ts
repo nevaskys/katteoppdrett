@@ -945,6 +945,7 @@ export type Database = {
           updated_by: string | null
           user_id: string
           weight_log: Json | null
+          weight_rules: Json | null
         }
         ComputedFields: never
         Insert: {
@@ -970,6 +971,7 @@ export type Database = {
           updated_by?: string | null
           user_id: string
           weight_log?: Json | null
+          weight_rules?: Json | null
         }
         Update: {
           birth_weight?: number | null
@@ -994,6 +996,7 @@ export type Database = {
           updated_by?: string | null
           user_id?: string
           weight_log?: Json | null
+          weight_rules?: Json | null
         }
         Relationships: [
           {
@@ -1080,6 +1083,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
           user_id: string
+          weight_rules: Json | null
         }
         ComputedFields: never
         Insert: {
@@ -1119,6 +1123,7 @@ export type Database = {
           updated_at?: string
           updated_by?: string | null
           user_id: string
+          weight_rules?: Json | null
         }
         Update: {
           alternative_combinations?: string | null
@@ -1157,6 +1162,7 @@ export type Database = {
           updated_at?: string
           updated_by?: string | null
           user_id?: string
+          weight_rules?: Json | null
         }
         Relationships: [
           {
@@ -1588,6 +1594,45 @@ export type Database = {
           },
         ]
       }
+      weight_alert_history: {
+        Row: {
+          alerts: NonNullable<Json>
+          first_seen_at: string
+          id: string
+          kitten_id: string
+          resolved_at: string | null
+          signature: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alerts: NonNullable<Json>
+          first_seen_at?: string
+          id?: string
+          kitten_id: string
+          resolved_at?: string | null
+          signature: string
+          user_id: string
+        }
+        Update: {
+          alerts?: NonNullable<Json>
+          first_seen_at?: string
+          id?: string
+          kitten_id?: string
+          resolved_at?: string | null
+          signature?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weight_alert_history_kitten_id_fkey"
+            columns: ["kitten_id"]
+            isOneToOne: false
+            referencedRelation: "kittens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1665,6 +1710,10 @@ export type Database = {
       read_shared_judging_results: {
         Args: { _cat_id?: string; _result_id?: string }
         Returns: Json
+      }
+      record_weight_alert_state: {
+        Args: { _alerts: Json; _kitten_id: string; _signature: string }
+        Returns: undefined
       }
       request_more_ai_readings: {
         Args: Record<PropertyKey, never>

@@ -1,5 +1,9 @@
 # Roadmap
 
+## Tydeligere forklaring av vektgrenser
+- [x] Forenkle teksten om OG, ELLER og ukesveiing uten å endre beregninger
+- [x] Kontrollere endringen: byggkontroll OK, ingen endringer i beregningene
+
 ## Helse og kattungevekter
 - [x] Helsetester / vaksiner og dato med alder i uker
 - [x] Bevare separate veiinger; samme dato og tid retter samme veiing

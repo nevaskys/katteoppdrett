@@ -35,7 +35,13 @@ export function WeightRulesDialog({scope,id,litterId}:{scope:'litter'|'kitten';i
    {r.useGrams&&r.usePercent&&<div className="space-y-1"><Label htmlFor={`${prefix}-operator`}>Når begge grenser er aktive</Label><Select value={r.operator} onValueChange={v=>change({operator:v as 'and'|'or'})}><SelectTrigger id={`${prefix}-operator`}><SelectValue/></SelectTrigger><SelectContent><SelectItem value="and">OG – under begge grensene</SelectItem><SelectItem value="or">ELLER – under minst én grense</SelectItem></SelectContent></Select></div>}
   </fieldset>;
  })}
- <p className="text-xs text-muted-foreground">OG krever at økningen er under begge aktive grenser. ELLER krever at den er under minst én. Fra fire uker brukes sammenlignbare veiinger omtrent én uke fra hverandre. Veiledende grenser – ikke veterinærfaglig kvalitetssikret.</p>
+ <div className="space-y-2 text-xs text-muted-foreground">
+  <p>Når du bruker både gram og prosent, velger du når det skal varsles om for liten vektøkning:</p>
+  <p><strong>OG:</strong> Du får varsel bare når vektøkningen er lavere enn både gramgrensen og prosentgrensen.</p>
+  <p><strong>ELLER:</strong> Du får varsel når vektøkningen er lavere enn én av grensene eller begge.</p>
+  <p>Fra kattungen er fire uker, sammenlignes vekten med en tidligere veiing omtrent én uke tilbake.</p>
+  <p>Grensene er kun veiledende. De er ikke kontrollert og godkjent av veterinær.</p>
+ </div>
  <div className="flex flex-wrap gap-2"><Button disabled={save.isPending} onClick={()=>store(rules)}>Lagre vektgrenser</Button><Button variant="outline" disabled={save.isPending} onClick={()=>store(null)}>{scope==='kitten'?'Arv fra kull / standard':'Gjenopprett aldersstandard'}</Button><Button variant="outline" disabled={save.isPending} onClick={()=>setDraft(structuredClone(DEFAULT_GAIN_RULES))}>Bruk standardgrenser</Button></div>
  </>}
  </DialogContent></Dialog>;

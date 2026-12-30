@@ -22,8 +22,8 @@ export function LitterWeightOverview({ litter }: { litter: Litter }) {
   const colors = useMemo(() => kittenColors(kittens), [kittens]);
   const birthTimes = contexts.data?.[litter.id]?.birthTimes ?? {};
   const chartData = useMemo(
-    () => litterWeightGraph(kittens, litter.birthDate, graphMode, birthTimes),
-    [kittens, litter.birthDate, graphMode, birthTimes],
+    () => litterWeightGraph(kittens.filter((kitten) => !hidden.has(kitten.id)), litter.birthDate, graphMode, birthTimes),
+    [kittens, hidden, litter.birthDate, graphMode, birthTimes],
   );
   const allDates = useMemo(() => chartData.map((row) => String((row as Record<string, unknown>)['date'] ?? '')), [chartData]);
 

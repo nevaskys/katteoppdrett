@@ -134,3 +134,13 @@ Kontroll: alle 390 tester bestod. Ekte lagring av egne prøveposter, OG/ELLER, a
 - [x] Regresjonstester og kontroll av lagring, paringslogg og avslutning i appen
 
 Kontroll: begge funn gjenskapt før retting. Alle 396 tester bestod. Fødselsdato, fødselsmodus, eldre avventende rader, mors paringslogg, delvis spontanabort, bevarte notater og avslutning prøvd med syntetiske poster; mobil og stor skjerm kontrollert, prøveposter slettet etter ID. Ingen publisering. Lovable Cloud normaliserer avventende utfall ved fødsel på nye lagringer; eksisterende rader vises riktig uten masseendring.
+
+## Økonomi (30.12.2026)
+- [x] «Legg til betaling» på avsluttet kull, med «Lagre og legg til en til»
+- [x] Kullet under «Per kull» åpner kullsiden
+- [x] Kronologisk rekkefølge (nyeste først) i lister og valg
+- [x] Fjernet utestående betalinger; alle poster teller
+- [x] Søk ved valg av katt
+- [x] Reise og Utstilling atskilt; eldre poster flyttes enkeltvis av oppdretteren
+
+Kontroll: tester, typekontroll og prøving i appen på PC- og mobilstørrelse med stubbede lagringer. Ingen publisering.

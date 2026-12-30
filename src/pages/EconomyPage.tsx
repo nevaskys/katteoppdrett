@@ -5,7 +5,7 @@ import { ArrowLeft, Plus } from 'lucide-react';
 import { EconomyCatIcon } from '@/components/CategoryCatIcons';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { useCostEntries, type CostEntry, formatKr } from '@/hooks/useCostEntries';
+import { LEGACY_TRAVEL_CATEGORY, useCostEntries, type CostEntry, formatKr } from '@/hooks/useCostEntries';
 import { useLittersGrouped } from '@/hooks/useLittersNew';
 import { useCats } from '@/hooks/useCats';
 import { useKittenNamesByLitters } from '@/hooks/useKittens';
@@ -14,7 +14,7 @@ import { EconomyFilters } from '@/components/economy/EconomyFilters';
 import { EconomyEntryList, type EntryNames } from '@/components/economy/EconomyEntryList';
 import { Drill, SumCard, SumRows, type SumRow } from '@/components/economy/EconomySums';
 import {
-  capitalize, drillUrl, economyUrl, filterEntries, groupEntries, periodLabel, periodRows,
+  capitalize, drillUrl, economyUrl, filterEntries, groupEntries, litterDate, newestFirst, periodLabel, periodRows,
   readEconomyFilter, sumEntries, type EconomyFilter, type EconomyTotals,
 } from '@/lib/economy';
 
@@ -58,7 +58,7 @@ export default function EconomyPage() {
   };
   const edit = (entry: CostEntry) => { setEditing(entry); setOpen(true); };
 
-  const filters = <EconomyFilters filter={filter} years={years} hasUndated={entries.some((e) => !e.date)} onChange={change} />;
+  const filters = <EconomyFilters filter={filter} years={years} hasUndated={entries.some((e) => !e.date)} hasLegacyTravel={entries.some((e) => e.category === LEGACY_TRAVEL_CATEGORY)} onChange={change} />;
   const list = <EconomyEntryList key={economyUrl(filter, showList)} entries={filtered} names={names} isLoading={isLoading} onEdit={edit} />;
   const dialog = open && <CostEntryDialog entry={editing} onClose={() => setOpen(false)} />;
   const failed = isError && (
@@ -70,12 +70,11 @@ export default function EconomyPage() {
 
   if (showList) {
     const title = [
-      filter.unpaid && (filter.direction === 'income' ? 'Å få inn' : filter.direction === 'expense' ? 'Å betale' : 'Utestående'),
       filter.category !== 'all' && capitalize(filter.category),
       filter.kitten && names.kitten(filter.kitten),
       filter.cat && names.cat(filter.cat),
       filter.litter && names.litter(filter.litter),
-      !filter.unpaid && filter.category === 'all' && filter.direction !== 'all' && (filter.direction === 'income' ? 'Inntekter' : 'Utgifter'),
+      filter.category === 'all' && filter.direction !== 'all' && (filter.direction === 'income' ? 'Inntekter' : 'Utgifter'),
     ].filter(Boolean).join(' · ') || 'Alle poster';
 
     return (
@@ -111,13 +110,16 @@ export default function EconomyPage() {
     income: drillUrl(filter, { ...clicked, direction: 'income' }),
   });
   const periods = periodRows(filtered, filter.year).map((g) => row(g.key, capitalize(g.label), g, g.filter));
-  const byLitter = groupEntries(filtered, (e) => e.litterId).sort((a, b) => b.ut - a.ut)
-    .map((g) => row(g.key, names.litter(g.key), g, { litter: g.key }));
-  const byCat = groupEntries(filtered, (e) => e.catId).sort((a, b) => b.ut - a.ut)
+  const litterDates = new Map((grouped?.all ?? []).map((l) => [l.id, litterDate(l)]));
+  const catDates = new Map(cats.map((c) => [c.id, c.birthDate]));
+  const byLitter = newestFirst(groupEntries(filtered, (e) => e.litterId), (g) => litterDates.get(g.key), (g) => names.litter(g.key))
+    .map((g) => ({ ...row(g.key, names.litter(g.key), g, { litter: g.key }), page: `/litters/${g.key}` }));
+  const byCat = newestFirst(groupEntries(filtered, (e) => e.catId), (g) => catDates.get(g.key), (g) => names.cat(g.key))
     .map((g) => row(g.key, names.cat(g.key), g, { cat: g.key }));
-  const byKitten = groupEntries(filtered, (e) => e.kittenId).sort((a, b) => b.ut - a.ut)
+  const litterOfKitten = new Map(filtered.flatMap((e) => (e.kittenId && e.litterId ? [[e.kittenId, e.litterId] as const] : [])));
+  const byKitten = newestFirst(groupEntries(filtered, (e) => e.kittenId), (g) => litterDates.get(litterOfKitten.get(g.key) ?? ''), (g) => names.kitten(g.key))
     .map((g) => {
-      const litterId = filtered.find((e) => e.kittenId === g.key)?.litterId;
+      const litterId = litterOfKitten.get(g.key);
       return row(g.key, `${names.kitten(g.key)}${litterId ? ` (${names.litter(litterId)})` : ''}`, g, { kitten: g.key });
     });
 
@@ -143,15 +145,6 @@ export default function EconomyPage() {
         <SumCard title="Til overs" className="col-span-2 sm:col-span-1" amount={totals.diff} tone={totals.diff >= 0 ? 'in' : 'out'} to={drillUrl(filter, {})} />
       </div>
 
-      <section aria-label="Utestående betalinger" className="space-y-2">
-        <h2 className="text-base font-semibold">Utestående betalinger</h2>
-        <div className="grid grid-cols-2 gap-2 sm:gap-3">
-          <SumCard title="Å få inn" amount={totals.unpaidIn} tone="in" to={drillUrl(filter, { unpaid: true, direction: 'income' })} />
-          <SumCard title="Å betale" amount={totals.unpaidOut} tone="out" to={drillUrl(filter, { unpaid: true, direction: 'expense' })} />
-        </div>
-        <p className="text-xs text-muted-foreground">Poster merket «Ikke betalt ennå» står her, og teller først i summene over når de er betalt.</p>
-      </section>
-
       {byCategory.length > 0 && (
         <Card>
           <CardHeader className="pb-2">
@@ -169,6 +162,9 @@ export default function EconomyPage() {
                 </span>
               </Drill>
             ))}
+            {byCategory.some((c) => c.key === LEGACY_TRAVEL_CATEGORY) && (
+              <p className="text-xs text-muted-foreground pt-1">«{LEGACY_TRAVEL_CATEGORY}» er eldre poster. Trykk på raden for å flytte dem til Reise eller Utstilling.</p>
+            )}
           </CardContent>
         </Card>
       )}
@@ -185,16 +181,12 @@ export default function EconomyPage() {
 
 /** The total for the chosen category and period, above the entries it adds up. */
 function ListTotal({ filter, totals }: { filter: EconomyFilter; totals: EconomyTotals }) {
-  const expense = filter.unpaid ? totals.unpaidOut : totals.ut;
-  const income = filter.unpaid ? totals.unpaidIn : totals.inn;
-  const sides: [string, number][] = filter.direction === 'expense' ? [[filter.unpaid ? 'Sum å betale' : 'Sum utgifter', expense]]
-    : filter.direction === 'income' ? [[filter.unpaid ? 'Sum å få inn' : 'Sum inntekter', income]]
-      : filter.unpaid ? [['Å betale', expense], ['Å få inn', income]]
-        : [['Utgifter', expense], ['Inntekter', income], ['Netto', totals.diff]];
-  const unpaid = filter.unpaid ? [] : ([['å betale', totals.unpaidOut], ['å få inn', totals.unpaidIn]] as const).filter(([, amount]) => amount);
+  const sides: [string, number][] = filter.direction === 'expense' ? [['Sum utgifter', totals.ut]]
+    : filter.direction === 'income' ? [['Sum inntekter', totals.inn]]
+      : [['Utgifter', totals.ut], ['Inntekter', totals.inn], ['Netto', totals.diff]];
   return (
     <Card>
-      <CardContent className="p-4 space-y-2">
+      <CardContent className="p-4">
         <dl aria-label="Totalsum" className="flex flex-wrap gap-x-8 gap-y-2">
           {sides.map(([label, amount]) => (
             <div key={label}>
@@ -203,11 +195,6 @@ function ListTotal({ filter, totals }: { filter: EconomyFilter; totals: EconomyT
             </div>
           ))}
         </dl>
-        {unpaid.length > 0 && (
-          <p className="text-xs text-muted-foreground">
-            Ikke betalt, teller ikke med: {unpaid.map(([label, amount]) => `${label} ${formatKr(amount)}`).join(' · ')}
-          </p>
-        )}
       </CardContent>
     </Card>
   );

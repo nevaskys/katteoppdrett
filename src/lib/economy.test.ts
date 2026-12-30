@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { drillUrl, filterEntries, periodRows, readEconomyFilter, sumEntries, type EconomyEntry } from './economy';
+import { drillUrl, filterEntries, litterDate, newestFirst, periodRows, readEconomyFilter, sumEntries, type EconomyEntry } from './economy';
 
 const entry = (over: Partial<EconomyEntry>): EconomyEntry => ({
   date: '2026-03-10', amount: 100, direction: 'expense', category: 'veterinær',
-  catId: null, kittenId: null, litterId: null, isUnpaid: false, ...over,
+  catId: null, kittenId: null, litterId: null, ...over,
 });
 
 const entries = [
@@ -12,7 +12,7 @@ const entries = [
   entry({ amount: 50, date: '2025-03-10' }),
   entry({ amount: 70, date: null }),
   entry({ amount: 30, category: 'utstyr' }),
-  entry({ amount: 900, direction: 'income', category: 'inntekt', isUnpaid: true, litterId: 'l1' }),
+  entry({ amount: 900, direction: 'income', category: 'inntekt', litterId: 'l1' }),
 ];
 
 const open = (url: string) => filterEntries(entries, readEconomyFilter(new URLSearchParams(url.split('?')[1] ?? '')));
@@ -32,10 +32,8 @@ describe('klikkbare summer i økonomien', () => {
     expect(open(drillUrl(overview(''), { litter: 'l1' })!).map((e) => e.amount)).toEqual([0.1, 900]);
   });
 
-  it('teller et beløp først når det er betalt, og viser det som utestående til da', () => {
-    expect(sumEntries(entries)).toMatchObject({ inn: 0, unpaidIn: 900, unpaidOut: 0 });
-    expect(sumEntries(entries.map((e) => ({ ...e, isUnpaid: false })))).toMatchObject({ inn: 900, unpaidIn: 0 });
-    expect(open(drillUrl(overview(''), { unpaid: true, direction: 'income' })!)).toHaveLength(1);
+  it('teller alle registrerte poster som ut eller inn', () => {
+    expect(sumEntries(entries)).toEqual({ ut: 150.3, inn: 900, diff: 749.7 });
   });
 
   it('lager ikke en lenke som ville vist andre poster enn tallet', () => {
@@ -44,7 +42,17 @@ describe('klikkbare summer i økonomien', () => {
 
   it('viser år, måneder og poster uten dato i statistikken', () => {
     expect(periodRows(entries, 'all').map((r) => r.label)).toEqual(['2026', '2025', 'Uten dato']);
-    expect(periodRows(filterEntries(entries, overview('year=2026')), '2026').map((r) => r.label)).toEqual(['mars', 'april']);
+    expect(periodRows(filterEntries(entries, overview('year=2026')), '2026').map((r) => r.label)).toEqual(['april', 'mars']);
     expect(open('/economy?year=none').map((e) => e.amount)).toEqual([70]);
+  });
+
+  it('ordner kull kronologisk med nyeste først og udaterte sist', () => {
+    const litters = [
+      { name: '2L', birthDate: '2023-09-24' },
+      { name: 'Planlagt' },
+      { name: '2O', birthDate: '2024-11-10' },
+      { name: '3A', expectedDate: '2026-12-01' },
+    ];
+    expect(newestFirst(litters, (l) => litterDate(l), (l) => l.name).map((l) => l.name)).toEqual(['3A', '2O', '2L', 'Planlagt']);
   });
 });

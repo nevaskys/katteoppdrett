@@ -1,0 +1,1 @@
+COMMENT ON COLUMN public.cost_entries.is_unpaid IS 'DEPRECATED: outstanding payments were removed from the app; every entry counts as income or expense.';

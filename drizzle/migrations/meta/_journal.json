@@ -428,6 +428,13 @@
       "when": 1798491701283,
       "tag": "0060_normalize_litter_outcome_on_birth",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1798634603495,
+      "tag": "0061_deprecate_cost_entry_unpaid",
+      "breakpoints": true
     }
   ]
 }

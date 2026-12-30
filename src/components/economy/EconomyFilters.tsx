@@ -1,11 +1,12 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { COST_CATEGORIES } from '@/hooks/useCostEntries';
+import { COST_CATEGORIES, LEGACY_TRAVEL_CATEGORY } from '@/hooks/useCostEntries';
 import { MONTHS, capitalize, type EconomyFilter } from '@/lib/economy';
 
-export function EconomyFilters({ filter, years, hasUndated, onChange }: {
+export function EconomyFilters({ filter, years, hasUndated, hasLegacyTravel, onChange }: {
   filter: EconomyFilter;
   years: string[];
   hasUndated: boolean;
+  hasLegacyTravel: boolean;
   onChange: (change: Partial<EconomyFilter>) => void;
 }) {
   const hasYear = /^\d{4}$/.test(filter.year);
@@ -41,6 +42,7 @@ export function EconomyFilters({ filter, years, hasUndated, onChange }: {
         <SelectContent>
           <SelectItem value="all">Alle kategorier</SelectItem>
           {COST_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+          {(hasLegacyTravel || filter.category === LEGACY_TRAVEL_CATEGORY) && <SelectItem value={LEGACY_TRAVEL_CATEGORY}>{LEGACY_TRAVEL_CATEGORY} (eldre)</SelectItem>}
         </SelectContent>
       </Select>
     </div>

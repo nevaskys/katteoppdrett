@@ -19,7 +19,6 @@ export interface CostEntry {
   relatedTo: string | null;
   receiptImages: string[];
   kittenId: string | null;
-  isUnpaid: boolean;
 }
 
 interface DbCostEntry {
@@ -37,7 +36,6 @@ interface DbCostEntry {
   related_to: string | null;
   receipt_images: string[] | null;
   kitten_id: string | null;
-  is_unpaid: boolean;
 }
 
 function dbToEntry(db: DbCostEntry): CostEntry {
@@ -56,7 +54,6 @@ function dbToEntry(db: DbCostEntry): CostEntry {
     relatedTo: db.related_to,
     receiptImages: db.receipt_images || [],
     kittenId: db.kitten_id,
-    isUnpaid: db.is_unpaid,
   };
 }
 
@@ -71,6 +68,7 @@ export function useCostEntries() {
           .from('cost_entries')
           .select('*')
           .order('entry_date', { ascending: false, nullsFirst: false })
+          .order('created_at', { ascending: false })
           .order('id')
           .range(offset, offset + 499);
         if (error) throw error;
@@ -102,7 +100,6 @@ export function useAddCostEntry() {
         receipt_images: input.receiptImages || [],
         insurance_policy_id: input.insurancePolicyId || null,
         kitten_id: input.kittenId || null,
-        is_unpaid: input.isUnpaid ?? false,
       }).select('id').single();
       if (error) throw error;
       return data.id;
@@ -150,7 +147,8 @@ export const COST_CATEGORIES = [
   'veterinær',
   'fôr og sand',
   'utstyr',
-  'reise og utstilling',
+  'reise',
+  'utstilling',
   'stamtavler og medlemskap',
   'forsikring',
   'kjøp av katt',
@@ -159,6 +157,9 @@ export const COST_CATEGORIES = [
   'inntekt',
   'annet',
 ];
+
+/** Entries from before travel and shows were separate keep this until the breeder moves them. */
+export const LEGACY_TRAVEL_CATEGORY = 'reise og utstilling';
 
 export function formatKr(n: number) {
   return new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 2 }).format(n) + ' kr';

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Wallet, ArrowRight, Camera, Pencil } from 'lucide-react';
+import { Wallet, ArrowRight, Plus, Pencil } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useCostEntries, formatKr, type CostEntry } from '@/hooks/useCostEntries';
 import { ReceiptThumbs } from '@/components/economy/ReceiptPicker';
 import { CostEntryDialog } from '@/components/economy/CostEntryDialog';
-import { sumEntries } from '@/lib/economy';
+import { norwegianDate, sumEntries } from '@/lib/economy';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -20,19 +20,19 @@ export function LitterCosts({ litterId }: Props) {
   const [editing, setEditing] = useState<CostEntry | undefined>();
   const mine = entries.filter((e) => e.litterId === litterId);
 
-  const { ut, inn, diff, unpaidIn, unpaidOut } = sumEntries(mine);
+  const { ut, inn, diff } = sumEntries(mine);
 
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-base flex items-center justify-between gap-2">
+        <CardTitle className="text-base flex flex-wrap items-center justify-between gap-2">
           <span className="flex items-center gap-2">
             <Wallet className="h-4 w-4 text-primary" />
             Økonomi
           </span>
           <span className="flex items-center gap-3">
-            <Button size="sm" variant="outline" onClick={() => { setEditing(undefined); setOpen(true); }}>
-              <Camera className="h-4 w-4 mr-1" /> Kvittering
+            <Button size="sm" variant="outline" className="min-h-11" onClick={() => { setEditing(undefined); setOpen(true); }}>
+              <Plus className="h-4 w-4 mr-1" /> Legg til betaling
             </Button>
             <Link
               to="/economy"
@@ -45,7 +45,7 @@ export function LitterCosts({ litterId }: Props) {
       </CardHeader>
       <CardContent className="space-y-3">
         {mine.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Ingen utgifter registrert på dette kullet ennå.</p>
+          <p className="text-sm text-muted-foreground">Ingen betalinger registrert på dette kullet ennå.</p>
         ) : (
           <>
             <div className="grid grid-cols-3 gap-2 text-center">
@@ -60,18 +60,13 @@ export function LitterCosts({ litterId }: Props) {
                 </Link>
               ))}
             </div>
-            {(unpaidIn > 0 || unpaidOut > 0) && (
-              <Link to={`/economy?view=poster&litter=${litterId}&unpaid=1`} className="block text-xs text-muted-foreground underline underline-offset-2">
-                Ikke betalt: å betale {formatKr(unpaidOut)} · å få inn {formatKr(unpaidIn)}
-              </Link>
-            )}
             <div className="divide-y">
               {mine.map((e) => (
                 <div key={e.id} className="flex items-start justify-between gap-2 py-1.5 text-sm">
                   <div className="min-w-0">
                     <p className="truncate">
                       {e.title}
-                      <span className="text-xs text-muted-foreground"> · {e.category}{e.isUnpaid ? ' · ikke betalt' : ''}</span>
+                      <span className="text-xs text-muted-foreground">{e.date ? ` · ${norwegianDate(e.date)}` : ''} · {e.category}</span>
                     </p>
                     {e.relatedTo && <p className="text-xs text-muted-foreground">{e.relatedTo}</p>}
                     {e.description && <p className="text-xs text-muted-foreground whitespace-pre-wrap break-words">{e.description}</p>}

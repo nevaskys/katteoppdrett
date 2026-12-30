@@ -7,7 +7,6 @@ export interface EconomyFilter {
   cat: string;
   kitten: string;
   litter: string;
-  unpaid: boolean;
 }
 
 export interface EconomyEntry {
@@ -18,7 +17,6 @@ export interface EconomyEntry {
   catId: string | null;
   kittenId: string | null;
   litterId: string | null;
-  isUnpaid: boolean;
 }
 
 export const MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
@@ -34,7 +32,6 @@ export function readEconomyFilter(params: URLSearchParams): EconomyFilter {
     cat: params.get('cat') ?? '',
     kitten: params.get('kitten') ?? '',
     litter: params.get('litter') ?? '',
-    unpaid: params.get('unpaid') === '1',
   };
 }
 
@@ -48,7 +45,6 @@ export function economyUrl(filter: EconomyFilter, list: boolean): string {
   if (filter.cat) params.set('cat', filter.cat);
   if (filter.kitten) params.set('kitten', filter.kitten);
   if (filter.litter) params.set('litter', filter.litter);
-  if (filter.unpaid) params.set('unpaid', '1');
   const query = params.toString();
   return query ? `/economy?${query}` : '/economy';
 }
@@ -75,7 +71,6 @@ export function filterEntries<T extends EconomyEntry>(entries: T[], filter: Econ
     if (filter.cat && e.catId !== filter.cat) return false;
     if (filter.kitten && e.kittenId !== filter.kitten) return false;
     if (filter.litter && e.litterId !== filter.litter) return false;
-    if (filter.unpaid && !e.isUnpaid) return false;
     return true;
   });
 }
@@ -84,23 +79,17 @@ export interface EconomyTotals {
   ut: number;
   inn: number;
   diff: number;
-  /** Not yet paid or received, so left out of `ut`, `inn` and `diff`. */
-  unpaidOut: number;
-  unpaidIn: number;
 }
 
 // Summed in øre, so many decimal amounts do not drift.
 export function sumEntries(entries: EconomyEntry[]): EconomyTotals {
-  let ut = 0, inn = 0, unpaidOut = 0, unpaidIn = 0;
+  let ut = 0, inn = 0;
   for (const e of entries) {
     const ore = Math.round(e.amount * 100);
-    if (e.direction === 'expense') {
-      if (e.isUnpaid) unpaidOut += ore;
-      else ut += ore;
-    } else if (e.isUnpaid) unpaidIn += ore;
+    if (e.direction === 'expense') ut += ore;
     else inn += ore;
   }
-  return { ut: ut / 100, inn: inn / 100, diff: (inn - ut) / 100, unpaidOut: unpaidOut / 100, unpaidIn: unpaidIn / 100 };
+  return { ut: ut / 100, inn: inn / 100, diff: (inn - ut) / 100 };
 }
 
 export function groupEntries<T extends EconomyEntry>(entries: T[], keyOf: (e: T) => string | null) {
@@ -117,13 +106,23 @@ export function groupEntries<T extends EconomyEntry>(entries: T[], keyOf: (e: T)
 export function periodRows(entries: EconomyEntry[], year: string) {
   if (/^\d{4}$/.test(year)) {
     return groupEntries(entries, (e) => e.date?.slice(5, 7) ?? null)
-      .sort((a, b) => a.key.localeCompare(b.key))
+      .sort((a, b) => b.key.localeCompare(a.key))
       .map((g) => ({ ...g, label: MONTHS[Number(g.key) - 1], filter: { month: g.key } as Partial<EconomyFilter> }));
   }
   return groupEntries(entries, (e) => e.date?.slice(0, 4) ?? 'none')
     .sort((a, b) => (a.key === 'none' ? 1 : b.key === 'none' ? -1 : b.key.localeCompare(a.key)))
     .map((g) => ({ ...g, label: g.key === 'none' ? 'Uten dato' : g.key, filter: { year: g.key, month: 'all' } as Partial<EconomyFilter> }));
 }
+
+/** Newest date first; items without a date come last, then by name. */
+export function newestFirst<T>(items: T[], dateOf: (item: T) => string | null | undefined, nameOf: (item: T) => string): T[] {
+  return [...items].sort((a, b) =>
+    (dateOf(b) || '').localeCompare(dateOf(a) || '') || nameOf(a).localeCompare(nameOf(b), 'nb', { numeric: true }));
+}
+
+/** The date a litter is placed by in chronological lists: born, else expected, else mated. */
+export const litterDate = (litter: { birthDate?: string | null; expectedDate?: string | null; matingDateFrom?: string | null; matingDate?: string | null }) =>
+  litter.birthDate || litter.expectedDate || litter.matingDateFrom || litter.matingDate || null;
 
 export function periodLabel({ year, month }: Pick<EconomyFilter, 'year' | 'month'>): string {
   if (year === 'all') return 'Alle år';

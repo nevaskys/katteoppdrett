@@ -41,6 +41,7 @@ import { NewbornWeightGuide } from '@/components/resources/NewbornWeightGuide';
 import { PrintableWeightForm } from '@/components/litters/PrintableWeightForm';
 import { LitterDeadlines } from '@/components/litters/LitterDeadlines';
 import { LitterCosts } from '@/components/LitterCosts';
+import { AddPaymentButton } from '@/components/economy/AddPaymentButton';
 import { Litter, LitterStatus, LITTER_STATUS_CONFIG } from '@/types/litter';
 import { format, differenceInDays, addDays } from 'date-fns';
 import { nb } from 'date-fns/locale';
@@ -288,6 +289,7 @@ export default function LitterDetail() {
               </Link>
             </Button>
             {!isFoster && <LitterSummaryButton litter={litter} />}
+            {!isFoster && litter.status === 'completed' && <AddPaymentButton litterId={litter.id} />}
             {(litter.birthLog?.kittens.length ?? 0) > 0 && (
               <Button variant="outline" size="sm" asChild>
                 <Link to={`/litters/${litter.id}/birth`}>

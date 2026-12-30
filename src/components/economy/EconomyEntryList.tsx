@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Pencil, Trash2 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ReceiptThumbs } from '@/components/economy/ReceiptPicker';
-import { formatKr, useDeleteCostEntry, type CostEntry } from '@/hooks/useCostEntries';
-import { norwegianDate } from '@/lib/economy';
+import { LEGACY_TRAVEL_CATEGORY, formatKr, useDeleteCostEntry, useUpdateCostEntry, type CostEntry } from '@/hooks/useCostEntries';
+import { capitalize, norwegianDate } from '@/lib/economy';
 import { cn } from '@/lib/utils';
 
 export interface EntryNames {
@@ -22,6 +21,7 @@ export function EconomyEntryList({ entries, names, isLoading, onEdit }: {
   onEdit: (entry: CostEntry) => void;
 }) {
   const deleteEntry = useDeleteCostEntry();
+  const updateEntry = useUpdateCostEntry();
   const [visibleCount, setVisibleCount] = useState(100);
   const linkClass = 'underline underline-offset-2 hover:text-foreground';
 
@@ -54,7 +54,16 @@ export function EconomyEntryList({ entries, names, isLoading, onEdit }: {
                       {e.litterId && <Link to={`/litters/${e.litterId}`} className={linkClass}>{names.litter(e.litterId)}</Link>}
                     </p>
                   )}
-                  {e.isUnpaid && <Badge variant="outline" className="mt-1">Ikke betalt</Badge>}
+                  {e.category === LEGACY_TRAVEL_CATEGORY && (
+                    <div className="flex flex-wrap items-center gap-2 mt-1">
+                      <span className="text-xs text-muted-foreground">Flytt til:</span>
+                      {(['reise', 'utstilling'] as const).map((category) => (
+                        <Button key={category} variant="outline" size="sm" disabled={updateEntry.isPending} aria-label={`Flytt ${e.title} til ${category}`} onClick={() => updateEntry.mutate({ id: e.id, category })}>
+                          {capitalize(category)}
+                        </Button>
+                      ))}
+                    </div>
+                  )}
                   <ReceiptThumbs images={e.receiptImages} />
                 </div>
                 <span className={cn('text-sm tabular-nums whitespace-nowrap', e.direction === 'income' ? 'text-emerald-700' : 'text-rose-700')}>

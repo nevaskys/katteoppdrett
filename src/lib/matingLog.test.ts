@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { mergeLitterMatings, matingEstimates, possibleLitterMatings, summarizeMatings, matingPartnerName, resolvePartnerCatId, type MatingRow } from './matingLog';
+import { mergeLitterMatings, matingEstimates, matingOutcomePatch, matingOutcomeValue, possibleLitterMatings, summarizeMatings, matingPartnerName, resolvePartnerCatId, type MatingRow } from './matingLog';
 import { summarizeBornLitters } from './offspring';
 
 const row = (over: Partial<MatingRow>): MatingRow => ({
@@ -8,6 +8,18 @@ const row = (over: Partial<MatingRow>): MatingRow => ({
 });
 
 describe('mating log', () => {
+  it('maps direct result choices to the same reproduction fields as the edit form', () => {
+    expect(matingOutcomeValue('pregnant', { outcome: 'miscarriage_all' })).toBe('miscarriage_all');
+    expect(matingOutcomeValue('pregnant', { partialMiscarriage: true, outcome: 'pending' })).toBe('miscarriage_partial');
+    expect(matingOutcomePatch('miscarriage_all')).toMatchObject({ result: 'pregnant', reproduction: { confirmed: true, outcome: 'miscarriage_all', partialMiscarriage: false } });
+    expect(matingOutcomePatch('miscarriage_partial')).toMatchObject({ result: 'pregnant', reproduction: { confirmed: true, outcome: 'pending', partialMiscarriage: true } });
+  });
+
+  it('preserves veterinary history when a result is changed directly', () => {
+    const previous = { historical: false, confirmed: true, partialMiscarriage: true, outcome: 'pending' as const, deadFetuses: 1, cause: 'Test', veterinaryNotes: 'Behold dette notatet' };
+    expect(matingOutcomePatch('not_pregnant', previous)).toEqual({ result: 'not_pregnant', reproduction: { ...previous, confirmed: false, outcome: 'not_pregnant', partialMiscarriage: false } });
+  });
+
   it('keeps a whole miscarriage as pregnancy history without a possible upcoming or born litter', () => {
     const attempt = row({ cat_id: 'mother', result: 'pregnant', reproduction: { confirmed: true, outcome: 'miscarriage_all' } });
     expect(possibleLitterMatings([attempt], [{ id: 'mother', gender: 'female' }])).toEqual([]);

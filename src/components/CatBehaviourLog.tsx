@@ -1,4 +1,5 @@
 import { useFosterAccess } from '@/hooks/useFosterAccess';
+import { CollapsibleSection } from '@/components/CollapsibleSection';
 import { useEnteredBy } from '@/hooks/useFoster';
 import { useState } from 'react';
 import { format } from 'date-fns';
@@ -65,9 +66,14 @@ export function CatBehaviourLog({ catId, isMale }: { catId: string; isMale: bool
   const setKind = (kind: BehaviourKind) => form && setForm({ ...form, kind, signs: form.signs.filter((s) => signsFor(kind, isMale).includes(s)) });
 
   return (
-    <section className="border-t border-border pt-6" aria-label={title}>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-lg font-semibold"><Activity className="h-5 w-5 text-muted-foreground" />{title}</h2>
+    <CollapsibleSection
+      title={title}
+      icon={<Activity className="h-5 w-5 shrink-0 text-muted-foreground" />}
+      summary={lastHeat ? `Siste løpetid: ${day(lastHeat.start_date)}` : rows.length > 0 ? `${rows.length} registreringer` : undefined}
+      className="border-t border-border pt-2"
+      contentClassName="pt-3"
+    >
+      <div className="mb-3 flex justify-end">
         <Button variant="outline" size="sm" className="min-h-11" onClick={() => setForm({ kind: isMale ? 'behaviour' : 'heat', start: format(new Date(), 'yyyy-MM-dd'), end: '', time: '', signs: [], notes: '' })}>
           <Plus className="mr-1 h-4 w-4" />{isMale ? 'Ny observasjon' : 'Ny løpetid / observasjon'}
         </Button>
@@ -78,7 +84,6 @@ export function CatBehaviourLog({ catId, isMale }: { catId: string; isMale: bool
         <p className="text-sm text-muted-foreground">{isMale ? 'Noter adferd som markering, roping eller uro.' : 'Noter løpetider med tegn og tidspunkt, og annen adferd som markering.'}</p>
       ) : (
         <>
-          {lastHeat && <p className="mb-3 text-sm text-muted-foreground">Siste løpetid startet <strong className="text-foreground">{day(lastHeat.start_date)}</strong>{since[lastHeat.id] ? ` · ${since[lastHeat.id]} dager etter forrige` : ''}</p>}
           <ul className="divide-y divide-border">
             {rows.map((r) => {
               const length = heatDays(r);
@@ -148,6 +153,6 @@ export function CatBehaviourLog({ catId, isMale }: { catId: string; isMale: bool
           )}
         </DialogContent>
       </Dialog>
-    </section>
+    </CollapsibleSection>
   );
 }

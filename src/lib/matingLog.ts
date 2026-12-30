@@ -1,8 +1,42 @@
-import { followsPregnancy, parseReproduction, reproductionForBirth } from './reproduction';
+import { emptyReproduction, followsPregnancy, parseReproduction, reproductionForBirth, type Reproduction } from './reproduction';
 import { addDays, format, isValid, parseISO } from 'date-fns';
 import { DELIVERY_DAYS, NRR_DEADLINE_DAYS } from './litterSchedule';
 
 export type MatingResult = 'pending' | 'pregnant' | 'not_pregnant';
+export type MatingOutcome = MatingResult | 'miscarriage_all' | 'miscarriage_partial';
+
+/** The select value for a mating, including the two miscarriage outcomes. */
+export function matingOutcomeValue(result: MatingResult, reproduction?: unknown): MatingOutcome {
+  const r = parseReproduction(reproduction);
+  if (r?.outcome === 'miscarriage_all') return 'miscarriage_all';
+  if (r?.partialMiscarriage) return 'miscarriage_partial';
+  return result;
+}
+
+/** Same result/reproduction update in the inline select and the full edit form. */
+export function matingOutcomePatch(value: MatingOutcome, reproduction?: unknown): { result: MatingResult; reproduction: Reproduction | null } {
+  const current = parseReproduction(reproduction);
+  if (value === 'miscarriage_all' || value === 'miscarriage_partial') {
+    return {
+      result: 'pregnant',
+      reproduction: {
+        ...(current ?? emptyReproduction),
+        confirmed: true,
+        outcome: value === 'miscarriage_all' ? 'miscarriage_all' : 'pending',
+        partialMiscarriage: value === 'miscarriage_partial',
+      },
+    };
+  }
+  return {
+    result: value,
+    reproduction: current ? {
+      ...current,
+      confirmed: value === 'pregnant',
+      outcome: value === 'not_pregnant' ? 'not_pregnant' : 'pending',
+      partialMiscarriage: false,
+    } : null,
+  };
+}
 
 /** Estimates from the first mating, not a confirmation of pregnancy or actual birth. */
 export function matingEstimates(date: string | null | undefined, result: MatingResult) {

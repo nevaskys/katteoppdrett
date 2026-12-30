@@ -1,4 +1,5 @@
 import { useFosterAccess } from '@/hooks/useFosterAccess';
+import { CollapsibleSection } from '@/components/CollapsibleSection';
 import { PrivacyHint } from '@/components/PrivacyHint';
 import { useEnteredBy } from '@/hooks/useFoster';
 import { useState } from 'react';
@@ -44,9 +45,14 @@ export function CatWeightLog({ catId }: { catId: string }) {
   const kgLabel = (kg: number) => `${kg.toLocaleString('nb-NO', { maximumFractionDigits: 3 })} kg`;
 
   return (
-    <section className="border-t border-border pt-6" aria-label="Vekt og notater">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h2 className="text-lg font-semibold flex items-center gap-2"><Scale className="h-5 w-5 text-muted-foreground" />Vekt og notater</h2>
+    <CollapsibleSection
+      title="Vekt og notater"
+      icon={<Scale className="h-5 w-5 shrink-0 text-muted-foreground" />}
+      summary={latestWeight?.weight_kg != null ? `Siste vekt: ${kgLabel(latestWeight.weight_kg)}` : rows.length > 0 ? `${rows.length} registreringer` : undefined}
+      className="border-t border-border pt-2"
+      contentClassName="pt-3"
+    >
+      <div className="mb-3 flex justify-end">
         <Button variant="outline" size="sm" className="min-h-11" onClick={() => setForm({ date: format(new Date(), 'yyyy-MM-dd'), weight: '', notes: '' })}>
           <Plus className="h-4 w-4 mr-1" />Ny registrering
         </Button>
@@ -92,6 +98,6 @@ export function CatWeightLog({ catId }: { catId: string }) {
           </form>}
         </DialogContent>
       </Dialog>
-    </section>
+    </CollapsibleSection>
   );
 }

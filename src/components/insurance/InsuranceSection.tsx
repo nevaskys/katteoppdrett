@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useKittensByLitter } from '@/hooks/useKittens';
+import { CollapsibleSection } from '@/components/CollapsibleSection';
 import { useMoveTask, useTasks } from '@/hooks/useTasks';
 import { useInsuranceCosts, useInsurancePolicies, type InsuranceTarget } from '@/hooks/useInsurance';
 import { isDeadKitten } from '@/lib/kittenCounts';
@@ -105,33 +106,46 @@ export function InsuranceSection(props: { catId: string; name: string } | { litt
   const { data: costs = [] } = useInsuranceCosts();
   const [adding, setAdding] = useState<InsuranceTarget | null>(null);
   const location = useLocation();
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLDetailsElement>(null);
   const shown = policies.filter((policy) => policy.scope === target.scope);
 
   useEffect(() => {
-    if (location.hash === '#forsikring' && !isLoading) ref.current?.scrollIntoView({ block: 'start' });
+    if (location.hash === '#forsikring' && !isLoading) {
+      if (ref.current) ref.current.open = true;
+      ref.current?.scrollIntoView({ block: 'start' });
+    }
   }, [location.hash, isLoading]);
 
   return (
-    <section ref={ref} id="forsikring" className="stat-card scroll-mt-20 space-y-4" aria-label="Forsikring">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-lg font-semibold"><ShieldCheck className="h-5 w-5 text-muted-foreground" />Forsikring</h2>
-        <Button type="button" variant="outline" className="min-h-11" onClick={() => setAdding(target)}>
-          <Plus className="mr-2 h-4 w-4" />{isCat ? 'Ny forsikring' : 'Ny kullforsikring'}
-        </Button>
-      </div>
-      {isLoading && <p role="status" className="text-sm text-muted-foreground">Henter forsikring …</p>}
-      {isError && <p role="alert" className="text-sm text-destructive">Kunne ikke hente forsikringene. Prøv å åpne siden på nytt.</p>}
-      {!isLoading && !isError && shown.length === 0 && (
-        <p className="text-sm text-muted-foreground">{isCat ? 'Ingen forsikring registrert på katten.' : 'Ingen felles kullforsikring registrert.'}</p>
-      )}
-      {!isCat && shown.length > 0 && <h3 className="text-sm font-semibold text-muted-foreground">Kullforsikring</h3>}
-      <div className="space-y-3">
-        {shown.map((policy) => <InsurancePolicyCard key={policy.id} policy={policy} target={target} costs={costs} />)}
-      </div>
-      {!isCat && <LitterInsurance litterId={props.litterId} name={props.name} onAdd={setAdding} />}
-      <InsuranceDisclaimer />
+    <>
+      <CollapsibleSection
+        id="forsikring"
+        detailsRef={ref}
+        defaultOpen={location.hash === '#forsikring'}
+        title="Forsikring"
+        icon={<ShieldCheck className="h-5 w-5 shrink-0 text-muted-foreground" />}
+        summary={policies.length > 0 ? `${policies.length} ${policies.length === 1 ? 'forsikring' : 'forsikringer'}` : undefined}
+        className="stat-card scroll-mt-20"
+        contentClassName="space-y-4 pt-4"
+      >
+        <div className="flex justify-end">
+          <Button type="button" variant="outline" className="min-h-11" onClick={() => setAdding(target)}>
+            <Plus className="mr-2 h-4 w-4" />{isCat ? 'Ny forsikring' : 'Ny kullforsikring'}
+          </Button>
+        </div>
+        {isLoading && <p role="status" className="text-sm text-muted-foreground">Henter forsikring …</p>}
+        {isError && <p role="alert" className="text-sm text-destructive">Kunne ikke hente forsikringene. Prøv å åpne siden på nytt.</p>}
+        {!isLoading && !isError && shown.length === 0 && (
+          <p className="text-sm text-muted-foreground">{isCat ? 'Ingen forsikring registrert på katten.' : 'Ingen felles kullforsikring registrert.'}</p>
+        )}
+        {!isCat && shown.length > 0 && <h3 className="text-sm font-semibold text-muted-foreground">Kullforsikring</h3>}
+        <div className="space-y-3">
+          {shown.map((policy) => <InsurancePolicyCard key={policy.id} policy={policy} target={target} costs={costs} />)}
+        </div>
+        {!isCat && <LitterInsurance litterId={props.litterId} name={props.name} onAdd={setAdding} />}
+        <InsuranceDisclaimer />
+      </CollapsibleSection>
       {adding && <InsuranceDialog target={adding} onClose={() => setAdding(null)} />}
-    </section>
+    </>
   );
 }

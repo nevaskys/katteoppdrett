@@ -16,8 +16,8 @@ import { toast } from 'sonner';
 import { Link, useLocation } from 'react-router-dom';
 import { Plus, Trash2, Pencil, ChevronRight } from 'lucide-react';
 import {
-  MATING_RESULT_LABEL, matingEstimates, matingPartnerName, mergeLitterMatings, resolvePartnerCatId,
-  type LitterMating, type MatingResult, type MatingRow,
+  MATING_RESULT_LABEL, matingEstimates, matingOutcomePatch, matingOutcomeValue, matingPartnerName, mergeLitterMatings, resolvePartnerCatId,
+  type LitterMating, type MatingOutcome, type MatingResult, type MatingRow,
 } from '@/lib/matingLog';
 
 interface Props { catId: string; isMale: boolean }
@@ -26,10 +26,6 @@ interface FormState { id: string | null; date: string; dateTo: string; partner: 
 
 const emptyForm: FormState = { id: null, date: '', dateTo: '', partner: '', result: 'pending', notes: '', reproduction: null };
 const fmt = (d?: string | null) => (d ? parseISO(d).toLocaleDateString('nb-NO') : '');
-const resultVariant: Record<MatingResult, 'default' | 'secondary' | 'outline'> = {
-  pending: 'outline', pregnant: 'default', not_pregnant: 'secondary',
-};
-
 export function MatingEstimateDates({ date, result }: { date: string | null; result: MatingResult }) {
   const dates = matingEstimates(date, result);
   if (!dates) return null;
@@ -151,6 +147,16 @@ export function CatMatingLog({ catId, isMale }: Props) {
     onError: () => toast.error('Kunne ikke lagre paringen'),
   });
 
+  const changeResult = useMutation({
+    mutationFn: async ({ row, value }: { row: MatingRow; value: MatingOutcome }) => {
+      const patch = matingOutcomePatch(value, row.reproduction);
+      const { error } = await supabase.from('mating_attempts').update({ result: patch.result, reproduction: patch.reproduction ? JSON.parse(JSON.stringify(patch.reproduction)) : null }).eq('id', row.id);
+      if (error) throw error;
+    },
+    onSuccess: () => { invalidate(); toast.success('Resultat oppdatert'); },
+    onError: () => toast.error('Kunne ikke oppdatere resultatet'),
+  });
+
   const remove = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from('mating_attempts').delete().eq('id', id);
@@ -227,7 +233,18 @@ export function CatMatingLog({ catId, isMale }: Props) {
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium break-words">{partner ? `Med ${partner}` : 'Ukjent partner'}</span>
-                      <Badge variant={born ? 'default' : resultVariant[r.result]}>{born?.reproduction ? reproductionLabel(born.reproduction, born.birthDate, 'Kull født') : born?.birthDate ? 'Kull født' : born ? 'Drektig' : r.reproduction ? reproductionLabel(r.reproduction) : MATING_RESULT_LABEL[r.result]}</Badge>
+                      {born ? (
+                        <Badge>{born.reproduction ? reproductionLabel(born.reproduction, born.birthDate, 'Kull født') : born.birthDate ? 'Kull født' : 'Drektig'}</Badge>
+                      ) : (
+                        <Select value={matingOutcomeValue(r.result, r.reproduction)} disabled={changeResult.isPending} onValueChange={(value) => changeResult.mutate({ row: r, value: value as MatingOutcome })}>
+                          <SelectTrigger className="h-9 w-[190px] max-w-full" aria-label={`Resultat for ${partner || 'ukjent partner'}${dates ? `, ${dates}` : ''}`}><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {(Object.keys(MATING_RESULT_LABEL) as MatingResult[]).map((k) => <SelectItem key={k} value={k}>{MATING_RESULT_LABEL[k]}</SelectItem>)}
+                            <SelectItem value="miscarriage_all">Spontanabort – hele kullet</SelectItem>
+                            <SelectItem value="miscarriage_partial">Spontanabort – deler av kullet</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      )}
                     </div>
                     <div className="text-xs text-muted-foreground">{dates || 'Uten dato'}</div>
                     {born && (born.litterId
@@ -282,12 +299,9 @@ export function CatMatingLog({ catId, isMale }: Props) {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="mating-result">Resultat</Label>
-                <Select value={form.reproduction?.outcome === 'miscarriage_all' ? 'miscarriage_all' : form.reproduction?.partialMiscarriage ? 'miscarriage_partial' : form.result} onValueChange={(v) => {
-                  if (v === 'miscarriage_all' || v === 'miscarriage_partial') {
-                    setForm({ ...form, result: 'pregnant', reproduction: { ...(form.reproduction ?? emptyReproduction), confirmed: true, outcome: v === 'miscarriage_all' ? 'miscarriage_all' : 'pending', partialMiscarriage: v === 'miscarriage_partial' } });
-                  } else {
-                    setForm({ ...form, result: v as MatingResult, reproduction: form.reproduction ? { ...form.reproduction, confirmed: v === 'pregnant', outcome: v === 'not_pregnant' ? 'not_pregnant' : 'pending', partialMiscarriage: false } : null });
-                  }
+                <Select value={matingOutcomeValue(form.result, form.reproduction)} onValueChange={(v) => {
+                  const patch = matingOutcomePatch(v as MatingOutcome, form.reproduction);
+                  setForm({ ...form, ...patch });
                 }}>
                   <SelectTrigger id="mating-result"><SelectValue /></SelectTrigger>
                   <SelectContent>

@@ -13,6 +13,7 @@ import { useLitterById, useDeleteLitterNew, useUpdateLitterStatus } from '@/hook
 import { useCats, useCat } from '@/hooks/useCats';
 import { useReceiptUrls } from '@/hooks/useReceiptUrls';
 import { Button } from '@/components/ui/button';
+import { CollapsibleSection } from '@/components/CollapsibleSection';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -388,8 +389,7 @@ export default function LitterDetail() {
 
       {/* Planning info */}
       {(litter.reasoning || litter.inbreedingCoefficient || litter.bloodTypeNotes || litter.alternativeCombinations) && (
-        <div className="bg-card border rounded-lg p-6">
-          <h2 className="text-lg font-semibold mb-4">Planlegging</h2>
+        <CollapsibleSection title="Planlegging" className="bg-card border rounded-lg p-6">
           <div className="space-y-4">
             {litter.inbreedingCoefficient && (
               <div>
@@ -416,7 +416,7 @@ export default function LitterDetail() {
               </div>
             )}
           </div>
-        </div>
+        </CollapsibleSection>
       )}
 
       {/* Active litter: Birth notes and kittens */}
@@ -424,23 +424,21 @@ export default function LitterDetail() {
         <>
           {/* Deadlines with calculated dates */}
           {litter.birthDate && (
-            <div className="bg-card border rounded-lg p-6">
-              <h2 className="text-lg font-semibold mb-4">Frister og milepæler</h2>
+            <CollapsibleSection title="Frister og milepæler" className="bg-card border rounded-lg p-6">
               <LitterDeadlines
                 litterId={litter.id}
                 birthDate={litter.birthDate}
                 deadlineDates={litter.deadlineDates}
                 handoverChecklist={litter.handoverChecklist}
               />
-            </div>
+            </CollapsibleSection>
           )}
 
           {/* Birth notes display */}
           {litter.birthNotes && (
-            <div className="bg-card border rounded-lg p-6">
-              <h2 className="text-lg font-semibold mb-4">Fødselsnotater</h2>
+            <CollapsibleSection title="Fødselsnotater" className="bg-card border rounded-lg p-6">
               <p className="whitespace-pre-wrap">{litter.birthNotes}</p>
-            </div>
+            </CollapsibleSection>
           )}
 
         </>
@@ -448,24 +446,21 @@ export default function LitterDetail() {
 
       {/* Pregnancy notes */}
       {litter.pregnancyNotes && (
-        <div className="bg-card border rounded-lg p-6">
-          <h2 className="text-lg font-semibold mb-4">Drektighetsoppfølging</h2>
+        <CollapsibleSection title="Drektighetsoppfølging" className="bg-card border rounded-lg p-6">
           <p className="whitespace-pre-wrap">{litter.pregnancyNotes}</p>
-        </div>
+        </CollapsibleSection>
       )}
 
       {/* General notes */}
       {litter.notes && (
-        <div className="bg-card border rounded-lg p-6">
-          <h2 className="text-lg font-semibold mb-4">Notater</h2>
+        <CollapsibleSection title="Notater" className="bg-card border rounded-lg p-6">
           <p className="whitespace-pre-wrap">{litter.notes}</p>
-        </div>
+        </CollapsibleSection>
       )}
 
       {/* Completion info */}
       {litter.status === 'completed' && (litter.evaluation || litter.buyersInfo || litter.nrrRegistered) && (
-        <div className="bg-card border rounded-lg p-6">
-          <h2 className="text-lg font-semibold mb-4">Avslutning</h2>
+        <CollapsibleSection title="Avslutning" className="bg-card border rounded-lg p-6">
           <div className="space-y-4">
             {litter.nrrRegistered && (
               <div className="flex items-center gap-2 text-green-600">
@@ -486,13 +481,12 @@ export default function LitterDetail() {
               </div>
             )}
           </div>
-        </div>
+        </CollapsibleSection>
       )}
 
       {/* Receipts/images display */}
       {!isFoster && litter.images && litter.images.length > 0 && (
-        <div className="bg-card border rounded-lg p-6">
-          <h2 className="text-lg font-semibold mb-4">Kvitteringer og dokumenter</h2>
+        <CollapsibleSection title="Kvitteringer og dokumenter" className="bg-card border rounded-lg p-6">
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {litter.images.map((url, index) => (
               <a 
@@ -506,7 +500,7 @@ export default function LitterDetail() {
               </a>
             ))}
           </div>
-        </div>
+        </CollapsibleSection>
       )}
 
     </div>

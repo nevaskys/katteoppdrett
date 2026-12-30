@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { format } from 'date-fns';
-import { BellRing, FileText, HeartPulse, Paperclip, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { BellRing, ChevronDown, ChevronUp, FileText, HeartPulse, Paperclip, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -45,10 +45,14 @@ export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) 
   const save = useSaveCatHealthRecord(catId);
   const remove = useDeleteCatHealthRecord(catId);
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [openEpicrisis, setOpenEpicrisis] = useState<string[]>([]);
+  const [allVaccinesFor, setAllVaccinesFor] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const form = draft?.form;
   const identity = records.map((r) => identityLine(r.chip_number, r.passport_number)).find(Boolean);
   const set = (patch: Partial<HealthForm>) => setDraft((d) => (d ? { ...d, form: { ...d.form, ...patch } } : d));
+  const showAllVaccines = allVaccinesFor === catId;
+  const toggleEpicrisis = (id: string) => setOpenEpicrisis((open) => open.includes(id) ? open.filter((item) => item !== id) : [...open, id]);
 
   const addFiles = (list: FileList | null) => {
     const picked = Array.from(list ?? []);
@@ -103,26 +107,34 @@ export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) 
                 <h3 className="text-sm font-semibold text-muted-foreground">{HEALTH_GROUP_TITLES[kind]}</h3>
                 {kind === 'vaccination' && identity && <p className="mt-1 break-words text-sm" data-testid="vaccine-identity">Gjelder katten med {identity}</p>}
                 <ul className="divide-y divide-border">
-                  {group.map((r) => (
+                  {(kind === 'vaccination' && !showAllVaccines ? group.slice(0, 1) : group).map((r) => (
                     <li key={r.id} className="flex items-start gap-1 py-3">
                       <div className="min-w-0 flex-1 text-sm">
                         <p><strong className="break-words">{r.title}</strong>{r.record_date && <> · <time className="text-muted-foreground" dateTime={r.record_date}>{format(new Date(`${r.record_date}T12:00:00`), 'dd.MM.yyyy')}</time></>}</p>
                         {kind === 'hd' && <p className="mt-1 font-medium">{hdSummary(r.hd_left, r.hd_right)}</p>}
                         {kind === 'passport' && identityLine(r.chip_number, r.passport_number) && <p className="mt-1 break-words font-medium">{identityLine(r.chip_number, r.passport_number)}</p>}
                         {kind === 'vaccination' && r.remind_date && <p className="mt-1 flex items-center gap-1 text-muted-foreground"><BellRing className="h-3.5 w-3.5 shrink-0" />Påminnelse om ny vaksine: {format(new Date(`${r.remind_date}T12:00:00`), 'dd.MM.yyyy')}</p>}
-                        {r.result && <p className="mt-1 whitespace-pre-wrap break-words">{r.result}</p>}
-                        {r.notes && <p className="mt-1 whitespace-pre-wrap break-words text-muted-foreground">{r.notes}</p>}
-                        {r.files.length > 0 && (
-                          <ul className="mt-2 flex flex-wrap gap-2">
-                            {r.files.map((path) => (
-                              <li key={path}>
-                                {urls[path]
-                                  ? <a href={urls[path]} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-md border px-2 text-xs underline-offset-2 hover:underline"><FileText className="h-3.5 w-3.5 shrink-0" /><span className="break-all">{healthFileLabel(path)}</span></a>
-                                  : <span className="inline-flex min-h-9 items-center gap-1 rounded-md border px-2 text-xs text-muted-foreground"><FileText className="h-3.5 w-3.5 shrink-0" /><span className="break-all">{healthFileLabel(path)}</span></span>}
-                              </li>
-                            ))}
-                          </ul>
+                        {kind === 'veterinary' && (r.result || r.notes || r.files.length > 0) && (
+                          <Button type="button" variant="outline" size="sm" className="mt-2 min-h-10" aria-expanded={openEpicrisis.includes(r.id)} aria-controls={`health-details-${r.id}`} onClick={() => toggleEpicrisis(r.id)}>
+                            <FileText className="mr-1 h-4 w-4" />{openEpicrisis.includes(r.id) ? 'Skjul epikrise' : 'Vis epikrise'}
+                            {openEpicrisis.includes(r.id) ? <ChevronUp className="ml-1 h-4 w-4" /> : <ChevronDown className="ml-1 h-4 w-4" />}
+                          </Button>
                         )}
+                        <div id={`health-details-${r.id}`} hidden={kind === 'veterinary' && !openEpicrisis.includes(r.id)}>
+                          {r.result && <p className="mt-2 whitespace-pre-wrap break-words">{r.result}</p>}
+                          {r.notes && <p className="mt-2 whitespace-pre-wrap break-words text-muted-foreground">{r.notes}</p>}
+                          {r.files.length > 0 && (
+                            <ul className="mt-2 flex flex-wrap gap-2">
+                              {r.files.map((path) => (
+                                <li key={path}>
+                                  {urls[path]
+                                    ? <a href={urls[path]} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-md border px-2 text-xs underline-offset-2 hover:underline"><FileText className="h-3.5 w-3.5 shrink-0" /><span className="break-all">{healthFileLabel(path)}</span></a>
+                                    : <span className="inline-flex min-h-9 items-center gap-1 rounded-md border px-2 text-xs text-muted-foreground"><FileText className="h-3.5 w-3.5 shrink-0" /><span className="break-all">{healthFileLabel(path)}</span></span>}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
                       </div>
                       <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label={`Rediger ${r.title}`} onClick={() => setDraft(draftOf(r))}><Pencil className="h-4 w-4" /></Button>
                       <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label={`Slett ${r.title}`} disabled={remove.isPending}
@@ -132,6 +144,12 @@ export function CatHealthRecords({ catId, tests = [], notes, embedded }: Props) 
                     </li>
                   ))}
                 </ul>
+                {kind === 'vaccination' && group.length > 1 && (
+                  <Button type="button" variant="ghost" size="sm" className="mt-1 min-h-10 px-0" aria-expanded={showAllVaccines} onClick={() => setAllVaccinesFor(showAllVaccines ? null : catId)}>
+                    {showAllVaccines ? <ChevronUp className="mr-1 h-4 w-4" /> : <ChevronDown className="mr-1 h-4 w-4" />}
+                    {showAllVaccines ? 'Vis bare siste vaksine' : `Vis alle vaksiner (${group.length})`}
+                  </Button>
+                )}
               </div>
             );
           })}

@@ -107,6 +107,46 @@ export interface KittenName {
   color: string | null;
 }
 
+/** Weight-only kitten rows used by litter comparison. */
+export interface KittenWeightRow {
+  id: string;
+  litter_id: string;
+  birth_weight: number | null;
+  weight_log: WeightEntry[] | null;
+}
+
+/** Weight data for selected litters, without photos or buyer information. */
+export function useKittenWeightsByLitters(litterIds: string[]) {
+  const ids = [...new Set(litterIds)].sort();
+  return useQuery({
+    queryKey: ['kittens', 'weights', ids],
+    enabled: ids.length > 0,
+    queryFn: async () => {
+      const byLitter: Record<string, KittenWeightRow[]> = {};
+      for (const id of ids) byLitter[id] = [];
+      for (let offset = 0; ; ) {
+        const { data, error } = await supabase
+          .from('kittens')
+          .select('id, litter_id, birth_weight, weight_log')
+          .in('litter_id', ids)
+          .order('id')
+          .range(offset, offset + 499);
+        if (error) throw error;
+        for (const row of data ?? []) {
+          const kitten = {
+            ...row,
+            weight_log: (row.weight_log as unknown as WeightEntry[]) || [],
+          } as KittenWeightRow;
+          byLitter[kitten.litter_id]?.push(kitten);
+        }
+        if (!data?.length || data.length < 500) break;
+        offset += data.length;
+      }
+      return byLitter;
+    },
+  });
+}
+
 /** Names of the kittens in several litters at once, keyed by litter id; no weights or photos. */
 export function useKittenNamesByLitters(litterIds: string[]) {
   const ids = [...new Set(litterIds)].sort();

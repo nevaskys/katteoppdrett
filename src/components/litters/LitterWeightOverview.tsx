@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { nb } from 'date-fns/locale';
-import { Scale, TrendingUp } from 'lucide-react';
+import { GitCompareArrows, Scale, TrendingUp } from 'lucide-react';
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -11,6 +11,7 @@ import { kittenColors } from '@/lib/kittenColor';
 import { kittenWeightAge } from '@/lib/kittenWeightSeries';
 import { litterWeightGraph } from '@/lib/litterWeightGraph';
 import type { Litter } from '@/types/litter';
+import { LitterWeightComparison } from './LitterWeightComparison';
 
 export function LitterWeightOverview({ litter }: { litter: Litter }) {
   const { data: kittens = [], isLoading } = useKittensByLitter(litter.id);
@@ -18,6 +19,7 @@ export function LitterWeightOverview({ litter }: { litter: Litter }) {
   const [graphMode, setGraphMode] = useState<'weight' | 'grams' | 'percent'>('weight');
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
   const [showAverage, setShowAverage] = useState(true);
+  const [compareOpen, setCompareOpen] = useState(false);
 
   const colors = useMemo(() => kittenColors(kittens), [kittens]);
   const birthTimes = contexts.data?.[litter.id]?.birthTimes ?? {};
@@ -62,6 +64,10 @@ export function LitterWeightOverview({ litter }: { litter: Litter }) {
                 {text}
               </Button>
             ))}
+            <Button type="button" size="sm" variant="outline" onClick={() => setCompareOpen(true)}>
+              <GitCompareArrows className="mr-1 h-4 w-4" />
+              Sammenlign kull
+            </Button>
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
             {kittens.map((k, i) => (
@@ -132,6 +138,14 @@ export function LitterWeightOverview({ litter }: { litter: Litter }) {
           <p className="text-xs text-muted-foreground">
             Gjennomsnittet gjelder valgte kattunger med registrert verdi den dagen. Vektvarsler vises på Oversikt.
           </p>
+          {compareOpen && (
+            <LitterWeightComparison
+              litter={litter}
+              currentKittens={kittens}
+              currentBirthTimes={birthTimes}
+              onClose={() => setCompareOpen(false)}
+            />
+          )}
         </>
       )}
     </section>
